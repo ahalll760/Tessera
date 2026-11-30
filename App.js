@@ -8,16 +8,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const GITHUB_URL = 'https://github.com/ahalll760/Tessera';
 
-// --- EXPANDED PROVIDER ROSTER (INCLUDES GEMINI 4 HYDROGEN) ---
 const DEFAULT_PROVIDERS = [
   {
     id: 'google',
-    name: 'Google & Gemini',
+    name: 'Google & Gemini (Free)',
     models: [
-      { id: 'google/gemini-4-hydrogen', name: 'Gemini 4 Hydrogen (Free & Fast)', isVision: true, free: true },
-      { id: 'google/gemini-2.5-flash', name: 'Gemini 2.5 Flash (Free)', isVision: true, free: true },
-      { id: 'google/gemini-2.5-pro', name: 'Gemini 2.5 Pro', isVision: true },
-      { id: 'google/gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite (Free)', isVision: true, free: true }
+      { id: 'google/gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite (500/Day Free)', isVision: true, free: true },
+      { id: 'google/gemini-3.8-flash', name: 'Gemini 3.8 Flash (Deep Think)', isVision: true, free: true },
+      { id: 'google/gemini-3.6-flash', name: 'Gemini 3.6 Flash (Free)', isVision: true, free: true },
+      { id: 'google/gemini-3.1-flash-lite', name: 'Gemini 3.1 Flash-Lite (Free)', isVision: true, free: true }
     ]
   },
   {
@@ -49,28 +48,55 @@ const DEFAULT_PROVIDERS = [
   }
 ];
 
-// --- MODULAR WORKSPACE PLUGINS REGISTRY ---
-const PLUGIN_REGISTRY = [
-  { id: 'web_reader', name: 'Live Web Reader', icon: '🌐', desc: 'Fetches live website content & articles in real-time.' },
-  { id: 'calc_runner', name: 'Code & Math Runner', icon: '🧮', desc: 'Safely runs arithmetic & JavaScript calculations in-browser.' },
-  { id: 'table_builder', name: 'Structured Tables', icon: '📊', desc: 'Renders JSON & CSV outputs into clean, responsive data tables.' },
-  { id: 'weather_live', name: 'Live Weather', icon: '🌦️', desc: 'Real-time global weather forecast via Open-Meteo ($0 cost).' },
-  { id: 'file_exporter', name: 'File Artifacts', icon: '💾', desc: 'Generates downloadable scripts, code & live HTML app previews.' }
+const PLUGINS_CONFIG = [
+  {
+    id: 'github',
+    name: 'GitHub',
+    icon: '🐙',
+    desc: 'Inspect public/private repos, generate pull requests, and commit files.',
+    tokenUrl: 'https://github.com/settings/tokens/new?description=Tessarc+AI+Plugin&scopes=repo,read:user',
+    tokenPlaceholder: 'ghp_...',
+    tokenLabel: 'Personal Access Token'
+  },
+  {
+    id: 'vercel',
+    name: 'Vercel',
+    icon: '▲',
+    desc: 'Check deployments, domain routing, build logs, and project statuses.',
+    tokenUrl: 'https://vercel.com/account/tokens',
+    tokenPlaceholder: 'vercel_token_...',
+    tokenLabel: 'Vercel API Token'
+  },
+  {
+    id: 'supabase',
+    name: 'Supabase',
+    icon: '⚡',
+    desc: 'Inspect PostgreSQL schemas, write migrations, and query tables.',
+    tokenUrl: 'https://supabase.com/dashboard/account/tokens',
+    tokenPlaceholder: 'sbp_...',
+    tokenLabel: 'Access Token / Service Key'
+  },
+  {
+    id: 'figma',
+    name: 'Figma',
+    icon: '❖',
+    desc: 'Extract design tokens, styles, layouts, and component structures.',
+    tokenUrl: 'https://www.figma.com/developers/api#access-tokens',
+    tokenPlaceholder: 'figd_...',
+    tokenLabel: 'Personal Access Token'
+  }
 ];
-
-const DEFAULT_ACTIVE_PLUGINS = ['web_reader', 'calc_runner', 'table_builder', 'weather_live', 'file_exporter'];
 
 const STARTER_PROMPTS = [
   { icon: '</>', title: 'Build & run a live file', sub: 'Interactive HTML preview', prompt: 'Put a fun retro snake game into a file called snake.html' },
-  { icon: '🧮', title: 'Calculate with code', sub: 'Math & script execution', prompt: 'Calculate the compound interest on $5,000 at 7% annual return for 15 years using the math tool' },
-  { icon: '📊', title: 'Generate structured table', sub: 'Clean data visualization', prompt: 'Create a structured comparison table of the top 5 frontend frameworks with pros and cons' },
-  { icon: '⊕', title: 'Search the live web', sub: 'Real-time + verified sources', prompt: 'What are the biggest AI & tech news stories right now?', web: true }
+  { icon: '⇄', title: 'Compare AI strengths', sub: 'Gemini vs Claude vs DeepSeek', prompt: 'Compare Gemini, Claude, and DeepSeek—which one should I pick for coding vs writing?' },
+  { icon: '⊞', title: 'Export structured file', sub: 'Download CSV, Python, Lua, MD', prompt: 'Put a 7-day beginner workout and meal schedule into a file called plan.csv' },
+  { icon: '⊕', title: 'Search the live web', sub: 'Real-time + clickable sources', prompt: 'What are the biggest AI & tech news stories right now?', web: true }
 ];
 
 const EXT_MAP = { javascript: 'js', js: 'js', jsx: 'jsx', ts: 'ts', python: 'py', py: 'py', lua: 'lua', html: 'html', css: 'css', json: 'json', csv: 'csv', sql: 'sql', sh: 'sh', md: 'md', txt: 'txt' };
 const WMO = { 0:'Clear sky', 1:'Mainly clear', 2:'Partly cloudy', 3:'Overcast', 45:'Foggy', 48:'Foggy', 51:'Light drizzle', 53:'Drizzle', 61:'Light rain', 63:'Rain', 65:'Heavy rain', 71:'Light snow', 73:'Snow', 80:'Rain showers', 95:'Thunderstorm' };
 
-// --- LIVE WEB READER ---
 const fetchUrlContent = async (rawUrl) => {
   const cleanUrl = rawUrl.replace(/[),.;]+$/, '');
   let domain = cleanUrl;
@@ -79,17 +105,12 @@ const fetchUrlContent = async (rawUrl) => {
     const res = await fetch(`https://r.jina.ai/${cleanUrl}`);
     if (!res.ok) return { url: cleanUrl, domain, text: null };
     const txt = await res.text();
-    return {
-      url: cleanUrl,
-      domain,
-      text: txt && txt.trim().length > 15 ? txt.trim().slice(0, 6500) : null
-    };
+    return { url: cleanUrl, domain, text: txt && txt.trim().length > 15 ? txt.trim().slice(0, 6500) : null };
   } catch {
     return { url: cleanUrl, domain, text: null };
   }
 };
 
-// --- LIVE WEATHER ENGINE ---
 const fetchLiveWeather = async (rawCity) => {
   try {
     const clean = rawCity.split(',')[0].trim();
@@ -106,16 +127,16 @@ const fetchLiveWeather = async (rawCity) => {
   } catch { return { text: 'Weather service temporarily unreachable.', sources: [] }; }
 };
 
-// --- SAFE CLIENT-SIDE CODE & CALC RUNNER ---
-const executeSafeCalc = (codeString) => {
+const fetchWikiSearch = async (query) => {
   try {
-    const sanitized = codeString.replace(/window|document|fetch|localStorage|AsyncStorage|eval|XMLHttpRequest/gi, '');
-    const fn = new Function(`"use strict"; return (${sanitized});`);
-    const output = fn();
-    return { success: true, result: typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output) };
-  } catch (err) {
-    return { success: false, error: err.message };
-  }
+    const data = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&utf8=&format=json&origin=*`).then(r => r.json());
+    const hits = (data?.query?.search || []).slice(0, 3);
+    if (!hits.length) return { text: 'No search results found.', sources: [] };
+    return {
+      text: hits.map(h => `- ${h.title}: ${h.snippet.replace(/<[^>]*>/g, '')}`).join('\n'),
+      sources: hits.map(h => ({ url: `https://en.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/ /g, '_'))}`, domain: `en.wikipedia.org`, title: h.title }))
+    };
+  } catch { return { text: 'Search service unreachable.', sources: [] }; }
 };
 
 const cleanLinksAndExtractSources = (rawText, annotations = [], extraSources = []) => {
@@ -252,93 +273,7 @@ const readSSE = async (res, onEvent, onPulse) => {
   if (buffer.trim()) processLines(buffer.split(/\r?\n/));
 };
 
-// --- STRUCTURED TABLE PARSER & RENDERER ---
-const DataTable = ({ rawContent }) => {
-  const [data, setData] = useState(null);
-
-  useEffect(() => {
-    try {
-      if (rawContent.trim().startsWith('[') || rawContent.trim().startsWith('{')) {
-        const parsed = JSON.parse(rawContent.trim());
-        const rows = Array.isArray(parsed) ? parsed : [parsed];
-        const headers = Array.from(new Set(rows.flatMap(r => Object.keys(r))));
-        setData({ headers, rows: rows.map(r => headers.map(h => r[h] !== undefined ? String(r[h]) : '')) });
-      } else {
-        const lines = rawContent.trim().split('\n').map(l => l.split(/,|\t/).map(c => c.trim()));
-        if (lines.length > 1) {
-          setData({ headers: lines[0], rows: lines.slice(1) });
-        }
-      }
-    } catch {
-      setData(null);
-    }
-  }, [rawContent]);
-
-  if (!data) return <Text style={styles.msgText}>{rawContent}</Text>;
-
-  return (
-    <View style={styles.tableCard}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={true}>
-        <View>
-          <View style={styles.tableHeaderRow}>
-            {data.headers.map((h, i) => (
-              <Text key={i} style={styles.tableHeaderCell}>{h}</Text>
-            ))}
-          </View>
-          {data.rows.map((row, rIdx) => (
-            <View key={rIdx} style={[styles.tableDataRow, rIdx % 2 === 1 && styles.tableDataRowAlt]}>
-              {row.map((cell, cIdx) => (
-                <Text key={cIdx} style={styles.tableDataCell}>{cell}</Text>
-              ))}
-            </View>
-          ))}
-        </View>
-      </ScrollView>
-    </View>
-  );
-};
-
-// --- TOOL STATUS BADGE IN CHAT STREAM ---
-const ToolStatusBadge = ({ toolName, status, resultText, onConfirm }) => {
-  const [expanded, setExpanded] = useState(false);
-  const isPending = status === 'pending_confirmation';
-  const isRunning = status === 'running';
-
-  return (
-    <View style={[styles.toolBadgeCard, isPending && styles.toolBadgePending]}>
-      <View style={styles.toolBadgeHeader}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Text style={styles.toolBadgeIcon}>{isPending ? '🔒' : isRunning ? '⚙️' : '✓'}</Text>
-          <Text style={styles.toolBadgeTitle}>
-            {toolName}: {isPending ? 'Requires Confirmation' : isRunning ? 'Executing...' : 'Completed'}
-          </Text>
-        </View>
-        {resultText && (
-          <TouchableOpacity onPress={() => setExpanded(!expanded)} style={styles.toolExpandBtn}>
-            <Text style={styles.toolExpandTxt}>{expanded ? 'Hide ▲' : 'View ▼'}</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-
-      {isPending && (
-        <View style={styles.confirmRow}>
-          <Text style={styles.confirmPrompt}>Allow Tessarc to run this calculation / action?</Text>
-          <TouchableOpacity onPress={onConfirm} style={styles.confirmBtn}>
-            <Text style={styles.confirmBtnTxt}>Allow & Run ▶</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-
-      {expanded && resultText && (
-        <View style={styles.toolResultBody}>
-          <Text style={styles.toolResultTxt}>{resultText}</Text>
-        </View>
-      )}
-    </View>
-  );
-};
-
-const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCredits, activePluginsCount }) => {
+const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCredits }) => {
   const pulse = useRef(new Animated.Value(0.65)).current;
   const scale = useRef(new Animated.Value(1)).current;
   const fadeUp = useRef(new Animated.Value(0)).current;
@@ -357,8 +292,8 @@ const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCre
       <Text style={styles.heroBrand}>Tessarc</Text>
       <Text style={styles.emptyChatText}>One workspace for every frontier AI.</Text>
       <View style={styles.trustStrip}>
-        <Text style={styles.trustText}>Gemini 4 Hydrogen • Claude 3.7 • GPT-4o • DeepSeek</Text>
-        <Text style={styles.trustSub}>Local-first privacy • {activePluginsCount} Workspace Plugins Active • Live Web</Text>
+        <Text style={styles.trustText}>Gemini (Free Tier) • Claude • OpenAI • DeepSeek • Llama</Text>
+        <Text style={styles.trustSub}>Keys stay strictly in your browser (localStorage) — zero server tracking</Text>
       </View>
       {!hasKey && (
         <View style={styles.demoBannerWrap}>
@@ -378,7 +313,7 @@ const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCre
         ))}
       </View>
       <View style={styles.heroFooterLinks}>
-        <TouchableOpacity onPress={onOpenInfo} style={styles.footerLinkBtn}><Text style={styles.footerLinkText}>? Privacy & Tools</Text></TouchableOpacity>
+        <TouchableOpacity onPress={onOpenInfo} style={styles.footerLinkBtn}><Text style={styles.footerLinkText}>? Privacy & Formats</Text></TouchableOpacity>
         <Text style={styles.footerDot}>•</Text>
         <TouchableOpacity onPress={() => Linking.openURL(GITHUB_URL)} style={styles.footerLinkBtn}><Text style={styles.footerLinkText}>Open Source (GitHub) ↗</Text></TouchableOpacity>
       </View>
@@ -401,7 +336,7 @@ const AnimatedBubble = ({ children, style }) => {
 const ThinkingIndicator = ({ statusText, webActive }) => {
   const fadeAnim = useRef(new Animated.Value(0.35)).current;
   const [stepIdx, setStepIdx] = useState(0);
-  const webSteps = ['🌐 Scanning sources...', '🌐 Reading live pages...', '✧ Synthesizing context...'];
+  const webSteps = ['🌐 Querying web index...', '🌐 Visiting top websites...', '🌐 Reading live pages...', '✧ Synthesizing sources...'];
   useEffect(() => {
     Animated.loop(Animated.sequence([Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: true }), Animated.timing(fadeAnim, { toValue: 0.35, duration: 600, useNativeDriver: true })])).start();
   }, []);
@@ -467,7 +402,7 @@ const CodeBlock = ({ code, filename, language }) => {
   );
 };
 
-const MessageItem = memo(({ item, index, isEditing, showEditBtn, onStartEdit, onOpenPreview, onConfirmTool }) => {
+const MessageItem = memo(({ item, index, isEditing, showEditBtn, onStartEdit, onOpenPreview }) => {
   const [expanded, setExpanded] = useState(false);
   const isUser = item.role === 'user';
 
@@ -498,26 +433,10 @@ const MessageItem = memo(({ item, index, isEditing, showEditBtn, onStartEdit, on
   }
 
   const mentionedFile = (item.content || '').match(/`?([a-z0-9_-]+\.(?:html?|lua|py|js|jsx|ts|css|json|csv|txt|md|sql|sh))`?/i)?.[1];
-  const parts = (item.content || '').split(/(\[\[\[FILE:[\s\S]*?\]\]\][\s\S]*?\[\[\[\/FILE\]\]\]|\[\[\[TABLE:[\s\S]*?\]\]\][\s\S]*?\[\[\[\/TABLE\]\]\]|```[\s\S]*?```)/g);
-
+  const parts = (item.content || '').split(/(\[\[\[FILE:[\s\S]*?\]\]\][\s\S]*?\[\[\[\/FILE\]\]\]|```[\s\S]*?```)/g);
   return (
     <View style={styles.aiMsg}>
-      {/* TOOL EXECUTION BADGES */}
-      {item.toolCalls && item.toolCalls.map((t, tIdx) => (
-        <ToolStatusBadge 
-          key={tIdx} 
-          toolName={t.name} 
-          status={t.status} 
-          resultText={t.result} 
-          onConfirm={() => onConfirmTool(t)} 
-        />
-      ))}
-
       {parts.map((part, i) => {
-        if (part.startsWith('[[[TABLE:')) {
-          const match = part.match(/^\[\[\[TABLE:(.*?)\]\]\]([\s\S]*?)\[\[\[\/TABLE\]\]\]$/);
-          if (match) return <DataTable key={i} rawContent={match[2]} />;
-        }
         if (part.startsWith('[[[FILE:')) {
           const m = part.match(/^\[\[\[FILE:(.*?)\]\]\]([\s\S]*?)\[\[\[\/FILE\]\]\]$/);
           if (m) {
@@ -547,7 +466,6 @@ const MessageItem = memo(({ item, index, isEditing, showEditBtn, onStartEdit, on
         }
         return part.trim() ? <View key={i}>{renderRichText(part)}</View> : null;
       })}
-
       {item.sources?.length > 0 && (
         <View style={styles.sourcesWrap}>
           <Text style={styles.sourcesLabel}>VISITED SOURCES</Text>
@@ -565,9 +483,8 @@ const MessageItem = memo(({ item, index, isEditing, showEditBtn, onStartEdit, on
 });
 
 export default function App() {
-  const [currentScreen, setCurrentScreen] = useState('chat');
+  const [currentScreen, setCurrentScreen] = useState('chat'); // 'chat' | 'settings' | 'plugins'
   const [showModels, setShowModels] = useState(false);
-  const [showPluginsModal, setShowPluginsModal] = useState(false);
   const [showInfoModal, setShowInfoModal] = useState(false);
   const [selectedCompanyId, setSelectedCompanyId] = useState('google');
   const [modelSearch, setModelSearch] = useState('');
@@ -580,8 +497,16 @@ export default function App() {
   const [geminiKey, setGeminiKey] = useState(''); 
   const [anthropicKey, setAnthropicKey] = useState(''); 
   const [demoCredits, setDemoCredits] = useState(5);
-  const [activePlugins, setActivePlugins] = useState(DEFAULT_ACTIVE_PLUGINS);
   const [userContext, setUserContext] = useState('');
+  
+  // Plugins state: { github: { enabled, token }, vercel: { enabled, token }, ... }
+  const [plugins, setPlugins] = useState({
+    github: { enabled: false, token: '' },
+    vercel: { enabled: false, token: '' },
+    supabase: { enabled: false, token: '' },
+    figma: { enabled: false, token: '' }
+  });
+
   const [savedChats, setSavedChats] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -599,6 +524,8 @@ export default function App() {
 
   const [attachments, setAttachments] = useState([]);
   const [mediaNotice, setMediaNotice] = useState('');
+  const [showNoticeModal, setShowNoticeModal] = useState(false);
+  const [dontShowAgain, setDontShowAgain] = useState(false);
 
   const scrollRef = useRef(null);
   const abortRef = useRef(null);
@@ -625,10 +552,16 @@ export default function App() {
         if (storedChats) setSavedChats(JSON.parse(storedChats));
         const storedContext = await AsyncStorage.getItem('@council_context_v1');
         if (storedContext) setUserContext(storedContext);
+
         const storedPlugins = await AsyncStorage.getItem('@tessarc_plugins_v1');
-        if (storedPlugins) setActivePlugins(JSON.parse(storedPlugins));
+        if (storedPlugins) setPlugins(JSON.parse(storedPlugins));
+
         const storedCredits = await AsyncStorage.getItem('@tessarc_demo_credits_v1');
         if (storedCredits !== null) setDemoCredits(Number(storedCredits));
+
+        const hideNotice = await AsyncStorage.getItem('@council_hide_api_notice');
+        if (hideNotice === 'true') setDontShowAgain(true);
+        else if (!storedKey && !storedGemini && !storedAnthropic) setShowNoticeModal(true);
       } catch (err) {}
     })();
 
@@ -646,15 +579,14 @@ export default function App() {
         setAllLiveModels(formatted);
         const freeModels = [{ id: 'openrouter/free', name: 'Auto-Router (Fast)', isVision: true, free: true }, ...formatted.filter(m => m.free && m.id !== 'openrouter/free').slice(0, 20)];
         const googleModels = [
-          { id: 'google/gemini-4-hydrogen', name: 'Gemini 4 Hydrogen (Free & Fast)', isVision: true, free: true },
-          { id: 'google/gemini-2.5-flash', name: 'Gemini 2.5 Flash (Free)', isVision: true, free: true },
-          { id: 'google/gemini-2.5-pro', name: 'Gemini 2.5 Pro', isVision: true },
-          { id: 'google/gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite (Free)', isVision: true, free: true },
+          { id: 'google/gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite (500/Day Free)', isVision: true, free: true },
+          { id: 'google/gemini-3.8-flash', name: 'Gemini 3.8 Flash (Deep Think)', isVision: true, free: true },
+          { id: 'google/gemini-3.6-flash', name: 'Gemini 3.6 Flash (Free)', isVision: true, free: true },
           ...formatted.filter(m => (m.id.startsWith('google/') || m.name.toLowerCase().includes('gemini') || m.name.toLowerCase().includes('hydrogen')) && !m.id.includes('2.0') && !m.id.includes('1.5')).slice(0, 12)
         ];
         const pick = (fn) => formatted.filter(fn).slice(0, 10);
         const liveProviders = [
-          { id: 'google', name: 'Google & Gemini', models: googleModels },
+          { id: 'google', name: 'Google & Gemini (Free)', models: googleModels },
           { id: 'free_tier', name: '🌟 OpenRouter Free', models: freeModels },
           { id: 'openai', name: 'OpenAI', models: pick(m => m.id.startsWith('openai/')) },
           { id: 'anthropic', name: 'Claude (Paid)', models: pick(m => m.id.startsWith('anthropic/')) },
@@ -672,9 +604,9 @@ export default function App() {
   const handleAnthropicKeyChange = async (key) => { setAnthropicKey(key); try { await AsyncStorage.setItem('@council_anthropic_key_v1', key.trim()); } catch (e) {} };
   const handleContextChange = async (text) => { setUserContext(text); try { await AsyncStorage.setItem('@council_context_v1', text); } catch (e) {} };
   
-  const togglePlugin = (id) => {
-    setActivePlugins(prev => {
-      const next = prev.includes(id) ? prev.filter(p => p !== id) : [...prev, id];
+  const updatePlugin = async (id, patch) => {
+    setPlugins(prev => {
+      const next = { ...prev, [id]: { ...(prev[id] || {}), ...patch } };
       AsyncStorage.setItem('@tessarc_plugins_v1', JSON.stringify(next)).catch(() => {});
       return next;
     });
@@ -770,7 +702,7 @@ export default function App() {
     const allFrames = attachments.flatMap(a => a.frames);
     const hasVideo = attachments.some(a => a.type === 'video');
     const userText = inputText.trim() || (hasVideo ? 'What is happening in this video?' : 'Analyze this image.');
-    const userAskedForFile = activePlugins.includes('file_exporter') && /\b(create|make|put|give|save|export|send|build|write|in|into|as|download\w*|downland\w*)\b[\s\S]{0,25}\bfile\b/i.test(userText);
+    const userAskedForFile = /\b(create|make|put|give|save|export|send|build|write|in|into|as|download\w*|downland\w*)\b[\s\S]{0,25}\bfile\b/i.test(userText);
     
     const newUserMsg = { role: 'user', content: userText, images: allFrames };
     const baseHistory = editingIndex !== null ? messages.slice(0, editingIndex) : messages;
@@ -781,7 +713,7 @@ export default function App() {
     setThinkingStatus(''); setIsLoading(true);
     setTimeout(() => scrollRef.current?.scrollToEnd({ animated: false }), 50);
 
-    const isGeminiModel = selectedModel.id.includes('gemini') || selectedModel.id.includes('hydrogen');
+    const isGeminiModel = selectedModel.id.includes('gemini');
     const isClaudeModel = selectedModel.id.includes('claude');
     const hasAnyKey = Boolean(apiKey.trim() || geminiKey.trim() || anthropicKey.trim());
     const isDemoMode = !hasAnyKey;
@@ -796,7 +728,7 @@ export default function App() {
 
     if (!isDemoMode) {
       if (isGeminiModel && !geminiKey.trim() && !apiKey.trim()) {
-        setMessages([...chatHistory, { role: 'assistant', content: '⚠️ Add your free Google Gemini key (starts with AQ.) in Settings!' }]);
+        setMessages([...chatHistory, { role: 'assistant', content: '⚠️ Add your free Google Gemini key in Settings (☰ > ⚙ Settings)!' }]);
         return setIsLoading(false);
       }
       if (isClaudeModel && !anthropicKey.trim() && !apiKey.trim()) {
@@ -824,13 +756,9 @@ export default function App() {
       }
     };
 
-    // --- CHECK WEB READER PLUGIN FOR PASTED URLS ---
     let urlSources = [];
     let urlContextText = '';
-    const urlsInMsg = activePlugins.includes('web_reader') 
-      ? [...new Set((userText.match(/https?:\/\/[^\s<>"']+/gi) || []).slice(0, 2))]
-      : [];
-
+    const urlsInMsg = [...new Set((userText.match(/https?:\/\/[^\s<>"']+/gi) || []).slice(0, 2))];
     if (urlsInMsg.length > 0 && !userText.includes('import React')) {
       try {
         let firstDomain = 'link';
@@ -874,27 +802,36 @@ export default function App() {
           body: JSON.stringify({ messages: recentMsgs })
         });
         const data = await res.json();
-        if (!res.ok || data.error) throw new Error(data?.error || 'Demo service unavailable.');
+        if (!res.ok || data.error) throw new Error(data?.error || 'Demo service unavailable. Add your own key in Settings!');
+        
         const newCredits = Math.max(0, demoCredits - 1);
         setDemoCredits(newCredits);
         AsyncStorage.setItem('@tessarc_demo_credits_v1', String(newCredits)).catch(() => {});
+        
         return { raw: data.text || '', annotations: [] };
       }
 
       const now = new Date().toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' });
-      const activePluginsList = activePlugins.join(', ');
-      
-      let systemPrompt = `You are Tessarc, an elite AI assistant powered by ${selectedModel.name}. Current date/time: ${now}.\nACTIVE WORKSPACE PLUGINS: [${activePluginsList}].\nRULES:\n1) Emojis & tone: witty, charismatic, match the user's language.\n2) If asked for code normally, output standard markdown code blocks (\`\`\`lang ... \`\`\`).\n3) If file_exporter is enabled and user explicitly requests a file, output strictly inside [[[FILE:filename.ext]]] ... [[[/FILE]]].\n4) If table_builder is enabled and user requests a table or structured dataset, output strictly inside [[[TABLE:json]]] ... [[[/TABLE]]].\n5) If calc_runner is enabled and complex math or calculation is required, reply ONLY with: [[CALC:math_expression_or_js]].\n6) If weather_live is enabled and current weather is needed, reply ONLY with: [[WEATHER:CityName]].\n7) NEVER write raw website domains or URLs in chat text.`;
+      let systemPrompt = `You are Tessarc, a smart, witty AI assistant powered by ${selectedModel.name}. Current date/time: ${now}. Match the user's tone and language naturally. Use emojis naturally 😂✨. If [LIVE WEBPAGE CONTENT] is included, you HAVE visited and read that URL—answer directly from its contents and NEVER claim you cannot browse links! If the user pastes code, explain/fix it directly—NEVER run weather/search tools on pasted code.\nCODE VS FILE RULE:\n1) If asked for code normally, output a standard markdown code block (\`\`\`lua ... \`\`\`).\n2) ONLY if asked to "put it in a file" or "create a file", wrap it in [[[FILE:filename.ext]]] and [[[/FILE]]].\nNEVER write website domain names or raw URLs in your reply text.\nLIVE TOOLS: Only if directly asked for current weather in a real city, reply ONLY with [[WEATHER:CityName]]. Only if asked a factual web question you don't know, reply ONLY with [[SEARCH:query]].`;
       if (userContext.trim() !== '') systemPrompt += `\nUser Context: ${userContext}`;
+
+      // PLUGINS CONTEXT INJECTION (GitHub, Vercel, Supabase, Figma)
+      let activePluginsDesc = [];
+      if (plugins.github?.enabled && plugins.github?.token) activePluginsDesc.push('🐙 GitHub Plugin (Connected)');
+      if (plugins.vercel?.enabled && plugins.vercel?.token) activePluginsDesc.push('▲ Vercel Plugin (Connected)');
+      if (plugins.supabase?.enabled && plugins.supabase?.token) activePluginsDesc.push('⚡ Supabase Plugin (Connected)');
+      if (plugins.figma?.enabled && plugins.figma?.token) activePluginsDesc.push('❖ Figma Plugin (Connected)');
+      if (activePluginsDesc.length > 0) {
+        systemPrompt += `\nCONNECTED PLUGINS: ${activePluginsDesc.join(', ')}. You have developer integration access to help the user manage their repositories, projects, and schemas.`;
+      }
 
       const canStream = Platform.OS === 'web' && typeof ReadableStream !== 'undefined';
 
-      // ROUTE 1: GOOGLE AI STUDIO (GEMINI 4 HYDROGEN & GEMINI SERIES)
       if (isGeminiModel && geminiKey.trim()) {
         let gModel = selectedModel.id.replace('google/', '').trim();
-        // Support hydrogen and flash-lite
-        if (gModel.includes('hydrogen')) gModel = 'gemini-4-hydrogen';
-        else if (gModel.includes('2.0') || gModel.includes('1.5')) gModel = 'gemini-2.5-flash';
+        if (!gModel.startsWith('gemini') || gModel.includes('2.0') || gModel.includes('1.5')) {
+          gModel = 'gemini-3.5-flash-lite';
+        }
 
         const contents = recentMsgs.map(m => {
           const parts = [];
@@ -913,7 +850,7 @@ export default function App() {
           systemInstruction: { parts: [{ text: systemPrompt }] },
           generationConfig: { maxOutputTokens: 4096 }
         };
-        if (useWebPlugin && activePlugins.includes('web_reader') && allFrames.length === 0 && !urlContextText) {
+        if (useWebPlugin && allFrames.length === 0 && !urlContextText) {
           gBody.tools = [{ google_search: {} }];
         }
 
@@ -932,16 +869,21 @@ export default function App() {
 
         if (canStream && res.body?.getReader) {
           let finishNote = '';
+          let sawThought = false;
           const geminiAnn = [];
           await readSSE(res, (json) => {
             const cand = json.candidates?.[0];
             const parts = cand?.content?.parts || [];
+            if (!sawThought && parts.some(p => p.thought)) {
+              sawThought = true;
+              setThinkingStatus('🧠 Analyzing carefully...');
+            }
             const txt = parts.filter(p => !p.thought).map(p => p.text || '').join('');
             pushChunk(txt);
             const gChunks = cand?.groundingMetadata?.groundingChunks || [];
             gChunks.forEach(ch => { if (ch?.web?.uri) geminiAnn.push({ url: ch.web.uri, title: ch.web.title }); });
-            if (cand?.finishReason === 'SAFETY') finishNote = '\n\n[⚠️ Cut short by safety filter]';
-            else if (cand?.finishReason === 'MAX_TOKENS') finishNote = '\n\n[⚠️ Reached max token limit]';
+            if (cand?.finishReason === 'SAFETY') finishNote = '\n\n[⚠️ Cut short by model safety filter]';
+            else if (cand?.finishReason === 'MAX_TOKENS') finishNote = '\n\n[⚠️ Reached max output length]';
           }, resetWatchdog);
           pushChunk('', true);
           return { raw: streamAccumRef.current + finishNote, annotations: geminiAnn };
@@ -955,7 +897,6 @@ export default function App() {
         };
       }
 
-      // ROUTE 2: DIRECT ANTHROPIC (CLAUDE)
       if (isClaudeModel && anthropicKey.trim()) {
         const formattedMsgs = recentMsgs.map(m => m.images?.length ? ({
           role: m.role,
@@ -983,16 +924,13 @@ export default function App() {
         return { raw: data.content?.[0]?.text || '', annotations: [] };
       }
 
-      // ROUTE 3: OPENROUTER
       const openRouterMsgs = recentMsgs.map(m => m.images?.length ? ({
         role: m.role,
         content: [{ type: 'text', text: m.content }, ...m.images.map(url => ({ type: 'image_url', image_url: { url } }))]
       }) : ({ role: m.role, content: m.content }));
 
       const body = { model: selectedModel.id, stream: canStream, messages: [{ role: "system", content: systemPrompt }, ...openRouterMsgs] };
-      if (useWebPlugin && activePlugins.includes('web_reader') && allFrames.length === 0 && !urlContextText) {
-        body.plugins = [{ id: 'web', max_results: 3 }];
-      }
+      if (useWebPlugin && allFrames.length === 0 && !urlContextText) body.plugins = [{ id: 'web', max_results: 3 }];
 
       const targetKey = apiKey.trim() || geminiKey.trim() || anthropicKey.trim();
       const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -1007,8 +945,10 @@ export default function App() {
       }
       if (canStream && res.body?.getReader) {
         const collectedAnn = [];
+        let sawReasoning = false;
         await readSSE(res, (json) => {
           const delta = json.choices?.[0]?.delta;
+          if (!sawReasoning && delta?.reasoning) { sawReasoning = true; setThinkingStatus('🧠 Reasoning through your prompt...'); }
           if (delta?.content) pushChunk(delta.content);
           const ann = delta?.annotations || json.choices?.[0]?.message?.annotations;
           if (Array.isArray(ann)) collectedAnn.push(...ann);
@@ -1026,50 +966,38 @@ export default function App() {
         result = await attemptFetch(chatHistory, webSearchOn);
       } catch (webErr) {
         if (webErr.name !== 'AbortError' && webSearchOn && (webErr.message.includes('402') || webErr.message.includes('400') || webErr.message.toLowerCase().includes('credit') || webErr.message.toLowerCase().includes('tool'))) {
-          setThinkingStatus('🌐 Switching to standard lookup...');
+          setThinkingStatus('🌐 Switching to free web lookup...');
           result = await attemptFetch(chatHistory, false);
         } else { throw webErr; }
       }
 
       let extraSources = [...urlSources];
-      let toolPills = [];
       const trimmedRaw = (result.raw || '').trim();
+      const weatherMatch = trimmedRaw.match(/^\[\[WEATHER:([^\]\n]+)\]\]$/i);
+      const searchMatch = trimmedRaw.match(/^\[\[SEARCH:([^\]\n]+)\]\]$/i);
+      const isValidArg = (val) => val && val.trim().length > 1 && !/^(\.\.\.|cityname|query|\.\*\?)$/i.test(val.trim());
 
-      // PARSE AND DISPATCH PLUGINS
-      const weatherMatch = activePlugins.includes('weather_live') && trimmedRaw.match(/^\[\[WEATHER:([^\]\n]+)\]\]$/i);
-      const calcMatch = activePlugins.includes('calc_runner') && trimmedRaw.match(/^\[\[CALC:([^\]\n]+)\]\]$/i);
-
-      if (weatherMatch) {
+      if (weatherMatch && isValidArg(weatherMatch[1])) {
         const city = weatherMatch[1].trim();
         setStreamingText('');
         setThinkingStatus(`🌐 Visiting open-meteo.com (${city})...`);
         const liveData = await fetchLiveWeather(city);
         extraSources = [...extraSources, ...liveData.sources];
-        toolPills.push({ name: 'Live Weather', status: 'completed', result: liveData.text });
+        setThinkingStatus(`✧ Synthesizing forecast...`);
         result = await attemptFetch([...chatHistory, { role: 'assistant', content: result.raw }, { role: 'user', content: `[SYSTEM LIVE DATA - DO NOT OUTPUT TAGS]\n${liveData.text}\nAnswer naturally!` }], false);
-      } else if (calcMatch) {
-        const expr = calcMatch[1].trim();
+      } else if (searchMatch && isValidArg(searchMatch[1])) {
+        const q = searchMatch[1].trim();
         setStreamingText('');
-        setThinkingStatus(`🧮 Executing calculation...`);
-        const runRes = executeSafeCalc(expr);
-        const outStr = runRes.success ? `Result: ${runRes.result}` : `Error: ${runRes.error}`;
-        toolPills.push({ name: 'Math Runner', status: runRes.success ? 'completed' : 'failed', result: `${expr} => ${outStr}` });
-        result = await attemptFetch([...chatHistory, { role: 'assistant', content: result.raw }, { role: 'user', content: `[SYSTEM CALC RESULT - DO NOT OUTPUT TAGS]\n${outStr}\nPresent this clearly to the user!` }], false);
+        setThinkingStatus(`🌐 Visiting en.wikipedia.org (${q})...`);
+        const wikiData = await fetchWikiSearch(q);
+        extraSources = [...extraSources, ...wikiData.sources];
+        setThinkingStatus(`✧ Reading Wikipedia pages...`);
+        result = await attemptFetch([...chatHistory, { role: 'assistant', content: result.raw }, { role: 'user', content: `[SYSTEM SEARCH DATA - DO NOT OUTPUT TAGS]\n${wikiData.text}\nAnswer naturally!` }], false);
       }
 
       const cleaned = cleanLinksAndExtractSources(result.raw, result.annotations, extraSources);
       const replyContent = cleaned.text || (cleaned.sources.length > 0 ? 'Here are the sources I found:' : '⚠️ Model returned an empty response. Try tapping ✎ Edit or switch models.');
-      
-      const finalHistory = [
-        ...chatHistory, 
-        { 
-          role: 'assistant', 
-          content: replyContent, 
-          sources: cleaned.sources, 
-          asFile: userAskedForFile,
-          toolCalls: toolPills 
-        }
-      ];
+      const finalHistory = [...chatHistory, { role: 'assistant', content: replyContent, sources: cleaned.sources, asFile: userAskedForFile }];
       setStreamingText('');
       setMessages(finalHistory);
       saveSessionToHistory(currentId, finalHistory);
@@ -1116,6 +1044,81 @@ export default function App() {
     setPreviewFile({ filename, content, isWeb });
   };
 
+  // --- PLUGINS & ECOSYSTEM SCREEN ---
+  if (currentScreen === 'plugins') {
+    const activeCount = Object.values(plugins).filter(p => p.enabled && p.token).length;
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="light-content" backgroundColor="#000" />
+        <View style={styles.header}>
+          <View style={styles.headerInner}>
+            <TouchableOpacity onPress={() => setCurrentScreen('chat')}><Text style={styles.headerIcon}>←</Text></TouchableOpacity>
+            <Text style={styles.headerTitle}>Plugins & Ecosystem</Text>
+            <View style={{width: 30}} />
+          </View>
+        </View>
+        <ScrollView style={styles.settingsContent} contentContainerStyle={styles.desktopCenter}>
+          <View style={styles.pluginHeaderBanner}>
+            <Text style={styles.pluginBannerTitle}>🔌 Connect External Services</Text>
+            <Text style={styles.pluginBannerSub}>Plug your favorite developer platforms directly into Tessarc. Tokens stay strictly in your browser.</Text>
+            <View style={styles.activePillBadge}>
+              <Text style={styles.activePillText}>{activeCount} of {PLUGINS_CONFIG.length} Plugins Active</Text>
+            </View>
+          </View>
+
+          {PLUGINS_CONFIG.map(plugin => {
+            const data = plugins[plugin.id] || { enabled: false, token: '' };
+            const isConnected = data.enabled && data.token.trim().length > 0;
+            return (
+              <View key={plugin.id} style={[styles.pluginCard, isConnected && styles.pluginCardConnected]}>
+                <View style={styles.pluginCardTop}>
+                  <Text style={styles.pluginIcon}>{plugin.icon}</Text>
+                  <View style={{ flex: 1, marginLeft: 12 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                      <Text style={styles.pluginName}>{plugin.name}</Text>
+                      <View style={[styles.statusDot, { backgroundColor: isConnected ? '#4ADE80' : '#444' }]} />
+                    </View>
+                    <Text style={styles.pluginDesc}>{plugin.desc}</Text>
+                  </View>
+                  <TouchableOpacity 
+                    style={[styles.pluginToggleBtn, data.enabled && styles.pluginToggleBtnActive]}
+                    onPress={() => updatePlugin(plugin.id, { enabled: !data.enabled })}
+                  >
+                    <Text style={[styles.pluginToggleTxt, data.enabled && { color: '#000' }]}>
+                      {data.enabled ? 'ON' : 'OFF'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                {data.enabled && (
+                  <View style={styles.pluginConfigBox}>
+                    <Text style={styles.pluginInputLabel}>{plugin.tokenLabel}</Text>
+                    <TextInput
+                      style={styles.keyInput}
+                      value={data.token}
+                      onChangeText={(t) => updatePlugin(plugin.id, { token: t })}
+                      placeholder={plugin.tokenPlaceholder}
+                      placeholderTextColor="#555"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                    />
+                    <TouchableOpacity 
+                      style={styles.pluginLinkBtn}
+                      onPress={() => Linking.openURL(plugin.tokenUrl)}
+                    >
+                      <Text style={styles.pluginLinkTxt}>Get {plugin.name} Token ↗</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </View>
+            );
+          })}
+          <View style={{ height: 60 }} />
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   if (currentScreen === 'settings') {
     return (
       <SafeAreaView style={styles.container}>
@@ -1135,9 +1138,9 @@ export default function App() {
 
           <View style={styles.badgeRow}>
             <Text style={styles.sectionLabel}>GOOGLE GEMINI API KEY</Text>
-            <View style={styles.freeDayBadge}><Text style={styles.freeDayBadgeText}>FREE (GEMINI 4 HYDROGEN)</Text></View>
+            <View style={styles.freeDayBadge}><Text style={styles.freeDayBadgeText}>FREE (UP TO 500/DAY)</Text></View>
           </View>
-          <Text style={styles.helperText}>Paste your Google AI Studio key (starts with AQ. or AIza). Unlocks Gemini 4 Hydrogen & Flash models directly from Google!</Text>
+          <Text style={styles.helperText}>Paste your Google AI Studio key (starts with AQ. or AIza). Flash-Lite gives up to 500 free messages/day!</Text>
           <TextInput style={styles.keyInput} value={geminiKey} onChangeText={handleGeminiKeyChange} placeholder="AQ... or AIza..." placeholderTextColor="#666" autoCapitalize="none" autoCorrect={false} />
           <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://aistudio.google.com/apikey')}>
             <Text style={[styles.linkButtonText, { color: '#4ADE80' }]}>Get Free Google Gemini Key ↗</Text>
@@ -1184,6 +1187,7 @@ export default function App() {
     : activeProvider.models;
   const hasAnyKey = Boolean(apiKey.trim() || geminiKey.trim() || anthropicKey.trim());
   const canSend = inputText.trim().length > 0 || attachments.length > 0;
+  const activePluginsCount = Object.values(plugins).filter(p => p.enabled && p.token).length;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -1200,47 +1204,6 @@ export default function App() {
         </View>
       </View>
 
-      {/* PLUGINS & TOOLS MANAGEMENT MODAL */}
-      <Modal visible={showPluginsModal} transparent animationType="fade" onRequestClose={() => setShowPluginsModal(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={styles.noticeCard}>
-            <View style={styles.pluginModalHeader}>
-              <Text style={styles.noticeHeader}>⚡ Workspace Plugins</Text>
-              <TouchableOpacity onPress={() => setShowPluginsModal(false)}><Text style={styles.dropdownCloseBtn}>✕</Text></TouchableOpacity>
-            </View>
-            <Text style={styles.helperText}>Enable or disable tools active in your current chat workspace:</Text>
-
-            <View style={{ gap: 10, marginVertical: 14 }}>
-              {PLUGIN_REGISTRY.map((plugin) => {
-                const isEnabled = activePlugins.includes(plugin.id);
-                return (
-                  <TouchableOpacity 
-                    key={plugin.id} 
-                    style={[styles.pluginRow, isEnabled && styles.pluginRowActive]}
-                    onPress={() => togglePlugin(plugin.id)}
-                    activeOpacity={0.75}
-                  >
-                    <Text style={styles.pluginIcon}>{plugin.icon}</Text>
-                    <View style={{ flex: 1, marginRight: 8 }}>
-                      <Text style={[styles.pluginName, isEnabled && { color: '#FFF' }]}>{plugin.name}</Text>
-                      <Text style={styles.pluginDesc} numberOfLines={2}>{plugin.desc}</Text>
-                    </View>
-                    <View style={[styles.pluginSwitch, isEnabled && styles.pluginSwitchActive]}>
-                      <Text style={styles.pluginSwitchTxt}>{isEnabled ? 'ON' : 'OFF'}</Text>
-                    </View>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-
-            <TouchableOpacity style={styles.noticeBtnPrimary} onPress={() => setShowPluginsModal(false)}>
-              <Text style={styles.noticeBtnPrimaryText}>Save & Apply</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-
-      {/* ABOUT / PRIVACY INFO MODAL */}
       <Modal visible={showInfoModal} transparent animationType="fade" onRequestClose={() => setShowInfoModal(false)}>
         <View style={styles.modalBackdrop}>
           <View style={styles.noticeCard}>
@@ -1249,8 +1212,8 @@ export default function App() {
             <Text style={styles.infoItemBody}>API keys and chat logs live strictly in your browser’s localStorage and connect directly to Google, Anthropic, or OpenRouter—zero middleman servers.</Text>
             <Text style={styles.infoItemTitle}>📄 Direct File Export & Live Preview</Text>
             <Text style={styles.infoItemBody}>Ask Tessarc to put code or data in a file to export `.html`, `.csv`, `.py`, `.lua`, `.js`, `.md`, or `.txt`. HTML files run live right inside the app.</Text>
-            <Text style={styles.infoItemTitle}>⚡ Extensible Plugins</Text>
-            <Text style={styles.infoItemBody}>Includes modular Live Web Reader, Code & Math Runner, Structured Table Generator, and Open-Meteo Weather.</Text>
+            <Text style={styles.infoItemTitle}>🔌 Developer Plugins</Text>
+            <Text style={styles.infoItemBody}>Connect GitHub, Vercel, Supabase, and Figma directly via the Plugins menu in the sidebar.</Text>
             <TouchableOpacity style={styles.noticeBtnSecondary} onPress={() => Linking.openURL(GITHUB_URL)}>
               <Text style={[styles.noticeBtnSecondaryText, { color: '#60A5FA' }]}>Inspect Source Code on GitHub ↗</Text>
             </TouchableOpacity>
@@ -1261,7 +1224,6 @@ export default function App() {
         </View>
       </Modal>
 
-      {/* LIVE FILE PREVIEW & HTML RUNNER MODAL */}
       <Modal visible={Boolean(previewFile)} animationType="slide" onRequestClose={() => setPreviewFile(null)}>
         <SafeAreaView style={styles.previewModalRoot}>
           <View style={styles.previewModalHeader}>
@@ -1312,7 +1274,22 @@ export default function App() {
         </SafeAreaView>
       </Modal>
 
-      {/* MODEL PICKER BOTTOM SHEET */}
+      <Modal visible={showNoticeModal && !hasAnyKey && !dontShowAgain} transparent animationType="fade">
+        <View style={styles.modalBackdrop}>
+          <View style={styles.noticeCard}>
+            <Text style={styles.noticeHeader}>🔑 Setup Required</Text>
+            <Text style={styles.noticeBody}>To chat with models, add a free Google Gemini key or OpenRouter key in Settings. Your keys stay locally in your browser.</Text>
+            <TouchableOpacity style={styles.noticeBtnPrimary} onPress={() => { setShowNoticeModal(false); setCurrentScreen('settings'); }}><Text style={styles.noticeBtnPrimaryText}>Go to Settings ⚙</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.noticeBtnSecondary} onPress={() => Linking.openURL('https://aistudio.google.com/apikey')}><Text style={styles.noticeBtnSecondaryText}>Get Free Google Gemini Key ↗</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.checkboxContainer} onPress={toggleDontShowAgain}>
+              <View style={[styles.checkboxBox, dontShowAgain && styles.checkboxChecked]}>{dontShowAgain && <Text style={styles.checkboxCheck}>✓</Text>}</View>
+              <Text style={styles.checkboxLabel}>Don't show this again</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.noticeDismiss} onPress={() => setShowNoticeModal(false)}><Text style={styles.noticeDismissText}>Dismiss</Text></TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
       <Modal visible={showModels} transparent animationType="none" onRequestClose={closeModelSheet}>
         <Animated.View style={[styles.sheetBackdrop, { opacity: sheetFade }]}>
           <Pressable style={{ flex: 1 }} onPress={closeModelSheet} />
@@ -1325,7 +1302,7 @@ export default function App() {
               </View>
               <TouchableOpacity onPress={closeModelSheet} style={styles.sheetClosePill}><Text style={styles.dropdownCloseBtn}>✕</Text></TouchableOpacity>
             </View>
-            <TextInput style={styles.sheetSearchInput} value={modelSearch} onChangeText={setModelSearch} placeholder="Search models (gemini, hydrogen, claude)..." placeholderTextColor="#777" autoCapitalize="none" />
+            <TextInput style={styles.sheetSearchInput} value={modelSearch} onChangeText={setModelSearch} placeholder="Search all models (gemini, hydrogen, claude)..." placeholderTextColor="#777" autoCapitalize="none" />
             {!modelSearch.trim() && (
               <View style={styles.companyTabsWrap}>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 8, alignItems: 'center' }}>
@@ -1367,7 +1344,6 @@ export default function App() {
         </Animated.View>
       </Modal>
 
-      {/* DRAWER MENU */}
       <Modal visible={isModalVisible} transparent animationType="fade">
         <View style={styles.menuOverlay}>
           <Animated.View style={[styles.menuContent, { transform: [{ translateX: slideAnim }] }]}>
@@ -1381,17 +1357,31 @@ export default function App() {
                 </TouchableOpacity>
               ))}
             </ScrollView>
+            
+            {/* SIDEBAR FOOTER (SETTINGS + PLUGINS) */}
             <View style={styles.menuFooter}>
-              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setCurrentScreen('settings'); }}><Text style={styles.settingsRowText}>⚙ Settings</Text></TouchableOpacity>
-              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setShowPluginsModal(true); }}><Text style={styles.settingsRowText}>⚡ Plugins & Tools ({activePlugins.length})</Text></TouchableOpacity>
-              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setShowInfoModal(true); }}><Text style={styles.settingsRowText}>? Privacy & Tools</Text></TouchableOpacity>
+              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setCurrentScreen('settings'); }}>
+                <Text style={styles.settingsRowText}>⚙ Settings</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setCurrentScreen('plugins'); }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                  <Text style={styles.settingsRowText}>🔌 Plugins & Integrations</Text>
+                  {activePluginsCount > 0 && (
+                    <View style={styles.activePillSmall}>
+                      <Text style={styles.activePillSmallTxt}>{activePluginsCount}</Text>
+                    </View>
+                  )}
+                </View>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setShowInfoModal(true); }}>
+                <Text style={styles.settingsRowText}>? Privacy & Formats</Text>
+              </TouchableOpacity>
             </View>
           </Animated.View>
           <Pressable style={styles.menuCloseArea} onPress={closeMenu} />
         </View>
       </Modal>
 
-      {/* MAIN CONVERSATION VIEWPORT */}
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView
           ref={scrollRef}
@@ -1407,14 +1397,7 @@ export default function App() {
           keyboardShouldPersistTaps="handled"
         >
           {messages.length === 0 && !isLoading ? (
-            <EmptyHero 
-              onSelectPrompt={handleSelectStarter} 
-              onOpenSettings={() => setCurrentScreen('settings')} 
-              onOpenInfo={() => setShowInfoModal(true)} 
-              hasKey={hasAnyKey} 
-              demoCredits={demoCredits} 
-              activePluginsCount={activePlugins.length}
-            />
+            <EmptyHero onSelectPrompt={handleSelectStarter} onOpenSettings={() => setCurrentScreen('settings')} onOpenInfo={() => setShowInfoModal(true)} hasKey={hasAnyKey} demoCredits={demoCredits} />
           ) : (
             messages.map((item, index) => (
               <MessageItem
@@ -1425,7 +1408,6 @@ export default function App() {
                 showEditBtn={!isLoading}
                 onStartEdit={startEdit}
                 onOpenPreview={openFilePreview}
-                onConfirmTool={() => {}}
               />
             ))
           )}
@@ -1459,32 +1441,13 @@ export default function App() {
           </ScrollView>
         )}
 
-        {/* WORKSPACE ACTIONS & CONTROLS */}
         <View style={styles.inputOuter}>
           <View style={[styles.inputContainer, styles.desktopCenter]}>
             <TouchableOpacity style={styles.attachBtn} onPress={handlePickMedia}><Text style={styles.attachTxt}>📎</Text></TouchableOpacity>
-            
-            {/* TOGGLE WORKSPACE PLUGINS */}
-            <TouchableOpacity 
-              style={[styles.attachBtn, activePlugins.length > 0 && styles.pluginBtnActive]} 
-              onPress={() => setShowPluginsModal(true)}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.attachTxt}>⚡</Text>
-            </TouchableOpacity>
-
             <TouchableOpacity style={[styles.attachBtn, webSearchOn && styles.webBtnActive]} onPress={() => setWebSearchOn(!webSearchOn)}>
               <Text style={styles.attachTxt}>🌐</Text>
             </TouchableOpacity>
-
-            <TextInput 
-              style={styles.input} 
-              value={inputText} 
-              onChangeText={setInputText} 
-              placeholder={editingIndex !== null ? "Edit your message..." : (hasAnyKey ? "Ask Tessarc anything..." : `Demo Mode (${demoCredits} left) • Ask anything...`)} 
-              placeholderTextColor="#999" 
-            />
-            
+            <TextInput style={styles.input} value={inputText} onChangeText={setInputText} placeholder={editingIndex !== null ? "Edit your message..." : (hasAnyKey ? "Ask Tessarc anything..." : `Demo Mode (${demoCredits} left) • Ask anything...`)} placeholderTextColor="#999" />
             {isLoading ? (
               <TouchableOpacity style={[styles.sendBtn, { backgroundColor: '#EF4444' }]} onPress={stopGeneration}>
                 <Text style={[styles.sendTxt, { color: '#FFF', fontSize: 16 }]}>■</Text>
@@ -1554,7 +1517,11 @@ const styles = StyleSheet.create({
   deleteBtn: { padding: 4 },
   deleteBtnText: { color: '#555', fontSize: 12 },
   menuFooter: { borderTopWidth: 1, borderTopColor: '#222', paddingTop: 10, gap: 4 },
+  settingsRow: { paddingVertical: 6 },
   settingsRowText: { color: '#FFF', fontSize: 15 },
+  activePillSmall: { backgroundColor: '#1E3A2B', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, borderWidth: 1, borderColor: '#2E6948' },
+  activePillSmallTxt: { color: '#4ADE80', fontSize: 11, fontWeight: '800' },
+
   settingsContent: { padding: 20 },
   privacyBanner: { backgroundColor: '#0E1713', borderRadius: 14, padding: 14, borderWidth: 1, borderColor: '#1B3A2A', marginBottom: 20 },
   privacyBannerTitle: { color: '#4ADE80', fontSize: 13, fontWeight: '800', marginBottom: 4 },
@@ -1572,20 +1539,52 @@ const styles = StyleSheet.create({
   linkButton: { backgroundColor: '#1C1C1E', paddingVertical: 14, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: '#333', marginBottom: 16 },
   linkButtonText: { color: '#4A90E2', fontSize: 14, fontWeight: '700' },
   contextInput: { backgroundColor: '#111', color: '#FFF', fontSize: 15, minHeight: 120, padding: 16, borderRadius: 14, borderWidth: 1, borderColor: '#2C2C34', textAlignVertical: 'top' },
+
+  // PLUGINS STYLES
+  pluginHeaderBanner: { backgroundColor: '#111218', padding: 18, borderRadius: 18, borderWidth: 1, borderColor: '#22232E', marginBottom: 20 },
+  pluginBannerTitle: { color: '#FFF', fontSize: 16, fontWeight: '800', marginBottom: 4 },
+  pluginBannerSub: { color: '#8E8E9B', fontSize: 13, lineHeight: 18, marginBottom: 12 },
+  activePillBadge: { alignSelf: 'flex-start', backgroundColor: '#16231C', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: '#235238' },
+  activePillText: { color: '#4ADE80', fontSize: 11, fontWeight: '700' },
+  pluginCard: { backgroundColor: '#121216', borderRadius: 18, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#222228' },
+  pluginCardConnected: { borderColor: '#2A3F33', backgroundColor: '#101713' },
+  pluginCardTop: { flexDirection: 'row', alignItems: 'center' },
+  pluginIcon: { fontSize: 26 },
+  pluginName: { color: '#FFF', fontSize: 16, fontWeight: '700' },
+  statusDot: { width: 6, height: 6, borderRadius: 3 },
+  pluginDesc: { color: '#888', fontSize: 12, lineHeight: 16, marginTop: 2 },
+  pluginToggleBtn: { backgroundColor: '#22222A', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: '#33333F' },
+  pluginToggleBtnActive: { backgroundColor: '#FFF', borderColor: '#FFF' },
+  pluginToggleTxt: { color: '#888', fontSize: 11, fontWeight: '800' },
+  pluginConfigBox: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#202028' },
+  pluginInputLabel: { color: '#AAA', fontSize: 11, fontWeight: '700', marginBottom: 6, textTransform: 'uppercase' },
+  pluginLinkBtn: { paddingVertical: 4 },
+  pluginLinkTxt: { color: '#60A5FA', fontSize: 13, fontWeight: '600' },
+
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', alignItems: 'center', padding: 25 },
-  noticeCard: { backgroundColor: '#141416', width: '100%', maxWidth: 430, borderRadius: 20, padding: 22, borderWidth: 1, borderColor: '#252528' },
+  noticeCard: { backgroundColor: '#141416', width: '100%', maxWidth: 420, borderRadius: 20, padding: 22, borderWidth: 1, borderColor: '#252528' },
   noticeHeader: { color: '#FFF', fontSize: 19, fontWeight: '800', marginBottom: 12 },
-  noticeBtnPrimary: { backgroundColor: '#FFF', paddingVertical: 13, borderRadius: 12, alignItems: 'center', marginTop: 10 },
+  noticeBody: { color: '#AAA', fontSize: 14, lineHeight: 20, marginBottom: 18 },
+  infoItemTitle: { color: '#FFF', fontSize: 13, fontWeight: '700', marginBottom: 3, marginTop: 6 },
+  infoItemBody: { color: '#999', fontSize: 12, lineHeight: 18, marginBottom: 8 },
+  noticeBtnPrimary: { backgroundColor: '#FFF', paddingVertical: 13, borderRadius: 12, alignItems: 'center', marginBottom: 10 },
   noticeBtnPrimaryText: { color: '#000', fontSize: 15, fontWeight: '700' },
   noticeBtnSecondary: { backgroundColor: '#202024', paddingVertical: 13, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: '#333', marginBottom: 14 },
   noticeBtnSecondaryText: { color: '#4ADE80', fontSize: 14, fontWeight: '700' },
+  checkboxContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
+  checkboxBox: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: '#555', marginRight: 10, justifyContent: 'center', alignItems: 'center' },
+  checkboxChecked: { backgroundColor: '#4A90E2', borderColor: '#4A90E2' },
+  checkboxCheck: { color: '#FFF', fontSize: 13, fontWeight: '800' },
+  checkboxLabel: { color: '#888', fontSize: 13 },
+  noticeDismiss: { alignItems: 'center', paddingVertical: 6 },
+  noticeDismissText: { color: '#666', fontSize: 13, fontWeight: '600' },
   chatScrollContent: { padding: 20, paddingBottom: 30 },
   emptyChat: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 20 },
   heroOrb: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#14141A', borderWidth: 1, borderColor: '#343440', justifyContent: 'center', alignItems: 'center', marginBottom: 16 },
   emptyLogo: { fontSize: 30, color: '#FFF' },
   heroBrand: { color: '#FFF', fontSize: 34, fontWeight: '900', letterSpacing: -1, marginBottom: 6 },
   emptyChatText: { color: '#CCC', fontSize: 16, fontWeight: '500', marginBottom: 14, textAlign: 'center' },
-  trustStrip: { alignItems: 'center', backgroundColor: '#0E0E12', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 14, borderWidth: 1, borderColor: '#22222A', marginBottom: 18 },
+  trustStrip: { alignItems: 'center', backgroundColor: '#0E0E12', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 14, borderWidth: 1, borderColor: '#22222A', marginBottom: 14 },
   trustText: { color: '#9CC2F7', fontSize: 12, fontWeight: '700', letterSpacing: 0.3, textAlign: 'center', marginBottom: 3 },
   trustSub: { color: '#777784', fontSize: 11, fontWeight: '500', textAlign: 'center' },
   demoBannerWrap: { alignItems: 'center', marginBottom: 18 },
@@ -1659,48 +1658,12 @@ const styles = StyleSheet.create({
   previewLabel: { color: '#CCC', fontSize: 12, fontWeight: '600', marginRight: 8 },
   removeAttBtn: { padding: 4 },
   removeAttText: { color: '#888', fontSize: 14, fontWeight: 'bold' },
-
-  // TOOL STATUS PILLS & BADGES
-  toolBadgeCard: { backgroundColor: '#101217', borderRadius: 12, padding: 10, marginVertical: 6, borderWidth: 1, borderColor: '#222838' },
-  toolBadgePending: { borderColor: '#EAB308', backgroundColor: '#1B170B' },
-  toolBadgeHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  toolBadgeIcon: { fontSize: 13 },
-  toolBadgeTitle: { color: '#9CC2F7', fontSize: 12, fontWeight: '700' },
-  toolExpandBtn: { paddingHorizontal: 6, paddingVertical: 2 },
-  toolExpandTxt: { color: '#666', fontSize: 11, fontWeight: '600' },
-  confirmRow: { marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#342910' },
-  confirmPrompt: { color: '#EAB308', fontSize: 12, marginBottom: 6 },
-  confirmBtn: { backgroundColor: '#EAB308', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8, alignSelf: 'flex-start' },
-  confirmBtnTxt: { color: '#000', fontSize: 11, fontWeight: '800' },
-  toolResultBody: { marginTop: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: '#1A202C' },
-  toolResultTxt: { color: '#AAA', fontSize: 11, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
-
-  // STRUCTURED DATA TABLE
-  tableCard: { backgroundColor: '#0D0E12', borderRadius: 14, borderWidth: 1, borderColor: '#252A36', marginVertical: 10, overflow: 'hidden' },
-  tableHeaderRow: { flexDirection: 'row', backgroundColor: '#161922', borderBottomWidth: 1, borderBottomColor: '#282F3E', paddingVertical: 8, paddingHorizontal: 6 },
-  tableHeaderCell: { color: '#9CC2F7', fontSize: 12, fontWeight: '800', width: 140, paddingHorizontal: 8 },
-  tableDataRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#181C26', paddingVertical: 8, paddingHorizontal: 6 },
-  tableDataRowAlt: { backgroundColor: '#090A0E' },
-  tableDataCell: { color: '#DDD', fontSize: 12, width: 140, paddingHorizontal: 8 },
-
-  // WORKSPACE PLUGINS MODAL
-  pluginModalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  pluginRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#17171C', padding: 12, borderRadius: 14, borderWidth: 1, borderColor: '#262630' },
-  pluginRowActive: { borderColor: '#4A90E2', backgroundColor: '#131A26' },
-  pluginIcon: { fontSize: 20, marginRight: 10 },
-  pluginName: { color: '#CCC', fontSize: 14, fontWeight: '700', marginBottom: 2 },
-  pluginDesc: { color: '#666', fontSize: 11 },
-  pluginSwitch: { backgroundColor: '#282830', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  pluginSwitchActive: { backgroundColor: '#4ADE80' },
-  pluginSwitchTxt: { color: '#000', fontSize: 10, fontWeight: '900' },
-
   inputOuter: { borderTopWidth: 1, borderTopColor: '#1C1C24', backgroundColor: '#000' },
   inputContainer: { flexDirection: 'row', alignItems: 'center', padding: 15, paddingBottom: 20 },
-  attachBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#22222A', justifyContent: 'center', alignItems: 'center', marginRight: 6, borderWidth: 1, borderColor: '#3E3E4A' },
-  pluginBtnActive: { backgroundColor: '#1A2333', borderColor: '#4A90E2' },
+  attachBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#22222A', justifyContent: 'center', alignItems: 'center', marginRight: 6, borderWidth: 1, borderColor: '#3E3E4A' },
   webBtnActive: { backgroundColor: '#163052', borderColor: '#4A90E2' },
-  attachTxt: { fontSize: 16 },
-  input: { flex: 1, backgroundColor: '#1D1D24', color: '#FFF', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 30, fontSize: 16, borderWidth: 1, borderColor: '#3E3E4C' },
+  attachTxt: { fontSize: 17 },
+  input: { flex: 1, backgroundColor: '#1D1D24', color: '#FFF', paddingHorizontal: 18, paddingVertical: 13, borderRadius: 30, fontSize: 16, borderWidth: 1, borderColor: '#3E3E4C' },
   sendBtn: { marginLeft: 8, backgroundColor: '#FFF', width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
   sendBtnIdle: { backgroundColor: '#2A2A34', borderWidth: 1, borderColor: '#444452' },
   sendTxt: { fontSize: 22, fontWeight: 'bold' }
