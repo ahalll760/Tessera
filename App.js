@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, memo } from 'react';
-import { 
+import {
   StyleSheet, Text, View, TextInput, TouchableOpacity, Image,
-  SafeAreaView, KeyboardAvoidingView, Platform, 
+  SafeAreaView, KeyboardAvoidingView, Platform,
   StatusBar, Modal, Pressable, Animated, ScrollView, Linking
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -13,6 +13,7 @@ const DEFAULT_PROVIDERS = [
     id: 'google',
     name: 'Google & Gemini (Free)',
     models: [
+      { id: 'google/gemini-4-hydrogen', name: 'Gemini 4 Hydrogen (Free • Smartest)', isVision: true, free: true },
       { id: 'google/gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite (500/Day Free)', isVision: true, free: true },
       { id: 'google/gemini-3.8-flash', name: 'Gemini 3.8 Flash (Deep Think)', isVision: true, free: true },
       { id: 'google/gemini-3.6-flash', name: 'Gemini 3.6 Flash (Free)', isVision: true, free: true },
@@ -53,7 +54,7 @@ const PLUGINS_CONFIG = [
     id: 'github',
     name: 'GitHub',
     icon: '🐙',
-    desc: 'Inspect public/private repos, generate pull requests, and commit files.',
+    desc: 'Inspect public/private repos, read repository files, and review issues.',
     tokenUrl: 'https://github.com/settings/tokens/new?description=Tessarc+AI+Plugin&scopes=repo,read:user',
     tokenPlaceholder: 'ghp_...',
     tokenLabel: 'Personal Access Token'
@@ -62,7 +63,7 @@ const PLUGINS_CONFIG = [
     id: 'vercel',
     name: 'Vercel',
     icon: '▲',
-    desc: 'Check deployments, domain routing, build logs, and project statuses.',
+    desc: 'Check live deployments, domain routing, build states, and project statuses.',
     tokenUrl: 'https://vercel.com/account/tokens',
     tokenPlaceholder: 'vercel_token_...',
     tokenLabel: 'Vercel API Token'
@@ -71,16 +72,16 @@ const PLUGINS_CONFIG = [
     id: 'supabase',
     name: 'Supabase',
     icon: '⚡',
-    desc: 'Inspect PostgreSQL schemas, write migrations, and query tables.',
+    desc: 'Inspect Supabase projects, regions, and database statuses.',
     tokenUrl: 'https://supabase.com/dashboard/account/tokens',
     tokenPlaceholder: 'sbp_...',
-    tokenLabel: 'Access Token / Service Key'
+    tokenLabel: 'Personal Access Token'
   },
   {
     id: 'figma',
     name: 'Figma',
     icon: '❖',
-    desc: 'Extract design tokens, styles, layouts, and component structures.',
+    desc: 'Extract design tokens, page trees, and component structures from Figma files.',
     tokenUrl: 'https://www.figma.com/developers/api#access-tokens',
     tokenPlaceholder: 'figd_...',
     tokenLabel: 'Personal Access Token'
@@ -97,15 +98,25 @@ const STARTER_PROMPTS = [
 const EXT_MAP = { javascript: 'js', js: 'js', jsx: 'jsx', ts: 'ts', python: 'py', py: 'py', lua: 'lua', html: 'html', css: 'css', json: 'json', csv: 'csv', sql: 'sql', sh: 'sh', md: 'md', txt: 'txt' };
 const WMO = { 0:'Clear sky', 1:'Mainly clear', 2:'Partly cloudy', 3:'Overcast', 45:'Foggy', 48:'Foggy', 51:'Light drizzle', 53:'Drizzle', 61:'Light rain', 63:'Rain', 65:'Heavy rain', 71:'Light snow', 73:'Snow', 80:'Rain showers', 95:'Thunderstorm' };
 
-const fetchUrlContent = async (rawUrl) => {
+const fetchWithTimeout = async (url, options = {}, ms = 7500) => {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...options, signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+const fetchUrlContent = async (rawUrl, maxChars = 5500) => {
   const cleanUrl = rawUrl.replace(/[),.;]+$/, '');
   let domain = cleanUrl;
   try { domain = new URL(cleanUrl).hostname.replace(/^www\./, ''); } catch {}
   try {
-    const res = await fetch(`https://r.jina.ai/${cleanUrl}`);
+    const res = await fetchWithTimeout(`https://r.jina.ai/${cleanUrl}`, {}, 7500);
     if (!res.ok) return { url: cleanUrl, domain, text: null };
     const txt = await res.text();
-    return { url: cleanUrl, domain, text: txt && txt.trim().length > 15 ? txt.trim().slice(0, 6500) : null };
+    return { url: cleanUrl, domain, text: txt && txt.trim().length > 25 ? txt.trim().slice(0, maxChars) : null };
   } catch {
     return { url: cleanUrl, domain, text: null };
   }
@@ -114,29 +125,306 @@ const fetchUrlContent = async (rawUrl) => {
 const fetchLiveWeather = async (rawCity) => {
   try {
     const clean = rawCity.split(',')[0].trim();
-    let geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(rawCity)}&count=1&format=json`).then(r => r.json());
-    if (!geo?.results?.length) geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(clean)}&count=1&format=json`).then(r => r.json());
+    let geo = await fetchWithTimeout(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(rawCity)}&count=1&format=json`).then(r => r.json());
+    if (!geo?.results?.length) geo = await fetchWithTimeout(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(clean)}&count=1&format=json`).then(r => r.json());
     if (!geo?.results?.length) return { text: `Location "${rawCity}" not found.`, sources: [] };
     const loc = geo.results[0];
-    const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto`).then(r => r.json());
+    const w = await fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto`).then(r => r.json());
     const c = w.current;
     return {
       text: `LIVE WEATHER for ${loc.name}, ${loc.country}: ${c.temperature_2m}°C (feels like ${c.apparent_temperature}°C), ${WMO[c.weather_code] || 'Variable'}, Humidity ${c.relative_humidity_2m}%, Wind ${c.wind_speed_10m} km/h. High ${w.daily.temperature_2m_max[0]}°C / Low ${w.daily.temperature_2m_min[0]}°C.`,
-      sources: [{ url: `https://open-meteo.com/`, domain: 'open-meteo.com', title: `Open-Meteo (${loc.name})` }]
+      sources: [{ url: 'https://open-meteo.com/', domain: 'open-meteo.com', title: `Open-Meteo (${loc.name})` }]
     };
-  } catch { return { text: 'Weather service temporarily unreachable.', sources: [] }; }
+  } catch {
+    return { text: 'Weather service temporarily unreachable.', sources: [] };
+  }
 };
 
-const fetchWikiSearch = async (query) => {
+// Parse clean DuckDuckGo Lite results fetched via Jina Reader (CORS-safe, zero API key required)
+const parseDdgMarkdown = (md) => {
+  const results = [];
+  const seen = new Set();
+  const lines = (md || '').split(/\r?\n/);
+  const linkRe = /^\s*\d+\.\s*\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/;
+
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(linkRe);
+    if (!m) continue;
+    const title = m[1].replace(/\*\*/g, '').trim();
+    const rawHref = m[2].trim();
+    if (rawHref.includes('/y.js') || rawHref.includes('ad_provider') || rawHref.includes('ad_domain')) continue;
+
+    let finalUrl = rawHref;
+    try {
+      const u = new URL(rawHref);
+      const uddg = u.searchParams.get('uddg');
+      if (uddg) finalUrl = decodeURIComponent(uddg);
+    } catch {}
+
+    if (!finalUrl.startsWith('http') || finalUrl.includes('duckduckgo.com')) continue;
+    if (seen.has(finalUrl)) continue;
+    seen.add(finalUrl);
+
+    let snippet = '';
+    for (let j = i + 1; j < Math.min(i + 4, lines.length); j++) {
+      const nextLine = lines[j].trim();
+      if (!nextLine) continue;
+      if (/^\d+\.\s*\[/.test(nextLine)) break;
+      if (/^[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(nextLine)) continue;
+      snippet += (snippet ? ' ' : '') + nextLine.replace(/\*\*/g, '');
+    }
+
+    let domain = finalUrl;
+    try { domain = new URL(finalUrl).hostname.replace(/^www\./, ''); } catch {}
+    results.push({ title, url: finalUrl, domain, snippet: snippet.slice(0, 380) });
+  }
+  return results;
+};
+
+const searchSingleQuery = async (query, tavilyKey = '') => {
+  // 1) Optional Tavily AI Search if user added a free Tavily key in Settings
+  if (tavilyKey && tavilyKey.trim()) {
+    try {
+      const res = await fetchWithTimeout('https://api.tavily.com/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          api_key: tavilyKey.trim(),
+          query,
+          search_depth: 'advanced',
+          max_results: 5,
+          include_answer: false
+        })
+      }, 8500);
+      if (res.ok) {
+        const data = await res.json();
+        const items = (data?.results || []).map(r => {
+          let domain = r.url;
+          try { domain = new URL(r.url).hostname.replace(/^www\./, ''); } catch {}
+          return { title: r.title || domain, url: r.url, domain, snippet: (r.content || '').slice(0, 450) };
+        });
+        if (items.length > 0) return items;
+      }
+    } catch {}
+  }
+
+  // 2) Built-in Zero-Key Live Web Search (DuckDuckGo Lite via r.jina.ai)
   try {
-    const data = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&utf8=&format=json&origin=*`).then(r => r.json());
-    const hits = (data?.query?.search || []).slice(0, 3);
-    if (!hits.length) return { text: 'No search results found.', sources: [] };
-    return {
-      text: hits.map(h => `- ${h.title}: ${h.snippet.replace(/<[^>]*>/g, '')}`).join('\n'),
-      sources: hits.map(h => ({ url: `https://en.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/ /g, '_'))}`, domain: `en.wikipedia.org`, title: h.title }))
-    };
-  } catch { return { text: 'Search service unreachable.', sources: [] }; }
+    const res = await fetchWithTimeout(`https://r.jina.ai/https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(query)}`, {}, 8000);
+    if (res.ok) {
+      const md = await res.text();
+      const parsed = parseDdgMarkdown(md);
+      if (parsed.length > 0) return parsed.slice(0, 6);
+    }
+  } catch {}
+
+  // 3) Resilient Multi-Index Fallback (Hacker News Algolia + Wikipedia Extracts)
+  const fallbackResults = [];
+  await Promise.all([
+    fetchWithTimeout(`https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(query)}&hitsPerPage=4`, {}, 5000)
+      .then(r => r.json())
+      .then(data => {
+        (data?.hits || []).forEach(h => {
+          const targetUrl = h.url || `https://news.ycombinator.com/item?id=${h.objectID}`;
+          let domain = targetUrl;
+          try { domain = new URL(targetUrl).hostname.replace(/^www\./, ''); } catch {}
+          if (h.title) {
+            fallbackResults.push({
+              title: h.title,
+              url: targetUrl,
+              domain,
+              snippet: h.story_text ? h.story_text.replace(/<[^>]*>/g, '').slice(0, 300) : `Published ${h.created_at?.slice(0, 10) || ''} (${h.points || 0} pts)`
+            });
+          }
+        });
+      })
+      .catch(() => {}),
+    fetchWithTimeout(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&utf8=&format=json&origin=*`, {}, 5000)
+      .then(r => r.json())
+      .then(data => {
+        (data?.query?.search || []).slice(0, 3).forEach(h => {
+          fallbackResults.push({
+            title: `${h.title} (Wikipedia)`,
+            url: `https://en.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/ /g, '_'))}`,
+            domain: 'en.wikipedia.org',
+            snippet: (h.snippet || '').replace(/<[^>]*>/g, '')
+          });
+        });
+      })
+      .catch(() => {})
+  ]);
+  return fallbackResults;
+};
+
+// Full Agentic Search Pipeline: Parallel Sub-Query Fan-Out + Deep Live Page Reading
+const fetchSmartWebSearch = async (rawQueryBlock, tavilyKey = '', onStatus = () => {}) => {
+  const queries = rawQueryBlock
+    .split('|')
+    .map(q => q.trim())
+    .filter(q => q.length > 1)
+    .slice(0, 3);
+
+  if (!queries.length) return { text: 'No valid search queries generated.', sources: [] };
+
+  onStatus(queries.length > 1
+    ? `🌐 Searching ${queries.length} angles (${queries[0].slice(0, 26)}...)...`
+    : `🌐 Searching live web (${queries[0].slice(0, 32)})...`
+  );
+
+  const perQueryLists = await Promise.all(queries.map(q => searchSingleQuery(q, tavilyKey)));
+
+  const merged = [];
+  const seenUrls = new Set();
+  perQueryLists.forEach((list, qIdx) => {
+    list.forEach(item => {
+      if (!item?.url || seenUrls.has(item.url)) return;
+      seenUrls.add(item.url);
+      merged.push({ ...item, subQuery: queries[qIdx] });
+    });
+  });
+
+  if (merged.length === 0) {
+    return { text: 'No live web results found for those queries.', sources: [] };
+  }
+
+  // Deep-read top 2 real webpages in parallel so the AI sees full page facts, not just short snippets
+  const candidatesToRead = merged
+    .filter(item => !/\.(pdf|zip|mp4|png|jpg)$/i.test(item.url))
+    .slice(0, 2);
+
+  let deepExtracts = [];
+  if (candidatesToRead.length > 0) {
+    onStatus(`🌐 Reading ${candidatesToRead.map(c => c.domain).join(' & ')}...`);
+    const fetchedPages = await Promise.all(candidatesToRead.map(c => fetchUrlContent(c.url, 4200)));
+    deepExtracts = fetchedPages.filter(p => p && p.text);
+  }
+
+  const summaryBlock = merged.slice(0, 10).map((item, idx) =>
+    `[${idx + 1}] ${item.title}\nSource: ${item.domain} (${item.url})\nSnippet: ${item.snippet || 'No snippet'}`
+  ).join('\n\n');
+
+  const deepBlock = deepExtracts.length > 0
+    ? '\n\n=== DEEP PAGE EXTRACTS ===\n' + deepExtracts.map(p =>
+        `[FULL PAGE EXTRACT FROM ${p.domain} (${p.url})]\n${p.text}\n[END EXTRACT]`
+      ).join('\n\n')
+    : '';
+
+  const sources = merged.slice(0, 8).map(item => ({
+    url: item.url,
+    domain: item.domain,
+    title: item.title
+  }));
+
+  return {
+    text: `=== LIVE WEB SEARCH RESULTS ===\nQueries run: ${queries.join(' | ')}\n\n${summaryBlock}${deepBlock}`,
+    sources
+  };
+};
+
+// Real Live Developer Plugin Execution (GitHub, Vercel, Supabase, Figma)
+const executeDeveloperPlugin = async (provider, rawAction, pluginsState) => {
+  const key = (provider || '').toLowerCase().trim();
+  const cfg = pluginsState?.[key];
+  if (!cfg?.enabled || !cfg?.token?.trim()) {
+    return { text: `Plugin "${key}" is not enabled or has no token configured.`, sources: [] };
+  }
+  const token = cfg.token.trim();
+  const action = (rawAction || '').trim();
+
+  try {
+    if (key === 'github') {
+      const ghHeaders = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
+      if (!action || /^repos$/i.test(action)) {
+        const repos = await fetchWithTimeout('https://api.github.com/user/repos?sort=updated&per_page=15', { headers: ghHeaders }).then(r => r.json());
+        if (!Array.isArray(repos)) return { text: `GitHub API error: ${repos?.message || 'Invalid token'}`, sources: [] };
+        return {
+          text: `GITHUB REPOSITORIES (${repos.length} most recent):\n` + repos.map(r =>
+            `- ${r.full_name} (${r.private ? 'Private' : 'Public'}, ${r.language || 'n/a'}, ★${r.stargazers_count}) — ${r.description || 'No description'} | Updated: ${r.updated_at?.slice(0, 10)}`
+          ).join('\n'),
+          sources: [{ url: 'https://github.com', domain: 'github.com', title: 'GitHub API' }]
+        };
+      }
+      // Inspect repo or file: owner/repo or owner/repo/path/to/file
+      const parts = action.replace(/^repo\s+/i, '').replace(/^file\s+/i, '').trim().split('/').filter(Boolean);
+      if (parts.length >= 2) {
+        const owner = parts[0];
+        const repo = parts[1];
+        const subPath = parts.slice(2).join('/');
+        const apiUrl = subPath
+          ? `https://api.github.com/repos/${owner}/${repo}/contents/${subPath}`
+          : `https://api.github.com/repos/${owner}/${repo}/contents`;
+        const data = await fetchWithTimeout(apiUrl, { headers: ghHeaders }).then(r => r.json());
+        if (Array.isArray(data)) {
+          return {
+            text: `FILES IN ${owner}/${repo}/${subPath}:\n` + data.map(f => `- [${f.type}] ${f.path} (${f.size || 0} bytes)`).join('\n'),
+            sources: [{ url: `https://github.com/${owner}/${repo}`, domain: 'github.com', title: `${owner}/${repo}` }]
+          };
+        }
+        if (data?.content && data.encoding === 'base64' && typeof atob === 'function') {
+          const decoded = atob(data.content.replace(/\n/g, '')).slice(0, 7000);
+          return {
+            text: `FILE CONTENT (${owner}/${repo}/${subPath}):\n${decoded}`,
+            sources: [{ url: data.html_url || `https://github.com/${owner}/${repo}`, domain: 'github.com', title: `${owner}/${repo}` }]
+          };
+        }
+        return { text: `GitHub response: ${JSON.stringify(data).slice(0, 2000)}`, sources: [] };
+      }
+    }
+
+    if (key === 'vercel') {
+      const vHeaders = { Authorization: `Bearer ${token}` };
+      if (/deploy/i.test(action)) {
+        const d = await fetchWithTimeout('https://api.vercel.com/v6/deployments?limit=10', { headers: vHeaders }).then(r => r.json());
+        const list = d?.deployments || [];
+        return {
+          text: list.length
+            ? `VERCEL DEPLOYMENTS:\n` + list.map(x => `- ${x.name}: state=${x.state || x.readyState} | url=https://${x.url} | created=${new Date(x.created).toISOString().slice(0, 16)}`).join('\n')
+            : `Vercel response: ${d?.error?.message || 'No deployments found.'}`,
+          sources: [{ url: 'https://vercel.com/dashboard', domain: 'vercel.com', title: 'Vercel Deployments' }]
+        };
+      }
+      const p = await fetchWithTimeout('https://api.vercel.com/v9/projects?limit=15', { headers: vHeaders }).then(r => r.json());
+      const projects = p?.projects || [];
+      return {
+        text: projects.length
+          ? `VERCEL PROJECTS:\n` + projects.map(x => `- ${x.name} (framework: ${x.framework || 'static/custom'}) | updated: ${new Date(x.updatedAt).toISOString().slice(0, 10)}`).join('\n')
+          : `Vercel response: ${p?.error?.message || 'No projects found.'}`,
+        sources: [{ url: 'https://vercel.com/dashboard', domain: 'vercel.com', title: 'Vercel Projects' }]
+      };
+    }
+
+    if (key === 'supabase') {
+      const sb = await fetchWithTimeout('https://api.supabase.com/v1/projects', {
+        headers: { Authorization: `Bearer ${token}` }
+      }).then(r => r.json());
+      if (Array.isArray(sb)) {
+        return {
+          text: `SUPABASE PROJECTS:\n` + sb.map(x => `- ${x.name} (ref: ${x.id}, region: ${x.region}, status: ${x.status})`).join('\n'),
+          sources: [{ url: 'https://supabase.com/dashboard', domain: 'supabase.com', title: 'Supabase' }]
+        };
+      }
+      return { text: `Supabase API response: ${sb?.message || JSON.stringify(sb).slice(0, 1000)}`, sources: [] };
+    }
+
+    if (key === 'figma') {
+      const fileKey = action.replace(/^file\s+/i, '').trim();
+      if (!fileKey) return { text: 'Ask the user for the Figma file key from their Figma URL (figma.com/design/<FILE_KEY>/...).', sources: [] };
+      const fg = await fetchWithTimeout(`https://api.figma.com/v1/files/${encodeURIComponent(fileKey)}?depth=2`, {
+        headers: { 'X-Figma-Token': token }
+      }).then(r => r.json());
+      if (fg?.name) {
+        const pages = (fg.document?.children || []).map(p => `- Page "${p.name}" (${(p.children || []).length} top-level frames)`).join('\n');
+        return {
+          text: `FIGMA FILE "${fg.name}" (lastModified: ${fg.lastModified}):\n${pages}`,
+          sources: [{ url: `https://www.figma.com/file/${fileKey}`, domain: 'figma.com', title: fg.name }]
+        };
+      }
+      return { text: `Figma API error: ${fg?.err || 'Could not load Figma file.'}`, sources: [] };
+    }
+  } catch (err) {
+    return { text: `${key} plugin network/CORS error: ${err.message}`, sources: [] };
+  }
+  return { text: `Unsupported plugin command for ${key}.`, sources: [] };
 };
 
 const cleanLinksAndExtractSources = (rawText, annotations = [], extraSources = []) => {
@@ -292,14 +580,14 @@ const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCre
       <Text style={styles.heroBrand}>Tessarc</Text>
       <Text style={styles.emptyChatText}>One workspace for every frontier AI.</Text>
       <View style={styles.trustStrip}>
-        <Text style={styles.trustText}>Gemini (Free Tier) • Claude • OpenAI • DeepSeek • Llama</Text>
+        <Text style={styles.trustText}>Gemini 4 Hydrogen (Free) • Claude • OpenAI • DeepSeek • Llama</Text>
         <Text style={styles.trustSub}>Keys stay strictly in your browser (localStorage) — zero server tracking</Text>
       </View>
       {!hasKey && (
         <View style={styles.demoBannerWrap}>
           <View style={styles.demoPill}><Text style={styles.demoPillText}>⚡ Free Demo: {demoCredits} messages left</Text></View>
           <TouchableOpacity style={styles.heroSecondaryCta} onPress={onOpenSettings} activeOpacity={0.85}>
-            <Text style={styles.heroSecondaryCtaText}>Or connect your own key →</Text>
+            <Text style={styles.heroSecondaryCtaText}>Or connect your own free key →</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -321,22 +609,10 @@ const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCre
   );
 };
 
-const AnimatedBubble = ({ children, style }) => {
-  const fade = useRef(new Animated.Value(0)).current;
-  const lift = useRef(new Animated.Value(12)).current;
-  useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fade, { toValue: 1, duration: 220, useNativeDriver: true }),
-      Animated.spring(lift, { toValue: 0, tension: 80, friction: 12, useNativeDriver: true })
-    ]).start();
-  }, []);
-  return <Animated.View style={[style, { opacity: fade, transform: [{ translateY: lift }] }]}>{children}</Animated.View>;
-};
-
 const ThinkingIndicator = ({ statusText, webActive }) => {
   const fadeAnim = useRef(new Animated.Value(0.35)).current;
   const [stepIdx, setStepIdx] = useState(0);
-  const webSteps = ['🌐 Querying web index...', '🌐 Visiting top websites...', '🌐 Reading live pages...', '✧ Synthesizing sources...'];
+  const webSteps = ['🌐 Planning smart sub-queries...', '🌐 Searching live web index...', '🌐 Reading top webpages...', '✧ Verifying & synthesizing sources...'];
   useEffect(() => {
     Animated.loop(Animated.sequence([Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: true }), Animated.timing(fadeAnim, { toValue: 0.35, duration: 600, useNativeDriver: true })])).start();
   }, []);
@@ -491,15 +767,15 @@ export default function App() {
   const [providers, setProviders] = useState(DEFAULT_PROVIDERS);
   const [allLiveModels, setAllLiveModels] = useState([]);
   const [isLiveSynced, setIsLiveSynced] = useState(false);
-  const [isModalVisible, setIsModalVisible] = useState(false); 
-  
+  const [isModalVisible, setIsModalVisible] = useState(false);
+
   const [apiKey, setApiKey] = useState('');
-  const [geminiKey, setGeminiKey] = useState(''); 
-  const [anthropicKey, setAnthropicKey] = useState(''); 
+  const [geminiKey, setGeminiKey] = useState('');
+  const [anthropicKey, setAnthropicKey] = useState('');
+  const [tavilyKey, setTavilyKey] = useState('');
   const [demoCredits, setDemoCredits] = useState(5);
   const [userContext, setUserContext] = useState('');
-  
-  // Plugins state: { github: { enabled, token }, vercel: { enabled, token }, ... }
+
   const [plugins, setPlugins] = useState({
     github: { enabled: false, token: '' },
     vercel: { enabled: false, token: '' },
@@ -516,7 +792,7 @@ export default function App() {
   const [streamingText, setStreamingText] = useState('');
   const [thinkingStatus, setThinkingStatus] = useState('');
   const [webSearchOn, setWebSearchOn] = useState(false);
-  const [selectedModel, setSelectedModel] = useState(DEFAULT_PROVIDERS[0].models[0]); 
+  const [selectedModel, setSelectedModel] = useState(DEFAULT_PROVIDERS[0].models[0]);
 
   const [previewFile, setPreviewFile] = useState(null);
   const [previewTab, setPreviewTab] = useState('code');
@@ -548,6 +824,8 @@ export default function App() {
         if (storedGemini) setGeminiKey(storedGemini);
         const storedAnthropic = await AsyncStorage.getItem('@council_anthropic_key_v1');
         if (storedAnthropic) setAnthropicKey(storedAnthropic);
+        const storedTavily = await AsyncStorage.getItem('@tessarc_tavily_key_v1');
+        if (storedTavily) setTavilyKey(storedTavily);
         const storedChats = await AsyncStorage.getItem('@council_chats_v1');
         if (storedChats) setSavedChats(JSON.parse(storedChats));
         const storedContext = await AsyncStorage.getItem('@council_context_v1');
@@ -557,11 +835,14 @@ export default function App() {
         if (storedPlugins) setPlugins(JSON.parse(storedPlugins));
 
         const storedCredits = await AsyncStorage.getItem('@tessarc_demo_credits_v1');
-        if (storedCredits !== null) setDemoCredits(Number(storedCredits));
+        const parsedCredits = storedCredits !== null ? Number(storedCredits) : 5;
+        if (storedCredits !== null) setDemoCredits(parsedCredits);
 
         const hideNotice = await AsyncStorage.getItem('@council_hide_api_notice');
         if (hideNotice === 'true') setDontShowAgain(true);
-        else if (!storedKey && !storedGemini && !storedAnthropic) setShowNoticeModal(true);
+        else if (!storedKey && !storedGemini && !storedAnthropic && parsedCredits <= 0) {
+          setShowNoticeModal(true);
+        }
       } catch (err) {}
     })();
 
@@ -570,23 +851,35 @@ export default function App() {
       .then(json => {
         if (!Array.isArray(json?.data)) return;
         const isFree = (m) => Number(m.pricing?.prompt) === 0 && Number(m.pricing?.completion) === 0;
-        const formatted = json.data.map((m) => ({
-          id: m.id,
-          name: (m.name || m.id).replace(/^(Google|OpenAI|Anthropic|Meta|DeepSeek|Qwen|Mistral):\s*/i, '').replace(/\s*\(free\)/i, ''),
-          isVision: Array.isArray(m.architecture?.input_modalities) ? m.architecture.input_modalities.includes('image') : false,
-          free: isFree(m)
-        }));
+        const formatted = json.data
+          .filter(m => m?.id && !m.id.includes(':batch') && !m.id.startsWith('~'))
+          .map((m) => ({
+            id: m.id,
+            name: (m.name || m.id).replace(/^(Google|OpenAI|Anthropic|Meta|DeepSeek|Qwen|Mistral):\s*/i, '').replace(/\s*\(free\)/i, ''),
+            isVision: Array.isArray(m.architecture?.input_modalities) ? m.architecture.input_modalities.includes('image') : false,
+            free: isFree(m)
+          }));
         setAllLiveModels(formatted);
-        const freeModels = [{ id: 'openrouter/free', name: 'Auto-Router (Fast)', isVision: true, free: true }, ...formatted.filter(m => m.free && m.id !== 'openrouter/free').slice(0, 20)];
-        const googleModels = [
+
+        const freeModels = [
+          { id: 'openrouter/free', name: 'Auto-Router (Fast)', isVision: true, free: true },
+          ...formatted.filter(m => m.free && m.id !== 'openrouter/free').slice(0, 20)
+        ];
+
+        const pinnedGoogle = [
+          { id: 'google/gemini-4-hydrogen', name: 'Gemini 4 Hydrogen (Free • Smartest)', isVision: true, free: true },
           { id: 'google/gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite (500/Day Free)', isVision: true, free: true },
           { id: 'google/gemini-3.8-flash', name: 'Gemini 3.8 Flash (Deep Think)', isVision: true, free: true },
-          { id: 'google/gemini-3.6-flash', name: 'Gemini 3.6 Flash (Free)', isVision: true, free: true },
-          ...formatted.filter(m => (m.id.startsWith('google/') || m.name.toLowerCase().includes('gemini') || m.name.toLowerCase().includes('hydrogen')) && !m.id.includes('2.0') && !m.id.includes('1.5')).slice(0, 12)
+          { id: 'google/gemini-3.6-flash', name: 'Gemini 3.6 Flash (Free)', isVision: true, free: true }
         ];
+        const pinnedIds = new Set(pinnedGoogle.map(m => m.id));
+        const extraGoogle = formatted
+          .filter(m => !pinnedIds.has(m.id) && (m.id.startsWith('google/') || m.name.toLowerCase().includes('gemini') || m.name.toLowerCase().includes('hydrogen')) && !m.id.includes('2.0') && !m.id.includes('1.5'))
+          .slice(0, 10);
+
         const pick = (fn) => formatted.filter(fn).slice(0, 10);
         const liveProviders = [
-          { id: 'google', name: 'Google & Gemini (Free)', models: googleModels },
+          { id: 'google', name: 'Google & Gemini (Free)', models: [...pinnedGoogle, ...extraGoogle] },
           { id: 'free_tier', name: '🌟 OpenRouter Free', models: freeModels },
           { id: 'openai', name: 'OpenAI', models: pick(m => m.id.startsWith('openai/')) },
           { id: 'anthropic', name: 'Claude (Paid)', models: pick(m => m.id.startsWith('anthropic/')) },
@@ -602,8 +895,15 @@ export default function App() {
   const handleApiKeyChange = async (key) => { setApiKey(key); try { await AsyncStorage.setItem('@council_api_key_v1', key.trim()); } catch (e) {} };
   const handleGeminiKeyChange = async (key) => { setGeminiKey(key); try { await AsyncStorage.setItem('@council_gemini_key_v1', key.trim()); } catch (e) {} };
   const handleAnthropicKeyChange = async (key) => { setAnthropicKey(key); try { await AsyncStorage.setItem('@council_anthropic_key_v1', key.trim()); } catch (e) {} };
+  const handleTavilyKeyChange = async (key) => { setTavilyKey(key); try { await AsyncStorage.setItem('@tessarc_tavily_key_v1', key.trim()); } catch (e) {} };
   const handleContextChange = async (text) => { setUserContext(text); try { await AsyncStorage.setItem('@council_context_v1', text); } catch (e) {} };
-  
+
+  const toggleDontShowAgain = async () => {
+    const next = !dontShowAgain;
+    setDontShowAgain(next);
+    try { await AsyncStorage.setItem('@council_hide_api_notice', next ? 'true' : 'false'); } catch (e) {}
+  };
+
   const updatePlugin = async (id, patch) => {
     setPlugins(prev => {
       const next = { ...prev, [id]: { ...(prev[id] || {}), ...patch } };
@@ -703,7 +1003,7 @@ export default function App() {
     const hasVideo = attachments.some(a => a.type === 'video');
     const userText = inputText.trim() || (hasVideo ? 'What is happening in this video?' : 'Analyze this image.');
     const userAskedForFile = /\b(create|make|put|give|save|export|send|build|write|in|into|as|download\w*|downland\w*)\b[\s\S]{0,25}\bfile\b/i.test(userText);
-    
+
     const newUserMsg = { role: 'user', content: userText, images: allFrames };
     const baseHistory = editingIndex !== null ? messages.slice(0, editingIndex) : messages;
     const chatHistory = [...baseHistory, newUserMsg];
@@ -713,15 +1013,16 @@ export default function App() {
     setThinkingStatus(''); setIsLoading(true);
     setTimeout(() => scrollRef.current?.scrollToEnd({ animated: false }), 50);
 
-    const isGeminiModel = selectedModel.id.includes('gemini');
+    const isGeminiModel = selectedModel.id.includes('gemini') || selectedModel.id.includes('hydrogen');
     const isClaudeModel = selectedModel.id.includes('claude');
     const hasAnyKey = Boolean(apiKey.trim() || geminiKey.trim() || anthropicKey.trim());
     const isDemoMode = !hasAnyKey;
 
     if (isDemoMode && demoCredits <= 0) {
-      setMessages([...chatHistory, { 
-        role: 'assistant', 
-        content: "⚡ You've used all 5 free demo messages! Tap 'Connect Free API Key' or go to Settings (☰ > ⚙ Settings) to add your own free Google Gemini key for unlimited chats." 
+      setShowNoticeModal(true);
+      setMessages([...chatHistory, {
+        role: 'assistant',
+        content: "⚡ You've used all 5 free demo messages! Go to Settings (☰ > ⚙ Settings) to paste a free Google Gemini key (`AIza...` or `AQ...`) for Gemini 4 Hydrogen & Flash-Lite."
       }]);
       return setIsLoading(false);
     }
@@ -739,16 +1040,17 @@ export default function App() {
 
     const controller = new AbortController();
     abortRef.current = controller;
-    let timeoutId = setTimeout(() => controller.abort(), 90000);
+    let timeoutId = setTimeout(() => controller.abort(), 95000);
     const resetWatchdog = () => {
       clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => controller.abort(), 90000);
+      timeoutId = setTimeout(() => controller.abort(), 95000);
     };
 
     const pushChunk = (chunk, force = false) => {
       if (chunk) streamAccumRef.current += chunk;
       const cur = streamAccumRef.current;
-      if (cur.startsWith('[[') && cur.length < 60 && !cur.includes('\n')) return;
+      // Hide internal [[SEARCH:...]] / [[PLUGIN:...]] tool tags while streaming
+      if (cur.trimStart().startsWith('[[') && cur.length < 240 && !cur.includes('\n')) return;
       const nowMs = Date.now();
       if (force || nowMs - lastUiFlushRef.current > 70) {
         lastUiFlushRef.current = nowMs;
@@ -764,7 +1066,7 @@ export default function App() {
         let firstDomain = 'link';
         try { firstDomain = new URL(urlsInMsg[0]).hostname.replace(/^www\./, ''); } catch {}
         setThinkingStatus(`🌐 Visiting ${firstDomain}...`);
-        const pages = await Promise.all(urlsInMsg.map(fetchUrlContent));
+        const pages = await Promise.all(urlsInMsg.map(u => fetchUrlContent(u, 6500)));
         const loaded = pages.filter(p => p.text);
         if (loaded.length > 0) {
           urlSources = loaded.map(p => ({ url: p.url, domain: p.domain, title: p.domain }));
@@ -774,7 +1076,7 @@ export default function App() {
       } catch {}
     }
 
-    const attemptFetch = async (msgsToSend, useWebPlugin) => {
+    const attemptFetch = async (msgsToSend, useNativeWebPlugin, searchMode = 'auto') => {
       streamAccumRef.current = '';
       lastUiFlushRef.current = 0;
       setStreamingText('');
@@ -785,7 +1087,7 @@ export default function App() {
         images: idx >= arr.length - 2 ? m.images : []
       }));
 
-      if (urlContextText && recentMsgs.length > 0) {
+      if (urlContextText && recentMsgs.length > 0 && msgsToSend === chatHistory) {
         const last = recentMsgs[recentMsgs.length - 1];
         recentMsgs[recentMsgs.length - 1] = {
           ...last,
@@ -802,36 +1104,58 @@ export default function App() {
           body: JSON.stringify({ messages: recentMsgs })
         });
         const data = await res.json();
-        if (!res.ok || data.error) throw new Error(data?.error || 'Demo service unavailable. Add your own key in Settings!');
-        
-        const newCredits = Math.max(0, demoCredits - 1);
-        setDemoCredits(newCredits);
-        AsyncStorage.setItem('@tessarc_demo_credits_v1', String(newCredits)).catch(() => {});
-        
+        if (!res.ok || data.error) throw new Error(data?.error || 'Demo service unavailable. Add your own free Gemini key in Settings!');
+
+        if (msgsToSend === chatHistory) {
+          const newCredits = Math.max(0, demoCredits - 1);
+          setDemoCredits(newCredits);
+          AsyncStorage.setItem('@tessarc_demo_credits_v1', String(newCredits)).catch(() => {});
+        }
+
         return { raw: data.text || '', annotations: [] };
       }
 
       const now = new Date().toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' });
-      let systemPrompt = `You are Tessarc, a smart, witty AI assistant powered by ${selectedModel.name}. Current date/time: ${now}. Match the user's tone and language naturally. Use emojis naturally 😂✨. If [LIVE WEBPAGE CONTENT] is included, you HAVE visited and read that URL—answer directly from its contents and NEVER claim you cannot browse links! If the user pastes code, explain/fix it directly—NEVER run weather/search tools on pasted code.\nCODE VS FILE RULE:\n1) If asked for code normally, output a standard markdown code block (\`\`\`lua ... \`\`\`).\n2) ONLY if asked to "put it in a file" or "create a file", wrap it in [[[FILE:filename.ext]]] and [[[/FILE]]].\nNEVER write website domain names or raw URLs in your reply text.\nLIVE TOOLS: Only if directly asked for current weather in a real city, reply ONLY with [[WEATHER:CityName]]. Only if asked a factual web question you don't know, reply ONLY with [[SEARCH:query]].`;
-      if (userContext.trim() !== '') systemPrompt += `\nUser Context: ${userContext}`;
+      let systemPrompt = `You are Tessarc, a smart, witty AI assistant powered by ${selectedModel.name}. Current date/time: ${now}. Trust this date over pre-training cutoffs. Match the user's tone and language naturally. Use emojis naturally 😂✨. If [LIVE WEBPAGE CONTENT] or [LIVE WEB SEARCH RESULTS] is included, ground your answer in those verified facts and NEVER claim you cannot browse links! If the user pastes code, explain/fix it directly—NEVER run weather/search tools on pasted code.\nCODE VS FILE RULE:\n1) If asked for code normally, output a standard markdown code block (\`\`\`lua ... \`\`\`).\n2) ONLY if asked to "put it in a file" or "create a file", wrap it in [[[FILE:filename.ext]]] and [[[/FILE]]].\nNEVER write raw URLs or bare website domain names in your final reply text (Tessarc automatically displays clickable source pills).`;
 
-      // PLUGINS CONTEXT INJECTION (GitHub, Vercel, Supabase, Figma)
-      let activePluginsDesc = [];
-      if (plugins.github?.enabled && plugins.github?.token) activePluginsDesc.push('🐙 GitHub Plugin (Connected)');
-      if (plugins.vercel?.enabled && plugins.vercel?.token) activePluginsDesc.push('▲ Vercel Plugin (Connected)');
-      if (plugins.supabase?.enabled && plugins.supabase?.token) activePluginsDesc.push('⚡ Supabase Plugin (Connected)');
-      if (plugins.figma?.enabled && plugins.figma?.token) activePluginsDesc.push('❖ Figma Plugin (Connected)');
-      if (activePluginsDesc.length > 0) {
-        systemPrompt += `\nCONNECTED PLUGINS: ${activePluginsDesc.join(', ')}. You have developer integration access to help the user manage their repositories, projects, and schemas.`;
+      if (searchMode === 'plan_search') {
+        systemPrompt += `\nWEB SEARCH MODE IS ON: Before answering, output ONLY a multi-angle search tag breaking the user's request into 1 to 3 focused search queries separated by "|", including the current year when recency matters. Format strictly as:\n[[SEARCH:query 1 | query 2]]\nDo NOT write any other text yet.`;
+      } else if (searchMode === 'allow_followup') {
+        systemPrompt += `\nREFLECTION RULE: Review the [LIVE WEB SEARCH RESULTS] carefully. If a critical specific fact is still missing or sources conflict, you may output ONLY ONE refined follow-up tag: [[SEARCH:sharper follow-up query]]. Otherwise, synthesize a thorough, accurate final answer right now with zero tags!`;
+      } else if (searchMode === 'final_only') {
+        systemPrompt += `\nFINAL SYNTHESIS RULE: Do NOT output any [[SEARCH:...]], [[WEATHER:...]], or [[PLUGIN:...]] tags. Answer naturally and accurately using the provided live data.`;
+      } else {
+        systemPrompt += `\nLIVE TOOLS:\n- Current weather in a city: reply ONLY with [[WEATHER:CityName]].\n- Live facts, news, prices, recent releases, or anything after your knowledge cutoff: reply ONLY with [[SEARCH:specific query 1 | specific query 2]] (use 1 to 3 targeted sub-queries separated by "|").`;
       }
+
+      // Real Developer Plugin Tools (GitHub, Vercel, Supabase, Figma)
+      const pluginRules = [];
+      if (plugins.github?.enabled && plugins.github?.token) {
+        pluginRules.push('🐙 GitHub Connected: To list user repos reply ONLY with [[PLUGIN:github:repos]]. To inspect repo files or read a file reply ONLY with [[PLUGIN:github:owner/repo]] or [[PLUGIN:github:owner/repo/path/to/file]].');
+      }
+      if (plugins.vercel?.enabled && plugins.vercel?.token) {
+        pluginRules.push('▲ Vercel Connected: To list projects reply ONLY with [[PLUGIN:vercel:projects]]. To check live deployments/builds reply ONLY with [[PLUGIN:vercel:deployments]].');
+      }
+      if (plugins.supabase?.enabled && plugins.supabase?.token) {
+        pluginRules.push('⚡ Supabase Connected: To inspect projects/databases reply ONLY with [[PLUGIN:supabase:projects]].');
+      }
+      if (plugins.figma?.enabled && plugins.figma?.token) {
+        pluginRules.push('❖ Figma Connected: To inspect a Figma file structure reply ONLY with [[PLUGIN:figma:FILE_KEY]].');
+      }
+      if (pluginRules.length > 0 && searchMode !== 'final_only') {
+        systemPrompt += `\nCONNECTED DEVELOPER PLUGINS:\n${pluginRules.join('\n')}`;
+      }
+
+      if (userContext.trim() !== '') systemPrompt += `\nUser Context: ${userContext}`;
 
       const canStream = Platform.OS === 'web' && typeof ReadableStream !== 'undefined';
 
       if (isGeminiModel && geminiKey.trim()) {
         let gModel = selectedModel.id.replace('google/', '').trim();
-        if (!gModel.startsWith('gemini') || gModel.includes('2.0') || gModel.includes('1.5')) {
-          gModel = 'gemini-3.5-flash-lite';
+        if ((!gModel.startsWith('gemini') && !gModel.includes('hydrogen')) || gModel.includes('2.0') || gModel.includes('1.5')) {
+          gModel = 'gemini-4-hydrogen';
         }
+        const isHydrogen = gModel.includes('hydrogen');
 
         const contents = recentMsgs.map(m => {
           const parts = [];
@@ -845,12 +1169,22 @@ export default function App() {
           return { role: m.role === 'assistant' ? 'model' : 'user', parts };
         });
 
+        // Gemini 4 Hydrogen shares output budget with thinking tokens, so give 16384 headroom
+        // and use LOW thinking when planning a quick search query, HIGH for deep synthesis.
         const gBody = {
           contents,
           systemInstruction: { parts: [{ text: systemPrompt }] },
-          generationConfig: { maxOutputTokens: 4096 }
+          generationConfig: {
+            maxOutputTokens: isHydrogen ? 16384 : 8192,
+            ...(isHydrogen ? {
+              thinkingConfig: {
+                thinkingLevel: searchMode === 'plan_search' ? 'LOW' : 'HIGH'
+              }
+            } : {})
+          }
         };
-        if (useWebPlugin && allFrames.length === 0 && !urlContextText) {
+
+        if (useNativeWebPlugin && allFrames.length === 0 && !urlContextText) {
           gBody.tools = [{ google_search: {} }];
         }
 
@@ -876,7 +1210,7 @@ export default function App() {
             const parts = cand?.content?.parts || [];
             if (!sawThought && parts.some(p => p.thought)) {
               sawThought = true;
-              setThinkingStatus('🧠 Analyzing carefully...');
+              setThinkingStatus(isHydrogen ? '🧠 Gemini 4 Hydrogen thinking...' : '🧠 Analyzing carefully...');
             }
             const txt = parts.filter(p => !p.thought).map(p => p.text || '').join('');
             pushChunk(txt);
@@ -903,11 +1237,11 @@ export default function App() {
           content: [...m.images.map(url => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: url.split(',')[1] } })), { type: 'text', text: m.content }]
         }) : ({ role: m.role, content: m.content }));
 
-        const res = await fetch("https://api.anthropic.com/v1/messages", {
-          method: "POST",
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
           signal: controller.signal,
-          headers: { "x-api-key": anthropicKey.trim(), "anthropic-version": "2023-06-05", "content-type": "application/json", "anthropic-dangerous-direct-browser-access": "true" },
-          body: JSON.stringify({ model: selectedModel.id.includes('3.7') ? 'claude-3-7-sonnet-20250219' : 'claude-3-5-sonnet-20241022', max_tokens: 4000, stream: canStream, system: systemPrompt, messages: formattedMsgs })
+          headers: { 'x-api-key': anthropicKey.trim(), 'anthropic-version': '2023-06-05', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+          body: JSON.stringify({ model: selectedModel.id.includes('3.7') ? 'claude-3-7-sonnet-20250219' : 'claude-3-5-sonnet-20241022', max_tokens: 4096, stream: canStream, system: systemPrompt, messages: formattedMsgs })
         });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
@@ -929,14 +1263,14 @@ export default function App() {
         content: [{ type: 'text', text: m.content }, ...m.images.map(url => ({ type: 'image_url', image_url: { url } }))]
       }) : ({ role: m.role, content: m.content }));
 
-      const body = { model: selectedModel.id, stream: canStream, messages: [{ role: "system", content: systemPrompt }, ...openRouterMsgs] };
-      if (useWebPlugin && allFrames.length === 0 && !urlContextText) body.plugins = [{ id: 'web', max_results: 3 }];
+      const body = { model: selectedModel.id, stream: canStream, messages: [{ role: 'system', content: systemPrompt }, ...openRouterMsgs] };
+      if (useNativeWebPlugin && allFrames.length === 0 && !urlContextText) body.plugins = [{ id: 'web', max_results: 4 }];
 
       const targetKey = apiKey.trim() || geminiKey.trim() || anthropicKey.trim();
-      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
         signal: controller.signal,
-        headers: { "Authorization": `Bearer ${targetKey}`, "Content-Type": "application/json", "HTTP-Referer": "https://tessarc.vercel.app", "X-Title": "Tessarc" },
+        headers: { Authorization: `Bearer ${targetKey}`, 'Content-Type': 'application/json', 'HTTP-Referer': 'https://tessarc.vercel.app', 'X-Title': 'Tessarc' },
         body: JSON.stringify(body)
       });
       if (!res.ok) {
@@ -962,41 +1296,109 @@ export default function App() {
 
     try {
       let result;
-      try {
-        result = await attemptFetch(chatHistory, webSearchOn);
-      } catch (webErr) {
-        if (webErr.name !== 'AbortError' && webSearchOn && (webErr.message.includes('402') || webErr.message.includes('400') || webErr.message.toLowerCase().includes('credit') || webErr.message.toLowerCase().includes('tool'))) {
-          setThinkingStatus('🌐 Switching to free web lookup...');
-          result = await attemptFetch(chatHistory, false);
-        } else { throw webErr; }
+      let usedSmartFallbackPlanner = false;
+
+      // If user added a Tavily key or uses direct Claude with 🌐 ON, plan smart search immediately;
+      // otherwise try native provider search first and seamlessly fall back to Smart Multi-Query Search on Free Tier!
+      const shouldPlanDirectly = webSearchOn && !urlContextText && allFrames.length === 0 && (Boolean(tavilyKey.trim()) || (isClaudeModel && anthropicKey.trim()) || isDemoMode);
+
+      if (shouldPlanDirectly) {
+        usedSmartFallbackPlanner = true;
+        setThinkingStatus('🌐 Planning smart sub-queries...');
+        result = await attemptFetch(chatHistory, false, 'plan_search');
+      } else {
+        try {
+          result = await attemptFetch(chatHistory, webSearchOn, 'auto');
+        } catch (webErr) {
+          const msg = (webErr?.message || '').toLowerCase();
+          if (
+            webErr.name !== 'AbortError' &&
+            webSearchOn &&
+            (msg.includes('402') || msg.includes('400') || msg.includes('403') || msg.includes('credit') || msg.includes('tool') || msg.includes('grounding') || msg.includes('search') || msg.includes('support'))
+          ) {
+            usedSmartFallbackPlanner = true;
+            setThinkingStatus('🌐 Planning smart multi-query web search...');
+            result = await attemptFetch(chatHistory, false, 'plan_search');
+          } else {
+            throw webErr;
+          }
+        }
       }
 
       let extraSources = [...urlSources];
-      const trimmedRaw = (result.raw || '').trim();
-      const weatherMatch = trimmedRaw.match(/^\[\[WEATHER:([^\]\n]+)\]\]$/i);
-      const searchMatch = trimmedRaw.match(/^\[\[SEARCH:([^\]\n]+)\]\]$/i);
       const isValidArg = (val) => val && val.trim().length > 1 && !/^(\.\.\.|cityname|query|\.\*\?)$/i.test(val.trim());
+
+      // Parse tool tags (allows slight whitespace or single-line tags)
+      const extractTag = (txt, regex) => (txt || '').trim().match(regex);
+
+      let trimmedRaw = (result.raw || '').trim();
+      const weatherMatch = extractTag(trimmedRaw, /^\[\[WEATHER:([^\]\n]+)\]\]$/i);
+      const pluginMatch = extractTag(trimmedRaw, /^\[\[PLUGIN:([a-z]+):([^\]\n]*)\]\]$/i);
+      let searchMatch = extractTag(trimmedRaw, /\[\[SEARCH:([^\]\n]+)\]\]/i);
+
+      // Safety net: if 🌐 button was ON during fallback planning and the model didn't emit [[SEARCH:...]], run direct smart search on userText
+      if (usedSmartFallbackPlanner && !searchMatch && !weatherMatch && !pluginMatch && !urlContextText) {
+        searchMatch = [null, userText.slice(0, 140)];
+      }
 
       if (weatherMatch && isValidArg(weatherMatch[1])) {
         const city = weatherMatch[1].trim();
         setStreamingText('');
-        setThinkingStatus(`🌐 Visiting open-meteo.com (${city})...`);
+        setThinkingStatus(`🌐 Checking Open-Meteo (${city})...`);
         const liveData = await fetchLiveWeather(city);
         extraSources = [...extraSources, ...liveData.sources];
-        setThinkingStatus(`✧ Synthesizing forecast...`);
-        result = await attemptFetch([...chatHistory, { role: 'assistant', content: result.raw }, { role: 'user', content: `[SYSTEM LIVE DATA - DO NOT OUTPUT TAGS]\n${liveData.text}\nAnswer naturally!` }], false);
-      } else if (searchMatch && isValidArg(searchMatch[1])) {
-        const q = searchMatch[1].trim();
+        setThinkingStatus('✧ Synthesizing forecast...');
+        result = await attemptFetch(
+          [...chatHistory, { role: 'assistant', content: trimmedRaw }, { role: 'user', content: `[SYSTEM LIVE WEATHER]\n${liveData.text}\nAnswer naturally!` }],
+          false,
+          'final_only'
+        );
+      } else if (pluginMatch && isValidArg(pluginMatch[1])) {
+        const provider = pluginMatch[1].trim();
+        const action = (pluginMatch[2] || '').trim();
         setStreamingText('');
-        setThinkingStatus(`🌐 Visiting en.wikipedia.org (${q})...`);
-        const wikiData = await fetchWikiSearch(q);
-        extraSources = [...extraSources, ...wikiData.sources];
-        setThinkingStatus(`✧ Reading Wikipedia pages...`);
-        result = await attemptFetch([...chatHistory, { role: 'assistant', content: result.raw }, { role: 'user', content: `[SYSTEM SEARCH DATA - DO NOT OUTPUT TAGS]\n${wikiData.text}\nAnswer naturally!` }], false);
+        setThinkingStatus(`🔌 Querying ${provider.toUpperCase()} integration...`);
+        const plugData = await executeDeveloperPlugin(provider, action, plugins);
+        extraSources = [...extraSources, ...plugData.sources];
+        setThinkingStatus(`✧ Analyzing ${provider} data...`);
+        result = await attemptFetch(
+          [...chatHistory, { role: 'assistant', content: trimmedRaw }, { role: 'user', content: `[CONNECTED PLUGIN DATA — ${provider.toUpperCase()}]\n${plugData.text}\nAnswer naturally and helpfully!` }],
+          false,
+          'final_only'
+        );
+      } else if (searchMatch && isValidArg(searchMatch[1])) {
+        // Agentic Iterative Search Loop (Up to 2 Rounds: Search + Read -> Reflect -> Optional Refine -> Synthesize)
+        let workingHistory = [...chatHistory];
+        let activeQueryBlock = searchMatch[1].trim();
+
+        for (let round = 0; round < 2; round++) {
+          setStreamingText('');
+          const webData = await fetchSmartWebSearch(activeQueryBlock, tavilyKey, setThinkingStatus);
+          extraSources = [...extraSources, ...webData.sources];
+
+          workingHistory = [
+            ...workingHistory,
+            { role: 'assistant', content: `[[SEARCH:${activeQueryBlock}]]` },
+            {
+              role: 'user',
+              content: `[LIVE WEB SEARCH RESULTS — ROUND ${round + 1}]\n${webData.text}\n\n${round === 0 && !isDemoMode ? 'If a crucial fact is missing or conflicting, reply ONLY with [[SEARCH:refined follow-up query]]. Otherwise write the complete answer now.' : 'Write the complete, accurate answer now using these sources.'}`
+            }
+          ];
+
+          setThinkingStatus(round === 0 ? '🧠 Verifying & cross-checking sources...' : '✧ Synthesizing verified sources...');
+          result = await attemptFetch(workingHistory, false, round === 0 && !isDemoMode ? 'allow_followup' : 'final_only');
+
+          const nextSearch = extractTag(result.raw, /^\[\[SEARCH:([^\]\n]+)\]\]$/i);
+          if (round === 0 && nextSearch && isValidArg(nextSearch[1]) && nextSearch[1].trim().toLowerCase() !== activeQueryBlock.toLowerCase()) {
+            activeQueryBlock = nextSearch[1].trim();
+            continue;
+          }
+          break;
+        }
       }
 
       const cleaned = cleanLinksAndExtractSources(result.raw, result.annotations, extraSources);
-      const replyContent = cleaned.text || (cleaned.sources.length > 0 ? 'Here are the sources I found:' : '⚠️ Model returned an empty response. Try tapping ✎ Edit or switch models.');
+      const replyContent = cleaned.text || (cleaned.sources.length > 0 ? 'Here are the live sources I found:' : '⚠️ Model returned an empty response. Try tapping ✎ Edit or switch models.');
       const finalHistory = [...chatHistory, { role: 'assistant', content: replyContent, sources: cleaned.sources, asFile: userAskedForFile }];
       setStreamingText('');
       setMessages(finalHistory);
@@ -1054,13 +1456,13 @@ export default function App() {
           <View style={styles.headerInner}>
             <TouchableOpacity onPress={() => setCurrentScreen('chat')}><Text style={styles.headerIcon}>←</Text></TouchableOpacity>
             <Text style={styles.headerTitle}>Plugins & Ecosystem</Text>
-            <View style={{width: 30}} />
+            <View style={{ width: 30 }} />
           </View>
         </View>
         <ScrollView style={styles.settingsContent} contentContainerStyle={styles.desktopCenter}>
           <View style={styles.pluginHeaderBanner}>
             <Text style={styles.pluginBannerTitle}>🔌 Connect External Services</Text>
-            <Text style={styles.pluginBannerSub}>Plug your favorite developer platforms directly into Tessarc. Tokens stay strictly in your browser.</Text>
+            <Text style={styles.pluginBannerSub}>Plug your developer platforms directly into Tessarc. Tokens stay strictly in your browser and run live API queries when asked.</Text>
             <View style={styles.activePillBadge}>
               <Text style={styles.activePillText}>{activeCount} of {PLUGINS_CONFIG.length} Plugins Active</Text>
             </View>
@@ -1080,7 +1482,7 @@ export default function App() {
                     </View>
                     <Text style={styles.pluginDesc}>{plugin.desc}</Text>
                   </View>
-                  <TouchableOpacity 
+                  <TouchableOpacity
                     style={[styles.pluginToggleBtn, data.enabled && styles.pluginToggleBtnActive]}
                     onPress={() => updatePlugin(plugin.id, { enabled: !data.enabled })}
                   >
@@ -1102,7 +1504,7 @@ export default function App() {
                       autoCapitalize="none"
                       autoCorrect={false}
                     />
-                    <TouchableOpacity 
+                    <TouchableOpacity
                       style={styles.pluginLinkBtn}
                       onPress={() => Linking.openURL(plugin.tokenUrl)}
                     >
@@ -1127,7 +1529,7 @@ export default function App() {
           <View style={styles.headerInner}>
             <TouchableOpacity onPress={() => setCurrentScreen('chat')}><Text style={styles.headerIcon}>←</Text></TouchableOpacity>
             <Text style={styles.headerTitle}>Settings</Text>
-            <View style={{width: 30}} />
+            <View style={{ width: 30 }} />
           </View>
         </View>
         <ScrollView style={styles.settingsContent} contentContainerStyle={styles.desktopCenter}>
@@ -1138,15 +1540,27 @@ export default function App() {
 
           <View style={styles.badgeRow}>
             <Text style={styles.sectionLabel}>GOOGLE GEMINI API KEY</Text>
-            <View style={styles.freeDayBadge}><Text style={styles.freeDayBadgeText}>FREE (UP TO 500/DAY)</Text></View>
+            <View style={styles.freeDayBadge}><Text style={styles.freeDayBadgeText}>FREE • GEMINI 4 HYDROGEN</Text></View>
           </View>
-          <Text style={styles.helperText}>Paste your Google AI Studio key (starts with AQ. or AIza). Flash-Lite gives up to 500 free messages/day!</Text>
-          <TextInput style={styles.keyInput} value={geminiKey} onChangeText={handleGeminiKeyChange} placeholder="AQ... or AIza..." placeholderTextColor="#666" autoCapitalize="none" autoCorrect={false} />
+          <Text style={styles.helperText}>Paste your Google AI Studio key (starts with AIza or AQ.). Unlocks Gemini 4 Hydrogen & Gemini 3.5 Flash-Lite for free!</Text>
+          <TextInput style={styles.keyInput} value={geminiKey} onChangeText={handleGeminiKeyChange} placeholder="AIza... or AQ..." placeholderTextColor="#666" autoCapitalize="none" autoCorrect={false} />
           <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://aistudio.google.com/apikey')}>
             <Text style={[styles.linkButtonText, { color: '#4ADE80' }]}>Get Free Google Gemini Key ↗</Text>
           </TouchableOpacity>
 
-          <View style={{height: 14}} />
+          <View style={{ height: 14 }} />
+
+          <View style={styles.badgeRow}>
+            <Text style={styles.sectionLabel}>OPENROUTER API KEY</Text>
+            <View style={styles.universalBadge}><Text style={styles.universalBadgeText}>UNIVERSAL</Text></View>
+          </View>
+          <Text style={styles.helperText}>Used for GPT-4o, DeepSeek R1, Llama 3.3, Qwen, and OpenRouter free models.</Text>
+          <TextInput style={styles.keyInput} value={apiKey} onChangeText={handleApiKeyChange} placeholder="sk-or-v1-..." placeholderTextColor="#666" autoCapitalize="none" autoCorrect={false} />
+          <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://openrouter.ai/keys')}>
+            <Text style={styles.linkButtonText}>Get OpenRouter Key ↗</Text>
+          </TouchableOpacity>
+
+          <View style={{ height: 14 }} />
 
           <View style={styles.badgeRow}>
             <Text style={styles.sectionLabel}>ANTHROPIC (CLAUDE) KEY</Text>
@@ -1158,22 +1572,22 @@ export default function App() {
             <Text style={styles.linkButtonText}>Get Anthropic Console Key ↗</Text>
           </TouchableOpacity>
 
-          <View style={{height: 14}} />
+          <View style={{ height: 14 }} />
 
           <View style={styles.badgeRow}>
-            <Text style={styles.sectionLabel}>OPENROUTER API KEY</Text>
-            <View style={styles.universalBadge}><Text style={styles.universalBadgeText}>UNIVERSAL</Text></View>
+            <Text style={styles.sectionLabel}>TAVILY AI SEARCH KEY</Text>
+            <View style={styles.freeDayBadge}><Text style={styles.freeDayBadgeText}>OPTIONAL • 1,000 FREE/MO</Text></View>
           </View>
-          <Text style={styles.helperText}>Used for GPT-4o, DeepSeek R1, Llama 3.3, and OpenRouter free models.</Text>
-          <TextInput style={styles.keyInput} value={apiKey} onChangeText={handleApiKeyChange} placeholder="sk-or-v1-..." placeholderTextColor="#666" autoCapitalize="none" autoCorrect={false} />
-          <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://openrouter.ai/keys')}>
-            <Text style={styles.linkButtonText}>Get OpenRouter Key ↗</Text>
+          <Text style={styles.helperText}>Tessarc already includes built-in zero-key live web search! Optionally add a free Tavily key (no card needed) for even faster deep research.</Text>
+          <TextInput style={styles.keyInput} value={tavilyKey} onChangeText={handleTavilyKeyChange} placeholder="tvly-..." placeholderTextColor="#666" autoCapitalize="none" autoCorrect={false} />
+          <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://app.tavily.com/home')}>
+            <Text style={styles.linkButtonText}>Get Optional Free Tavily Key ↗</Text>
           </TouchableOpacity>
-          
-          <View style={{height: 20}} />
+
+          <View style={{ height: 20 }} />
           <Text style={styles.sectionLabel}>CUSTOM INSTRUCTIONS</Text>
           <TextInput style={styles.contextInput} value={userContext} onChangeText={handleContextChange} multiline placeholder="e.g., Explain things simply..." placeholderTextColor="#666" />
-          <View style={{height: 60}} />
+          <View style={{ height: 60 }} />
         </ScrollView>
       </SafeAreaView>
     );
@@ -1210,10 +1624,12 @@ export default function App() {
             <Text style={styles.noticeHeader}>About Tessarc</Text>
             <Text style={styles.infoItemTitle}>🔒 Local-First Privacy</Text>
             <Text style={styles.infoItemBody}>API keys and chat logs live strictly in your browser’s localStorage and connect directly to Google, Anthropic, or OpenRouter—zero middleman servers.</Text>
+            <Text style={styles.infoItemTitle}>🌐 Smart Multi-Query Web Search</Text>
+            <Text style={styles.infoItemBody}>Toggle 🌐 to split questions into parallel web searches, read live full-page extracts, cross-check facts, and cite clickable sources.</Text>
             <Text style={styles.infoItemTitle}>📄 Direct File Export & Live Preview</Text>
             <Text style={styles.infoItemBody}>Ask Tessarc to put code or data in a file to export `.html`, `.csv`, `.py`, `.lua`, `.js`, `.md`, or `.txt`. HTML files run live right inside the app.</Text>
-            <Text style={styles.infoItemTitle}>🔌 Developer Plugins</Text>
-            <Text style={styles.infoItemBody}>Connect GitHub, Vercel, Supabase, and Figma directly via the Plugins menu in the sidebar.</Text>
+            <Text style={styles.infoItemTitle}>🔌 Live Developer Plugins</Text>
+            <Text style={styles.infoItemBody}>Connect GitHub, Vercel, Supabase, and Figma via the Plugins menu in the sidebar for live repo & deployment inspection.</Text>
             <TouchableOpacity style={styles.noticeBtnSecondary} onPress={() => Linking.openURL(GITHUB_URL)}>
               <Text style={[styles.noticeBtnSecondaryText, { color: '#60A5FA' }]}>Inspect Source Code on GitHub ↗</Text>
             </TouchableOpacity>
@@ -1277,8 +1693,8 @@ export default function App() {
       <Modal visible={showNoticeModal && !hasAnyKey && !dontShowAgain} transparent animationType="fade">
         <View style={styles.modalBackdrop}>
           <View style={styles.noticeCard}>
-            <Text style={styles.noticeHeader}>🔑 Setup Required</Text>
-            <Text style={styles.noticeBody}>To chat with models, add a free Google Gemini key or OpenRouter key in Settings. Your keys stay locally in your browser.</Text>
+            <Text style={styles.noticeHeader}>🔑 Connect Free API Key</Text>
+            <Text style={styles.noticeBody}>Add a free Google Gemini key (for Gemini 4 Hydrogen & Flash-Lite) or an OpenRouter key in Settings. Your keys stay strictly in your browser.</Text>
             <TouchableOpacity style={styles.noticeBtnPrimary} onPress={() => { setShowNoticeModal(false); setCurrentScreen('settings'); }}><Text style={styles.noticeBtnPrimaryText}>Go to Settings ⚙</Text></TouchableOpacity>
             <TouchableOpacity style={styles.noticeBtnSecondary} onPress={() => Linking.openURL('https://aistudio.google.com/apikey')}><Text style={styles.noticeBtnSecondaryText}>Get Free Google Gemini Key ↗</Text></TouchableOpacity>
             <TouchableOpacity style={styles.checkboxContainer} onPress={toggleDontShowAgain}>
@@ -1302,7 +1718,7 @@ export default function App() {
               </View>
               <TouchableOpacity onPress={closeModelSheet} style={styles.sheetClosePill}><Text style={styles.dropdownCloseBtn}>✕</Text></TouchableOpacity>
             </View>
-            <TextInput style={styles.sheetSearchInput} value={modelSearch} onChangeText={setModelSearch} placeholder="Search all models (gemini, hydrogen, claude)..." placeholderTextColor="#777" autoCapitalize="none" />
+            <TextInput style={styles.sheetSearchInput} value={modelSearch} onChangeText={setModelSearch} placeholder="Search all models (hydrogen, gemini, claude)..." placeholderTextColor="#777" autoCapitalize="none" />
             {!modelSearch.trim() && (
               <View style={styles.companyTabsWrap}>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 8, alignItems: 'center' }}>
@@ -1357,8 +1773,7 @@ export default function App() {
                 </TouchableOpacity>
               ))}
             </ScrollView>
-            
-            {/* SIDEBAR FOOTER (SETTINGS + PLUGINS) */}
+
             <View style={styles.menuFooter}>
               <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setCurrentScreen('settings'); }}>
                 <Text style={styles.settingsRowText}>⚙ Settings</Text>
@@ -1447,7 +1862,7 @@ export default function App() {
             <TouchableOpacity style={[styles.attachBtn, webSearchOn && styles.webBtnActive]} onPress={() => setWebSearchOn(!webSearchOn)}>
               <Text style={styles.attachTxt}>🌐</Text>
             </TouchableOpacity>
-            <TextInput style={styles.input} value={inputText} onChangeText={setInputText} placeholder={editingIndex !== null ? "Edit your message..." : (hasAnyKey ? "Ask Tessarc anything..." : `Demo Mode (${demoCredits} left) • Ask anything...`)} placeholderTextColor="#999" />
+            <TextInput style={styles.input} value={inputText} onChangeText={setInputText} placeholder={editingIndex !== null ? 'Edit your message...' : (hasAnyKey ? 'Ask Tessarc anything...' : `Demo Mode (${demoCredits} left) • Ask anything...`)} placeholderTextColor="#999" />
             {isLoading ? (
               <TouchableOpacity style={[styles.sendBtn, { backgroundColor: '#EF4444' }]} onPress={stopGeneration}>
                 <Text style={[styles.sendTxt, { color: '#FFF', fontSize: 16 }]}>■</Text>
@@ -1471,7 +1886,7 @@ const styles = StyleSheet.create({
   headerInner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18, width: '100%', maxWidth: 820, alignSelf: 'center' },
   headerIcon: { color: '#FFF', fontSize: 24, padding: 5 },
   headerTitle: { color: '#FFF', fontSize: 18, fontWeight: '700' },
-  modelBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#18181E', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 24, maxWidth: 235, borderWidth: 1, borderColor: '#343440' },
+  modelBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#18181E', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 24, maxWidth: 255, borderWidth: 1, borderColor: '#343440' },
   liveDot: { width: 7, height: 7, borderRadius: 4, marginRight: 8 },
   modelBtnText: { color: '#FFF', fontSize: 13, fontWeight: '600', flexShrink: 1 },
   modelBtnChevron: { color: '#AAA', fontSize: 12, marginLeft: 6 },
@@ -1504,7 +1919,7 @@ const styles = StyleSheet.create({
   checkmark: { color: '#4A90E2', fontSize: 15, fontWeight: 'bold', marginLeft: 4 },
   menuOverlay: { flex: 1, flexDirection: 'row', backgroundColor: 'rgba(0,0,0,0.6)' },
   menuContent: { width: '80%', maxWidth: 320, backgroundColor: '#0A0A0A', padding: 20, paddingTop: 50, borderRightWidth: 1, borderRightColor: '#222' },
-  menuCloseArea: { flex: 1 }, 
+  menuCloseArea: { flex: 1 },
   newChatBtn: { backgroundColor: '#FFF', paddingVertical: 14, borderRadius: 100, alignItems: 'center', marginBottom: 25 },
   newChatBtnText: { color: '#000', fontSize: 16, fontWeight: '800' },
   historyHeading: { color: '#666', fontSize: 11, fontWeight: '800', marginBottom: 15 },
@@ -1540,7 +1955,6 @@ const styles = StyleSheet.create({
   linkButtonText: { color: '#4A90E2', fontSize: 14, fontWeight: '700' },
   contextInput: { backgroundColor: '#111', color: '#FFF', fontSize: 15, minHeight: 120, padding: 16, borderRadius: 14, borderWidth: 1, borderColor: '#2C2C34', textAlignVertical: 'top' },
 
-  // PLUGINS STYLES
   pluginHeaderBanner: { backgroundColor: '#111218', padding: 18, borderRadius: 18, borderWidth: 1, borderColor: '#22232E', marginBottom: 20 },
   pluginBannerTitle: { color: '#FFF', fontSize: 16, fontWeight: '800', marginBottom: 4 },
   pluginBannerSub: { color: '#8E8E9B', fontSize: 13, lineHeight: 18, marginBottom: 12 },
