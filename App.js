@@ -565,22 +565,42 @@ const readSSE = async (res, onEvent, onPulse) => {
   if (buffer.trim()) processLines(buffer.split(/\r?\n/));
 };
 
+// ============================================================
+//  PRESENTATIONAL COMPONENTS (v2 interface redesign)
+//  Same props & parsing logic as before — new visual system:
+//  deep-navy background, indigo accent, cards, avatars, pills.
+// ============================================================
+
 const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCredits }) => {
-  const pulse = useRef(new Animated.Value(0.65)).current;
+  const pulse = useRef(new Animated.Value(0.6)).current;
   const scale = useRef(new Animated.Value(1)).current;
   const fadeUp = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(16)).current;
 
   useEffect(() => {
-    Animated.timing(fadeUp, { toValue: 1, duration: 400, useNativeDriver: true }).start();
-    Animated.loop(Animated.parallel([
-      Animated.sequence([Animated.timing(pulse, { toValue: 1, duration: 1800, useNativeDriver: true }), Animated.timing(pulse, { toValue: 0.65, duration: 1800, useNativeDriver: true })]),
-      Animated.sequence([Animated.timing(scale, { toValue: 1.07, duration: 1800, useNativeDriver: true }), Animated.timing(scale, { toValue: 1, duration: 1800, useNativeDriver: true })])
-    ])).start();
+    Animated.parallel([
+      Animated.timing(fadeUp, { toValue: 1, duration: 520, useNativeDriver: true }),
+      Animated.timing(translateY, { toValue: 0, duration: 520, useNativeDriver: true }),
+      Animated.loop(Animated.parallel([
+        Animated.sequence([
+          Animated.timing(pulse, { toValue: 1, duration: 1900, useNativeDriver: true }),
+          Animated.timing(pulse, { toValue: 0.6, duration: 1900, useNativeDriver: true })
+        ]),
+        Animated.sequence([
+          Animated.timing(scale, { toValue: 1.06, duration: 1900, useNativeDriver: true }),
+          Animated.timing(scale, { toValue: 1, duration: 1900, useNativeDriver: true })
+        ])
+      ]))
+    ]).start();
   }, []);
 
   return (
-    <Animated.View style={[styles.emptyChat, { opacity: fadeUp }]}>
-      <Animated.View style={[styles.heroOrb, { opacity: pulse, transform: [{ scale }] }]}><Text style={styles.emptyLogo}>✧</Text></Animated.View>
+    <Animated.View style={[styles.emptyChat, { opacity: fadeUp, transform: [{ translateY }] }]}>
+      <View style={styles.heroHalo}>
+        <Animated.View style={[styles.heroOrb, { opacity: pulse, transform: [{ scale }] }]}>
+          <Text style={styles.emptyLogo}>✧</Text>
+        </Animated.View>
+      </View>
       <Text style={styles.heroBrand}>Tessarc</Text>
       <Text style={styles.emptyChatText}>One workspace for every frontier AI.</Text>
       <View style={styles.trustStrip}>
@@ -589,23 +609,23 @@ const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCre
       </View>
       {!hasKey && (
         <View style={styles.demoBannerWrap}>
-          <View style={styles.demoPill}><Text style={styles.demoPillText}>⚡ Free Demo: {demoCredits} messages left</Text></View>
-          <TouchableOpacity style={styles.heroSecondaryCta} onPress={onOpenSettings} activeOpacity={0.85}>
+          <View style={styles.demoPill}><Text style={styles.demoPillText}>⚡ Free Demo — {demoCredits} messages left</Text></View>
+          <TouchableOpacity style={styles.heroSecondaryCta} onPress={onOpenSettings} activeOpacity={0.8}>
             <Text style={styles.heroSecondaryCtaText}>Or connect your own free key →</Text>
           </TouchableOpacity>
         </View>
       )}
       <View style={styles.starterGrid}>
         {STARTER_PROMPTS.map((item, idx) => (
-          <TouchableOpacity key={idx} style={styles.starterCard} onPress={() => onSelectPrompt(item)} activeOpacity={0.75}>
-            <Text style={styles.starterIcon}>{item.icon}</Text>
+          <TouchableOpacity key={idx} style={styles.starterCard} onPress={() => onSelectPrompt(item)} activeOpacity={0.8}>
+            <View style={styles.starterIconTile}><Text style={styles.starterIcon}>{item.icon}</Text></View>
             <Text style={styles.starterTitle}>{item.title}</Text>
             <Text style={styles.starterSub}>{item.sub}</Text>
           </TouchableOpacity>
         ))}
       </View>
       <View style={styles.heroFooterLinks}>
-        <TouchableOpacity onPress={onOpenInfo} style={styles.footerLinkBtn}><Text style={styles.footerLinkText}>? Privacy & Formats</Text></TouchableOpacity>
+        <TouchableOpacity onPress={onOpenInfo} style={styles.footerLinkBtn}><Text style={styles.footerLinkText}>ⓘ Privacy & Formats</Text></TouchableOpacity>
         <Text style={styles.footerDot}>•</Text>
         <TouchableOpacity onPress={() => Linking.openURL(GITHUB_URL)} style={styles.footerLinkBtn}><Text style={styles.footerLinkText}>Open Source (GitHub) ↗</Text></TouchableOpacity>
       </View>
@@ -615,10 +635,17 @@ const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCre
 
 const ThinkingIndicator = ({ statusText, webActive }) => {
   const fadeAnim = useRef(new Animated.Value(0.35)).current;
+  const dots = [useRef(new Animated.Value(0.3)).current, useRef(new Animated.Value(0.3)).current, useRef(new Animated.Value(0.3)).current];
   const [stepIdx, setStepIdx] = useState(0);
   const webSteps = ['🌐 Planning smart sub-queries...', '🌐 Searching live web index...', '🌐 Reading top webpages...', '✧ Verifying & synthesizing sources...'];
   useEffect(() => {
     Animated.loop(Animated.sequence([Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: true }), Animated.timing(fadeAnim, { toValue: 0.35, duration: 600, useNativeDriver: true })])).start();
+    dots.forEach((dot, i) => {
+      Animated.loop(Animated.sequence([
+        Animated.timing(dot, { toValue: 1, duration: 420, delay: i * 160, useNativeDriver: true }),
+        Animated.timing(dot, { toValue: 0.3, duration: 420, useNativeDriver: true })
+      ])).start();
+    });
   }, []);
   useEffect(() => {
     if (!webActive) return;
@@ -627,6 +654,9 @@ const ThinkingIndicator = ({ statusText, webActive }) => {
   }, [webActive]);
   return (
     <View style={styles.thinkingCard}>
+      <View style={styles.thinkingDots}>
+        {dots.map((d, i) => <Animated.View key={i} style={[styles.thinkingDot, { opacity: d }]} />)}
+      </View>
       <Animated.Text style={[styles.thinkingText, { opacity: fadeAnim }]}>{statusText || (webActive ? webSteps[stepIdx] : '✧ Synthesizing...')}</Animated.Text>
     </View>
   );
@@ -638,20 +668,23 @@ const FileCard = ({ filename, content, onPreview }) => {
   const isWeb = ext === 'HTML' || ext === 'HTM' || ext === 'SVG';
   const lines = content.split('\n').length;
   const kb = Math.max(0.1, (content.length / 1024)).toFixed(1);
-  const accent = isWeb ? '#4ADE80' : '#4A90E2';
+  const tint = isWeb
+    ? { bar: '#4ADE80', bg: '#0E1A14', border: '#1E4D31', text: '#4ADE80' }
+    : { bar: '#6D9BFF', bg: '#141B2E', border: '#3D5490', text: '#6D9BFF' };
 
   return (
-    <TouchableOpacity style={[styles.fileCard, { borderLeftColor: accent }]} onPress={onPreview} activeOpacity={0.78}>
-      <View style={[styles.fileExtBadge, { borderColor: accent }]}>
-        <Text style={[styles.fileExtText, { color: accent }]}>{ext}</Text>
+    <TouchableOpacity style={[styles.fileCard, { borderLeftColor: tint.bar }]} onPress={onPreview} activeOpacity={0.8}>
+      <View style={[styles.fileExtBadge, { backgroundColor: tint.bg, borderColor: tint.border }]}>
+        <Text style={[styles.fileExtText, { color: tint.text }]}>{ext}</Text>
       </View>
-      <View style={{ flex: 1, marginRight: 10 }}>
+      <View style={{ flex: 1, marginRight: 12, minWidth: 0 }}>
         <Text style={styles.fileCardName} numberOfLines={1}>{filename}</Text>
-        <Text style={styles.fileCardMeta}>{lines} lines • {kb} KB • Tap to {isWeb ? 'preview & run' : 'view'}</Text>
+        <Text style={styles.fileCardMeta}>{lines} lines • {kb} KB • tap to {isWeb ? 'preview & run' : 'view'}</Text>
       </View>
       <TouchableOpacity
         style={styles.fileDlCircle}
         onPress={(e) => { e?.stopPropagation?.(); downloadFile(filename, content); setSaved(true); setTimeout(() => setSaved(false), 1800); }}
+        activeOpacity={0.7}
       >
         <Text style={styles.fileDlIcon}>{saved ? '✓' : '↓'}</Text>
       </TouchableOpacity>
@@ -667,10 +700,10 @@ const CodeBlock = ({ code, filename, language }) => {
       <View style={styles.codeHeader}>
         <Text style={styles.codeLang} numberOfLines={1}>{language || 'code'}</Text>
         <View style={{ flexDirection: 'row', gap: 6 }}>
-          <TouchableOpacity onPress={() => { downloadFile(filename, code); setSaved(true); setTimeout(() => setSaved(false), 1800); }} style={styles.copyBtn}>
+          <TouchableOpacity onPress={() => { downloadFile(filename, code); setSaved(true); setTimeout(() => setSaved(false), 1800); }} style={styles.copyBtn} activeOpacity={0.7}>
             <Text style={styles.saveBtnText}>{saved ? 'Saved ✓' : 'Save 💾'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => { if (navigator?.clipboard) navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1800); }} style={styles.copyBtn}>
+          <TouchableOpacity onPress={() => { if (typeof navigator !== 'undefined' && navigator?.clipboard) navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1800); }} style={styles.copyBtn} activeOpacity={0.7}>
             <Text style={styles.copyBtnText}>{copied ? 'Copied ✓' : 'Copy'}</Text>
           </TouchableOpacity>
         </View>
@@ -682,9 +715,18 @@ const CodeBlock = ({ code, filename, language }) => {
   );
 };
 
-const MessageItem = memo(({ item, index, isEditing, showEditBtn, onStartEdit, onOpenPreview }) => {
+const MessageItem = memo(({ item, index, isEditing, showEditBtn, canRetry, onStartEdit, onOpenPreview }) => {
   const [expanded, setExpanded] = useState(false);
+  const [copied, setCopied] = useState(false);
   const isUser = item.role === 'user';
+
+  const copyMessage = () => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator?.clipboard) navigator.clipboard.writeText(item.content || '');
+    } catch {}
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  };
 
   if (isUser) {
     const raw = item.content || '';
@@ -700,13 +742,15 @@ const MessageItem = memo(({ item, index, isEditing, showEditBtn, onStartEdit, on
           )}
           <Text style={styles.userMsgText} numberOfLines={isLong && !expanded ? 8 : undefined}>{raw}</Text>
           {isLong && (
-            <TouchableOpacity onPress={() => setExpanded(!expanded)} style={styles.expandBtn}>
+            <TouchableOpacity onPress={() => setExpanded(!expanded)} style={styles.expandBtn} activeOpacity={0.7}>
               <Text style={styles.expandBtnText}>{expanded ? 'Collapse ▲' : `Show all (${lineCount} lines) ▾`}</Text>
             </TouchableOpacity>
           )}
         </View>
         {showEditBtn && (
-          <TouchableOpacity onPress={() => onStartEdit(index)} style={styles.editTrigger}><Text style={styles.editTriggerText}>✎ Edit</Text></TouchableOpacity>
+          <TouchableOpacity onPress={() => onStartEdit(index)} style={styles.editTrigger} activeOpacity={0.7}>
+            <Text style={styles.editTriggerText}>✎ Edit</Text>
+          </TouchableOpacity>
         )}
       </View>
     );
@@ -716,48 +760,63 @@ const MessageItem = memo(({ item, index, isEditing, showEditBtn, onStartEdit, on
   const parts = (item.content || '').split(/(\[\[\[FILE:[\s\S]*?\]\]\][\s\S]*?\[\[\[\/FILE\]\]\]|```[\s\S]*?```)/g);
   return (
     <View style={styles.aiMsg}>
-      {parts.map((part, i) => {
-        if (part.startsWith('[[[FILE:')) {
-          const m = part.match(/^\[\[\[FILE:(.*?)\]\]\]([\s\S]*?)\[\[\[\/FILE\]\]\]$/);
-          if (m) {
-            const fname = m[1].trim() || mentionedFile || 'file.txt';
-            let fcode = m[2].trim();
-            if (fcode.startsWith('```')) {
-              const nl = fcode.indexOf('\n');
-              fcode = (nl !== -1 ? fcode.slice(nl + 1) : fcode.slice(3)).replace(/```$/, '').trim();
+      <View style={styles.aiAvatarColumn}>
+        <View style={styles.aiAvatar}><Text style={styles.aiAvatarGlyph}>✧</Text></View>
+      </View>
+      <View style={styles.aiMsgBody}>
+        {parts.map((part, i) => {
+          if (part.startsWith('[[[FILE:')) {
+            const m = part.match(/^\[\[\[FILE:(.*?)\]\]\]([\s\S]*?)\[\[\[\/FILE\]\]\]$/);
+            if (m) {
+              const fname = m[1].trim() || mentionedFile || 'file.txt';
+              let fcode = m[2].trim();
+              if (fcode.startsWith('```')) {
+                const nl = fcode.indexOf('\n');
+                fcode = (nl !== -1 ? fcode.slice(nl + 1) : fcode.slice(3)).replace(/```$/, '').trim();
+              }
+              return <FileCard key={i} filename={fname} content={fcode} onPreview={() => onOpenPreview(fname, fcode)} />;
             }
-            return <FileCard key={i} filename={fname} content={fcode} onPreview={() => onOpenPreview(fname, fcode)} />;
           }
-        }
-        if (part.startsWith('```') && part.endsWith('```')) {
-          const firstBreak = part.indexOf('\n');
-          let lang = 'txt', rawFile = null, code = '';
-          if (firstBreak !== -1) {
-            const [rawLang, parsedFile] = part.slice(3, firstBreak).trim().split(':');
-            lang = (rawLang || 'txt').trim().toLowerCase();
-            rawFile = parsedFile ? parsedFile.trim() : null;
-            code = part.slice(firstBreak + 1, -3).trim();
-          } else { code = part.slice(3, -3).trim(); }
-          const filename = rawFile || mentionedFile || `tessarc-file.${EXT_MAP[lang] || 'txt'}`;
-          if (item.asFile || rawFile) {
-            return <FileCard key={i} filename={filename} content={code} onPreview={() => onOpenPreview(filename, code)} />;
+          if (part.startsWith('```') && part.endsWith('```')) {
+            const firstBreak = part.indexOf('\n');
+            let lang = 'txt', rawFile = null, code = '';
+            if (firstBreak !== -1) {
+              const [rawLang, parsedFile] = part.slice(3, firstBreak).trim().split(':');
+              lang = (rawLang || 'txt').trim().toLowerCase();
+              rawFile = parsedFile ? parsedFile.trim() : null;
+              code = part.slice(firstBreak + 1, -3).trim();
+            } else { code = part.slice(3, -3).trim(); }
+            const filename = rawFile || mentionedFile || `tessarc-file.${EXT_MAP[lang] || 'txt'}`;
+            if (item.asFile || rawFile) {
+              return <FileCard key={i} filename={filename} content={code} onPreview={() => onOpenPreview(filename, code)} />;
+            }
+            return <CodeBlock key={i} code={code} filename={filename} language={lang} />;
           }
-          return <CodeBlock key={i} code={code} filename={filename} language={lang} />;
-        }
-        return part.trim() ? <View key={i}>{renderRichText(part)}</View> : null;
-      })}
-      {item.sources?.length > 0 && (
-        <View style={styles.sourcesWrap}>
-          <Text style={styles.sourcesLabel}>VISITED SOURCES</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-            {item.sources.map((s, idx) => (
-              <TouchableOpacity key={idx} style={styles.sourcePill} onPress={() => Linking.openURL(s.url)} activeOpacity={0.7}>
-                <Text style={styles.sourcePillText} numberOfLines={1}>🌐 {s.domain} ↗</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
+          return part.trim() ? <View key={i}>{renderRichText(part)}</View> : null;
+        })}
+        {item.sources?.length > 0 && (
+          <View style={styles.sourcesWrap}>
+            <Text style={styles.sourcesLabel}>VISITED SOURCES</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+              {item.sources.map((s, idx) => (
+                <TouchableOpacity key={idx} style={styles.sourcePill} onPress={() => Linking.openURL(s.url)} activeOpacity={0.7}>
+                  <Text style={styles.sourcePillText} numberOfLines={1}>🌐 {s.domain} ↗</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        )}
+        <View style={styles.msgActions}>
+          <TouchableOpacity style={styles.msgActionBtn} onPress={copyMessage} activeOpacity={0.7}>
+            <Text style={styles.msgActionTxt}>{copied ? 'Copied ✓' : '⧉ Copy'}</Text>
+          </TouchableOpacity>
+          {canRetry && (
+            <TouchableOpacity style={styles.msgActionBtn} onPress={() => onStartEdit(index - 1)} activeOpacity={0.7}>
+              <Text style={styles.msgActionTxt}>↻ Retry</Text>
+            </TouchableOpacity>
+          )}
         </View>
-      )}
+      </View>
     </View>
   );
 });
@@ -908,6 +967,31 @@ export default function App() {
       })
       .catch(() => {});
   }, []);
+
+
+  // --- v2 interface polish: web-only global CSS (scrollbars, selection, tap highlight, cursor) ---
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const STYLE_ID = 'tessarc-web-polish';
+    if (document.getElementById(STYLE_ID)) return;
+    const el = document.createElement('style');
+    el.id = STYLE_ID;
+    el.textContent = [
+      'html, body { background: #0A0B0F; overscroll-behavior: none; }',
+      '* { -webkit-tap-highlight-color: transparent; }',
+      '::selection { background: rgba(109,155,255,0.35); }',
+      '::-webkit-scrollbar { width: 10px; height: 10px; }',
+      '::-webkit-scrollbar-track { background: transparent; }',
+      '::-webkit-scrollbar-thumb { background: #20232E; border-radius: 8px; border: 2px solid #0A0B0F; }',
+      '::-webkit-scrollbar-thumb:hover { background: #2C3040; }',
+      'button, [role="button"] { cursor: pointer; }',
+      'input, textarea { outline: none; }'
+    ].join('\n');
+    document.head.appendChild(el);
+  }, []);
+
+  // Toggle for masked API key fields on the Settings screen
+  const [showKeys, setShowKeys] = useState(false);
 
   const handleApiKeyChange = async (key) => { setApiKey(key); try { await AsyncStorage.setItem('@council_api_key_v1', key.trim()); } catch (e) {} };
   const handleGeminiKeyChange = async (key) => { setGeminiKey(key); try { await AsyncStorage.setItem('@council_gemini_key_v1', key.trim()); } catch (e) {} };
@@ -1482,12 +1566,14 @@ export default function App() {
     const activeCount = Object.values(plugins).filter(p => p.enabled && p.token).length;
     return (
       <SafeAreaView style={containerStyle}>
-        <StatusBar barStyle="light-content" backgroundColor="#000" />
-        <View style={styles.header}>
-          <View style={styles.headerInner}>
-            <TouchableOpacity onPress={() => setCurrentScreen('chat')}><Text style={styles.headerIcon}>←</Text></TouchableOpacity>
-            <Text style={styles.headerTitle}>Plugins & Ecosystem</Text>
-            <View style={{ width: 30 }} />
+        <StatusBar barStyle="light-content" backgroundColor="#0A0B0F" />
+        <View style={styles.subHeader}>
+          <View style={styles.subHeaderInner}>
+            <TouchableOpacity onPress={() => setCurrentScreen('chat')} style={styles.backCircle} activeOpacity={0.7}>
+              <Text style={styles.backGlyph}>←</Text>
+            </TouchableOpacity>
+            <Text style={styles.subHeaderTitle}>Plugins & Ecosystem</Text>
+            <View style={{ width: 38 }} />
           </View>
         </View>
         <ScrollView style={styles.settingsContent} contentContainerStyle={styles.desktopCenter}>
@@ -1495,7 +1581,7 @@ export default function App() {
             <Text style={styles.pluginBannerTitle}>🔌 Connect External Services</Text>
             <Text style={styles.pluginBannerSub}>Plug your developer platforms directly into Tessarc. Tokens stay strictly in your browser and run live API queries when asked.</Text>
             <View style={styles.activePillBadge}>
-              <Text style={styles.activePillText}>{activeCount} of {PLUGINS_CONFIG.length} Plugins Active</Text>
+              <Text style={styles.activePillText}>{activeCount} of {PLUGINS_CONFIG.length} plugins active</Text>
             </View>
           </View>
 
@@ -1505,19 +1591,20 @@ export default function App() {
             return (
               <View key={plugin.id} style={[styles.pluginCard, isConnected && styles.pluginCardConnected]}>
                 <View style={styles.pluginCardTop}>
-                  <Text style={styles.pluginIcon}>{plugin.icon}</Text>
-                  <View style={{ flex: 1, marginLeft: 12 }}>
+                  <View style={styles.pluginIconTile}><Text style={styles.pluginIcon}>{plugin.icon}</Text></View>
+                  <View style={{ flex: 1, marginLeft: 12, minWidth: 0 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                       <Text style={styles.pluginName}>{plugin.name}</Text>
-                      <View style={[styles.statusDot, { backgroundColor: isConnected ? '#4ADE80' : '#444' }]} />
+                      <View style={[styles.statusDot, { backgroundColor: isConnected ? '#4ADE80' : '#393C46' }]} />
                     </View>
                     <Text style={styles.pluginDesc}>{plugin.desc}</Text>
                   </View>
                   <TouchableOpacity
                     style={[styles.pluginToggleBtn, data.enabled && styles.pluginToggleBtnActive]}
                     onPress={() => updatePlugin(plugin.id, { enabled: !data.enabled })}
+                    activeOpacity={0.7}
                   >
-                    <Text style={[styles.pluginToggleTxt, data.enabled && { color: '#000' }]}>
+                    <Text style={[styles.pluginToggleTxt, data.enabled && styles.pluginToggleTxtActive]}>
                       {data.enabled ? 'ON' : 'OFF'}
                     </Text>
                   </TouchableOpacity>
@@ -1531,15 +1618,12 @@ export default function App() {
                       value={data.token}
                       onChangeText={(t) => updatePlugin(plugin.id, { token: t })}
                       placeholder={plugin.tokenPlaceholder}
-                      placeholderTextColor="#555"
+                      placeholderTextColor="#5A6170"
                       autoCapitalize="none"
                       autoCorrect={false}
                     />
-                    <TouchableOpacity
-                      style={styles.pluginLinkBtn}
-                      onPress={() => Linking.openURL(plugin.tokenUrl)}
-                    >
-                      <Text style={styles.pluginLinkTxt}>Get {plugin.name} Token ↗</Text>
+                    <TouchableOpacity style={styles.pluginLinkBtn} onPress={() => Linking.openURL(plugin.tokenUrl)} activeOpacity={0.7}>
+                      <Text style={styles.pluginLinkTxt}>Get {plugin.name} token ↗</Text>
                     </TouchableOpacity>
                   </View>
                 )}
@@ -1555,69 +1639,79 @@ export default function App() {
   if (currentScreen === 'settings') {
     return (
       <SafeAreaView style={containerStyle}>
-        <StatusBar barStyle="light-content" backgroundColor="#000" />
-        <View style={styles.header}>
-          <View style={styles.headerInner}>
-            <TouchableOpacity onPress={() => setCurrentScreen('chat')}><Text style={styles.headerIcon}>←</Text></TouchableOpacity>
-            <Text style={styles.headerTitle}>Settings</Text>
-            <View style={{ width: 30 }} />
+        <StatusBar barStyle="light-content" backgroundColor="#0A0B0F" />
+        <View style={styles.subHeader}>
+          <View style={styles.subHeaderInner}>
+            <TouchableOpacity onPress={() => setCurrentScreen('chat')} style={styles.backCircle} activeOpacity={0.7}>
+              <Text style={styles.backGlyph}>←</Text>
+            </TouchableOpacity>
+            <Text style={styles.subHeaderTitle}>Settings</Text>
+            <View style={{ width: 38 }} />
           </View>
         </View>
         <ScrollView style={styles.settingsContent} contentContainerStyle={styles.desktopCenter}>
           <View style={styles.privacyBanner}>
             <Text style={styles.privacyBannerTitle}>🔒 100% Local-First Privacy</Text>
-            <Text style={styles.privacyBannerBody}>Your API keys and chat history are stored strictly in your browser’s localStorage. Requests go straight from your device to Google, Anthropic, or OpenRouter—we never see or log your keys.</Text>
+            <Text style={styles.privacyBannerBody}>Your API keys and chat history are stored strictly in your browser's localStorage. Requests go straight from your device to Google, Anthropic, or OpenRouter — we never see or log your keys.</Text>
           </View>
 
-          <View style={styles.badgeRow}>
-            <Text style={styles.sectionLabel}>GOOGLE GEMINI API KEY</Text>
-            <View style={styles.freeDayBadge}><Text style={styles.freeDayBadgeText}>FREE • GEMINI 4 HYDROGEN</Text></View>
-          </View>
-          <Text style={styles.helperText}>Paste your Google AI Studio key (starts with AIza or AQ.). Unlocks Gemini 4 Hydrogen & Gemini 3.5 Flash-Lite for free!</Text>
-          <TextInput style={styles.keyInput} value={geminiKey} onChangeText={handleGeminiKeyChange} placeholder="AIza... or AQ..." placeholderTextColor="#666" autoCapitalize="none" autoCorrect={false} />
-          <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://aistudio.google.com/apikey')}>
-            <Text style={[styles.linkButtonText, { color: '#4ADE80' }]}>Get Free Google Gemini Key ↗</Text>
+          <TouchableOpacity style={styles.eyeToggle} onPress={() => setShowKeys(!showKeys)} activeOpacity={0.7}>
+            <Text style={styles.eyeToggleText}>{showKeys ? '🙈  Hide keys' : '👁  Show keys'}</Text>
           </TouchableOpacity>
 
-          <View style={{ height: 14 }} />
-
-          <View style={styles.badgeRow}>
-            <Text style={styles.sectionLabel}>OPENROUTER API KEY</Text>
-            <View style={styles.universalBadge}><Text style={styles.universalBadgeText}>UNIVERSAL</Text></View>
+          <View style={styles.settingsCard}>
+            <View style={styles.badgeRow}>
+              <Text style={styles.sectionLabel}>GOOGLE GEMINI API KEY</Text>
+              <View style={styles.freeDayBadge}><Text style={styles.freeDayBadgeText}>FREE • GEMINI 4 HYDROGEN</Text></View>
+            </View>
+            <Text style={styles.helperText}>Paste your Google AI Studio key (starts with AIza or AQ.). Unlocks Gemini 4 Hydrogen & Gemini 3.5 Flash-Lite for free!</Text>
+            <TextInput style={styles.keyInput} value={geminiKey} onChangeText={handleGeminiKeyChange} placeholder="AIza... or AQ..." placeholderTextColor="#5A6170" autoCapitalize="none" autoCorrect={false} secureTextEntry={!showKeys} />
+            <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://aistudio.google.com/apikey')} activeOpacity={0.7}>
+              <Text style={[styles.linkButtonText, { color: '#4ADE80' }]}>Get Free Google Gemini Key ↗</Text>
+            </TouchableOpacity>
           </View>
-          <Text style={styles.helperText}>Used for GPT-4o, DeepSeek R1, Llama 3.3, Qwen, and OpenRouter free models.</Text>
-          <TextInput style={styles.keyInput} value={apiKey} onChangeText={handleApiKeyChange} placeholder="sk-or-v1-..." placeholderTextColor="#666" autoCapitalize="none" autoCorrect={false} />
-          <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://openrouter.ai/keys')}>
-            <Text style={styles.linkButtonText}>Get OpenRouter Key ↗</Text>
-          </TouchableOpacity>
 
-          <View style={{ height: 14 }} />
-
-          <View style={styles.badgeRow}>
-            <Text style={styles.sectionLabel}>ANTHROPIC (CLAUDE) KEY</Text>
-            <View style={styles.paidBadge}><Text style={styles.paidBadgeText}>PAID</Text></View>
+          <View style={styles.settingsCard}>
+            <View style={styles.badgeRow}>
+              <Text style={styles.sectionLabel}>OPENROUTER API KEY</Text>
+              <View style={styles.universalBadge}><Text style={styles.universalBadgeText}>UNIVERSAL</Text></View>
+            </View>
+            <Text style={styles.helperText}>Used for GPT-4o, DeepSeek R1, Llama 3.3, Qwen, and OpenRouter free models.</Text>
+            <TextInput style={styles.keyInput} value={apiKey} onChangeText={handleApiKeyChange} placeholder="sk-or-v1-..." placeholderTextColor="#5A6170" autoCapitalize="none" autoCorrect={false} secureTextEntry={!showKeys} />
+            <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://openrouter.ai/keys')} activeOpacity={0.7}>
+              <Text style={styles.linkButtonText}>Get OpenRouter Key ↗</Text>
+            </TouchableOpacity>
           </View>
-          <Text style={styles.helperText}>Direct native key for Claude 3.7 & 3.5 Sonnet. Requires paid Anthropic credits.</Text>
-          <TextInput style={styles.keyInput} value={anthropicKey} onChangeText={handleAnthropicKeyChange} placeholder="sk-ant-..." placeholderTextColor="#666" autoCapitalize="none" autoCorrect={false} />
-          <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://console.anthropic.com/settings/keys')}>
-            <Text style={styles.linkButtonText}>Get Anthropic Console Key ↗</Text>
-          </TouchableOpacity>
 
-          <View style={{ height: 14 }} />
-
-          <View style={styles.badgeRow}>
-            <Text style={styles.sectionLabel}>TAVILY AI SEARCH KEY</Text>
-            <View style={styles.freeDayBadge}><Text style={styles.freeDayBadgeText}>OPTIONAL • 1,000 FREE/MO</Text></View>
+          <View style={styles.settingsCard}>
+            <View style={styles.badgeRow}>
+              <Text style={styles.sectionLabel}>ANTHROPIC (CLAUDE) KEY</Text>
+              <View style={styles.paidBadge}><Text style={styles.paidBadgeText}>PAID</Text></View>
+            </View>
+            <Text style={styles.helperText}>Direct native key for Claude 3.7 & 3.5 Sonnet. Requires paid Anthropic credits.</Text>
+            <TextInput style={styles.keyInput} value={anthropicKey} onChangeText={handleAnthropicKeyChange} placeholder="sk-ant-..." placeholderTextColor="#5A6170" autoCapitalize="none" autoCorrect={false} secureTextEntry={!showKeys} />
+            <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://console.anthropic.com/settings/keys')} activeOpacity={0.7}>
+              <Text style={styles.linkButtonText}>Get Anthropic Console Key ↗</Text>
+            </TouchableOpacity>
           </View>
-          <Text style={styles.helperText}>Tessarc already includes built-in zero-key live web search! Optionally add a free Tavily key (no card needed) for even faster deep research.</Text>
-          <TextInput style={styles.keyInput} value={tavilyKey} onChangeText={handleTavilyKeyChange} placeholder="tvly-..." placeholderTextColor="#666" autoCapitalize="none" autoCorrect={false} />
-          <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://app.tavily.com/home')}>
-            <Text style={styles.linkButtonText}>Get Optional Free Tavily Key ↗</Text>
-          </TouchableOpacity>
 
-          <View style={{ height: 20 }} />
-          <Text style={styles.sectionLabel}>CUSTOM INSTRUCTIONS</Text>
-          <TextInput style={styles.contextInput} value={userContext} onChangeText={handleContextChange} multiline placeholder="e.g., Explain things simply..." placeholderTextColor="#666" />
+          <View style={styles.settingsCard}>
+            <View style={styles.badgeRow}>
+              <Text style={styles.sectionLabel}>TAVILY AI SEARCH KEY</Text>
+              <View style={styles.freeDayBadge}><Text style={styles.freeDayBadgeText}>OPTIONAL • 1,000 FREE/MO</Text></View>
+            </View>
+            <Text style={styles.helperText}>Tessarc already includes built-in zero-key live web search! Optionally add a free Tavily key (no card needed) for even faster deep research.</Text>
+            <TextInput style={styles.keyInput} value={tavilyKey} onChangeText={handleTavilyKeyChange} placeholder="tvly-..." placeholderTextColor="#5A6170" autoCapitalize="none" autoCorrect={false} secureTextEntry={!showKeys} />
+            <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://app.tavily.com/home')} activeOpacity={0.7}>
+              <Text style={styles.linkButtonText}>Get Optional Free Tavily Key ↗</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.settingsCard}>
+            <Text style={styles.sectionLabel}>CUSTOM INSTRUCTIONS</Text>
+            <Text style={styles.helperText}>Tell Tessarc how to behave — tone, language, level of detail. Applies to every reply.</Text>
+            <TextInput style={styles.contextInput} value={userContext} onChangeText={handleContextChange} multiline placeholder="e.g., Explain things simply..." placeholderTextColor="#5A6170" />
+          </View>
           <View style={{ height: 60 }} />
         </ScrollView>
       </SafeAreaView>
@@ -1636,35 +1730,62 @@ export default function App() {
 
   return (
     <SafeAreaView style={containerStyle}>
-      <StatusBar barStyle="light-content" backgroundColor="#000" />
+      <StatusBar barStyle="light-content" backgroundColor="#0A0B0F" />
       <View style={styles.header}>
         <View style={styles.headerInner}>
-          <TouchableOpacity onPress={openMenu}><Text style={styles.headerIcon}>☰</Text></TouchableOpacity>
-          <TouchableOpacity onPress={openModelSheet} style={styles.modelBtn} activeOpacity={0.7}>
-            <View style={[styles.liveDot, { backgroundColor: selectedModel.free ? '#4ADE80' : '#4A90E2' }]} />
+          <TouchableOpacity onPress={openMenu} style={styles.headerActionBtn} activeOpacity={0.7}>
+            <Text style={styles.headerActionGlyph}>☰</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={openModelSheet} style={styles.modelBtn} activeOpacity={0.8}>
+            <View style={[styles.liveDot, { backgroundColor: selectedModel.free ? '#4ADE80' : '#6D9BFF' }]} />
             <Text style={styles.modelBtnText} numberOfLines={1}>{selectedModel.name}</Text>
             <Text style={styles.modelBtnChevron}>▾</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={startNewChat}><Text style={styles.headerIcon}>＋</Text></TouchableOpacity>
+          <TouchableOpacity onPress={startNewChat} style={styles.headerActionBtn} activeOpacity={0.7}>
+            <Text style={styles.headerActionGlyph}>＋</Text>
+          </TouchableOpacity>
         </View>
       </View>
 
       <Modal visible={showInfoModal} transparent animationType="fade" onRequestClose={() => setShowInfoModal(false)}>
         <View style={styles.modalBackdrop}>
           <View style={styles.noticeCard}>
-            <Text style={styles.noticeHeader}>About Tessarc</Text>
-            <Text style={styles.infoItemTitle}>🔒 Local-First Privacy</Text>
-            <Text style={styles.infoItemBody}>API keys and chat logs live strictly in your browser’s localStorage and connect directly to Google, Anthropic, or OpenRouter—zero middleman servers.</Text>
-            <Text style={styles.infoItemTitle}>🌐 Smart Multi-Query Web Search</Text>
-            <Text style={styles.infoItemBody}>Toggle 🌐 to split questions into parallel web searches, read live full-page extracts, cross-check facts, and cite clickable sources.</Text>
-            <Text style={styles.infoItemTitle}>📄 Direct File Export & Live Preview</Text>
-            <Text style={styles.infoItemBody}>Ask Tessarc to put code or data in a file to export `.html`, `.csv`, `.py`, `.lua`, `.js`, `.md`, or `.txt`. HTML files run live right inside the app.</Text>
-            <Text style={styles.infoItemTitle}>🔌 Live Developer Plugins</Text>
-            <Text style={styles.infoItemBody}>Connect GitHub, Vercel, Supabase, and Figma via the Plugins menu in the sidebar for live repo & deployment inspection.</Text>
-            <TouchableOpacity style={styles.noticeBtnSecondary} onPress={() => Linking.openURL(GITHUB_URL)}>
-              <Text style={[styles.noticeBtnSecondaryText, { color: '#60A5FA' }]}>Inspect Source Code on GitHub ↗</Text>
+            <View style={styles.noticeHeaderRow}>
+              <View style={styles.noticeHeaderOrb}><Text style={styles.noticeHeaderGlyph}>✧</Text></View>
+              <Text style={styles.noticeHeader}>About Tessarc</Text>
+            </View>
+            <View style={styles.infoRow}>
+              <View style={styles.infoIconTile}><Text style={styles.infoIconGlyph}>🔒</Text></View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={styles.infoItemTitle}>Local-First Privacy</Text>
+                <Text style={styles.infoItemBody}>API keys and chat logs live strictly in your browser's localStorage and connect directly to Google, Anthropic, or OpenRouter — zero middleman servers.</Text>
+              </View>
+            </View>
+            <View style={styles.infoRow}>
+              <View style={styles.infoIconTile}><Text style={styles.infoIconGlyph}>🌐</Text></View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={styles.infoItemTitle}>Smart Multi-Query Web Search</Text>
+                <Text style={styles.infoItemBody}>Toggle 🌐 to split questions into parallel web searches, read live full-page extracts, cross-check facts, and cite clickable sources.</Text>
+              </View>
+            </View>
+            <View style={styles.infoRow}>
+              <View style={styles.infoIconTile}><Text style={styles.infoIconGlyph}>📄</Text></View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={styles.infoItemTitle}>Direct File Export & Live Preview</Text>
+                <Text style={styles.infoItemBody}>Ask Tessarc to put code or data in a file to export .html, .csv, .py, .lua, .js, .md, or .txt. HTML files run live right inside the app.</Text>
+              </View>
+            </View>
+            <View style={styles.infoRow}>
+              <View style={styles.infoIconTile}><Text style={styles.infoIconGlyph}>🔌</Text></View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={styles.infoItemTitle}>Live Developer Plugins</Text>
+                <Text style={styles.infoItemBody}>Connect GitHub, Vercel, Supabase, and Figma via the Plugins menu in the sidebar for live repo & deployment inspection.</Text>
+              </View>
+            </View>
+            <TouchableOpacity style={styles.noticeBtnSecondary} onPress={() => Linking.openURL(GITHUB_URL)} activeOpacity={0.7}>
+              <Text style={[styles.noticeBtnSecondaryText, { color: '#6D9BFF' }]}>Inspect Source Code on GitHub ↗</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.noticeBtnPrimary} onPress={() => setShowInfoModal(false)}>
+            <TouchableOpacity style={styles.noticeBtnPrimary} onPress={() => setShowInfoModal(false)} activeOpacity={0.8}>
               <Text style={styles.noticeBtnPrimaryText}>Got it</Text>
             </TouchableOpacity>
           </View>
@@ -1675,23 +1796,23 @@ export default function App() {
         <SafeAreaView style={styles.previewModalRoot}>
           <View style={styles.previewModalHeader}>
             <TouchableOpacity onPress={() => setPreviewFile(null)} style={styles.previewCloseBtn}><Text style={styles.previewCloseTxt}>✕</Text></TouchableOpacity>
-            <Text style={styles.previewFileTitle} numberOfLines={1}>📄 {previewFile?.filename}</Text>
+            <Text style={styles.previewFileTitle} numberOfLines={1}>{previewFile?.filename}</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <TouchableOpacity onPress={() => { if (navigator?.clipboard && previewFile) navigator.clipboard.writeText(previewFile.content); setPreviewCopied(true); setTimeout(() => setPreviewCopied(false), 1800); }} style={styles.previewActionBtn}>
+              <TouchableOpacity onPress={() => { if (typeof navigator !== 'undefined' && navigator?.clipboard && previewFile) navigator.clipboard.writeText(previewFile.content); setPreviewCopied(true); setTimeout(() => setPreviewCopied(false), 1800); }} style={styles.previewActionBtn}>
                 <Text style={styles.previewActionTxt}>{previewCopied ? 'Copied ✓' : 'Copy'}</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => previewFile && downloadFile(previewFile.filename, previewFile.content)} style={[styles.previewActionBtn, { backgroundColor: '#FFF' }]}>
-                <Text style={[styles.previewActionTxt, { color: '#000', fontWeight: '800' }]}>Download ↓</Text>
+              <TouchableOpacity onPress={() => previewFile && downloadFile(previewFile.filename, previewFile.content)} style={[styles.previewActionBtn, styles.previewActionPrimary]}>
+                <Text style={styles.previewActionPrimaryTxt}>Download ↓</Text>
               </TouchableOpacity>
             </View>
           </View>
           {previewFile?.isWeb && Platform.OS === 'web' && (
             <View style={styles.previewTabBar}>
               <TouchableOpacity onPress={() => setPreviewTab('run')} style={[styles.previewTabPill, previewTab === 'run' && styles.previewTabActive]}>
-                <Text style={[styles.previewTabTxt, previewTab === 'run' && { color: '#000' }]}>▶ Live Preview</Text>
+                <Text style={[styles.previewTabTxt, previewTab === 'run' && { color: '#07130C' }]}>▶ Live Preview</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => setPreviewTab('code')} style={[styles.previewTabPill, previewTab === 'code' && styles.previewTabActive]}>
-                <Text style={[styles.previewTabTxt, previewTab === 'code' && { color: '#000' }]}>{'</>'} Code</Text>
+                <Text style={[styles.previewTabTxt, previewTab === 'code' && { color: '#07130C' }]}>{'</>'} Code</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -1724,15 +1845,24 @@ export default function App() {
       <Modal visible={showNoticeModal && !hasAnyKey && !dontShowAgain} transparent animationType="fade">
         <View style={styles.modalBackdrop}>
           <View style={styles.noticeCard}>
-            <Text style={styles.noticeHeader}>🔑 Connect Free API Key</Text>
+            <View style={styles.noticeHeaderRow}>
+              <View style={styles.noticeHeaderOrb}><Text style={styles.noticeHeaderGlyph}>🔑</Text></View>
+              <Text style={styles.noticeHeader}>Connect Free API Key</Text>
+            </View>
             <Text style={styles.noticeBody}>Add a free Google Gemini key (for Gemini 4 Hydrogen & Flash-Lite) or an OpenRouter key in Settings. Your keys stay strictly in your browser.</Text>
-            <TouchableOpacity style={styles.noticeBtnPrimary} onPress={() => { setShowNoticeModal(false); setCurrentScreen('settings'); }}><Text style={styles.noticeBtnPrimaryText}>Go to Settings ⚙</Text></TouchableOpacity>
-            <TouchableOpacity style={styles.noticeBtnSecondary} onPress={() => Linking.openURL('https://aistudio.google.com/apikey')}><Text style={styles.noticeBtnSecondaryText}>Get Free Google Gemini Key ↗</Text></TouchableOpacity>
-            <TouchableOpacity style={styles.checkboxContainer} onPress={toggleDontShowAgain}>
+            <TouchableOpacity style={styles.noticeBtnPrimary} onPress={() => { setShowNoticeModal(false); setCurrentScreen('settings'); }} activeOpacity={0.8}>
+              <Text style={styles.noticeBtnPrimaryText}>Go to Settings ⚙</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.noticeBtnSecondary} onPress={() => Linking.openURL('https://aistudio.google.com/apikey')} activeOpacity={0.7}>
+              <Text style={styles.noticeBtnSecondaryText}>Get Free Google Gemini Key ↗</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.checkboxContainer} onPress={toggleDontShowAgain} activeOpacity={0.8}>
               <View style={[styles.checkboxBox, dontShowAgain && styles.checkboxChecked]}>{dontShowAgain && <Text style={styles.checkboxCheck}>✓</Text>}</View>
               <Text style={styles.checkboxLabel}>Don't show this again</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.noticeDismiss} onPress={() => setShowNoticeModal(false)}><Text style={styles.noticeDismissText}>Dismiss</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.noticeDismiss} onPress={() => setShowNoticeModal(false)} activeOpacity={0.7}>
+              <Text style={styles.noticeDismissText}>Dismiss</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>
@@ -1749,14 +1879,14 @@ export default function App() {
               </View>
               <TouchableOpacity onPress={closeModelSheet} style={styles.sheetClosePill}><Text style={styles.dropdownCloseBtn}>✕</Text></TouchableOpacity>
             </View>
-            <TextInput style={styles.sheetSearchInput} value={modelSearch} onChangeText={setModelSearch} placeholder="Search all models (hydrogen, gemini, claude)..." placeholderTextColor="#777" autoCapitalize="none" />
+            <TextInput style={styles.sheetSearchInput} value={modelSearch} onChangeText={setModelSearch} placeholder="Search all models (hydrogen, gemini, claude)..." placeholderTextColor="#5A6170" autoCapitalize="none" />
             {!modelSearch.trim() && (
               <View style={styles.companyTabsWrap}>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 8, alignItems: 'center' }}>
                   {providers.map((p) => {
                     const active = p.id === activeProvider.id;
                     return (
-                      <TouchableOpacity key={p.id} onPress={() => switchCompanyTab(p.id)} style={[styles.companyPill, active && styles.companyPillActive]}>
+                      <TouchableOpacity key={p.id} onPress={() => switchCompanyTab(p.id)} style={[styles.companyPill, active && styles.companyPillActive]} activeOpacity={0.8}>
                         <Text style={[styles.companyPillText, active && styles.companyPillTextActive]}>{p.name}</Text>
                       </TouchableOpacity>
                     );
@@ -1772,14 +1902,16 @@ export default function App() {
                   const isSelected = selectedModel.id === m.id;
                   return (
                     <TouchableOpacity key={m.id} style={[styles.modelCard, isSelected && styles.modelCardActive]} onPress={() => { setSelectedModel(m); closeModelSheet(); }} activeOpacity={0.75}>
-                      <View style={{ flex: 1, marginRight: 10 }}>
-                        <Text style={[styles.modelCardTitle, isSelected && { color: '#FFF' }]} numberOfLines={1}>{m.name}</Text>
+                      <View style={{ flex: 1, marginRight: 10, minWidth: 0 }}>
+                        <Text style={[styles.modelCardTitle, isSelected && styles.modelCardTitleActive]} numberOfLines={1}>{m.name}</Text>
                         <Text style={styles.modelCardSub} numberOfLines={1}>{m.id}</Text>
                       </View>
                       <View style={styles.modelBadges}>
                         {m.isVision && <View style={styles.visionBadge}><Text style={styles.visionBadgeText}>👁</Text></View>}
                         {m.free && <View style={styles.freeBadge}><Text style={styles.freeBadgeText}>FREE</Text></View>}
-                        {isSelected && <Text style={styles.checkmark}>✓</Text>}
+                        <View style={[styles.radioCircle, isSelected && styles.radioCircleActive]}>
+                          {isSelected && <View style={styles.radioDot} />}
+                        </View>
                       </View>
                     </TouchableOpacity>
                   );
@@ -1794,33 +1926,49 @@ export default function App() {
       <Modal visible={isModalVisible} transparent animationType="fade">
         <View style={styles.menuOverlay}>
           <Animated.View style={[styles.menuContent, { transform: [{ translateX: slideAnim }] }]}>
-            <TouchableOpacity style={styles.newChatBtn} onPress={startNewChat}><Text style={styles.newChatBtnText}>＋ New Chat</Text></TouchableOpacity>
-            <Text style={styles.historyHeading}>RECENTS</Text>
+            <View style={styles.menuBrandRow}>
+              <View style={styles.menuBrandOrb}><Text style={styles.menuBrandGlyph}>✧</Text></View>
+              <Text style={styles.menuBrandName}>Tessarc</Text>
+              <TouchableOpacity onPress={closeMenu} style={styles.menuCloseBtn} activeOpacity={0.7}>
+                <Text style={styles.menuCloseTxt}>✕</Text>
+              </TouchableOpacity>
+            </View>
+            <TouchableOpacity style={styles.newChatBtn} onPress={startNewChat} activeOpacity={0.85}>
+              <Text style={styles.newChatBtnText}>＋  New Chat</Text>
+            </TouchableOpacity>
+            <View style={styles.historyLabelRow}>
+              <Text style={styles.historyHeading}>RECENTS</Text>
+              {savedChats.length > 0 && <Text style={styles.historyCount}>{savedChats.length}</Text>}
+            </View>
             <ScrollView style={styles.chatListScroll} showsVerticalScrollIndicator={false}>
-              {savedChats.length === 0 ? <Text style={styles.emptyHistoryText}>No chats yet.</Text> : savedChats.map(c => (
-                <TouchableOpacity key={c.id} style={[styles.historyItem, activeChatId === c.id && styles.activeHistoryItem]} onPress={() => selectChat(c)}>
+              {savedChats.length === 0 ? <Text style={styles.emptyHistoryText}>No chats yet — start talking!</Text> : savedChats.map(c => (
+                <TouchableOpacity key={c.id} style={[styles.historyItem, activeChatId === c.id && styles.activeHistoryItem]} onPress={() => selectChat(c)} activeOpacity={0.75}>
+                  <View style={[styles.historyItemBar, activeChatId === c.id && styles.historyItemBarOn]} />
                   <Text style={[styles.historyItemText, activeChatId === c.id && styles.activeHistoryItemText]} numberOfLines={1}>{c.title}</Text>
-                  <TouchableOpacity onPress={(e) => deleteChat(c.id, e)} style={styles.deleteBtn}><Text style={styles.deleteBtnText}>✕</Text></TouchableOpacity>
+                  <TouchableOpacity onPress={(e) => deleteChat(c.id, e)} style={styles.deleteBtn} activeOpacity={0.6}>
+                    <Text style={styles.deleteBtnText}>✕</Text>
+                  </TouchableOpacity>
                 </TouchableOpacity>
               ))}
             </ScrollView>
 
             <View style={styles.menuFooter}>
-              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setCurrentScreen('settings'); }}>
-                <Text style={styles.settingsRowText}>⚙ Settings</Text>
+              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setCurrentScreen('settings'); }} activeOpacity={0.7}>
+                <View style={styles.menuRowIcon}><Text style={styles.menuRowIconGlyph}>⚙</Text></View>
+                <Text style={styles.settingsRowText}>Settings</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setCurrentScreen('plugins'); }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                  <Text style={styles.settingsRowText}>🔌 Plugins & Integrations</Text>
-                  {activePluginsCount > 0 && (
-                    <View style={styles.activePillSmall}>
-                      <Text style={styles.activePillSmallTxt}>{activePluginsCount}</Text>
-                    </View>
-                  )}
-                </View>
+              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setCurrentScreen('plugins'); }} activeOpacity={0.7}>
+                <View style={styles.menuRowIcon}><Text style={styles.menuRowIconGlyph}>🔌</Text></View>
+                <Text style={styles.settingsRowText}>Plugins & Integrations</Text>
+                {activePluginsCount > 0 && (
+                  <View style={styles.activePillSmall}>
+                    <Text style={styles.activePillSmallTxt}>{activePluginsCount}</Text>
+                  </View>
+                )}
               </TouchableOpacity>
-              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setShowInfoModal(true); }}>
-                <Text style={styles.settingsRowText}>? Privacy & Formats</Text>
+              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setShowInfoModal(true); }} activeOpacity={0.7}>
+                <View style={styles.menuRowIcon}><Text style={styles.menuRowIconGlyph}>ⓘ</Text></View>
+                <Text style={styles.settingsRowText}>About & Privacy</Text>
               </TouchableOpacity>
             </View>
           </Animated.View>
@@ -1852,6 +2000,7 @@ export default function App() {
                 index={index}
                 isEditing={editingIndex === index}
                 showEditBtn={!isLoading}
+                canRetry={!isLoading && index === messages.length - 1 && index > 0 && messages[index - 1]?.role === 'user'}
                 onStartEdit={startEdit}
                 onOpenPreview={openFilePreview}
               />
@@ -1859,7 +2008,12 @@ export default function App() {
           )}
           {isLoading && (streamingText ? (
             <View style={styles.aiMsg}>
-              <Text style={styles.msgText}>{streamingText.replace(/\*\*/g, '')}</Text>
+              <View style={styles.aiAvatarColumn}>
+                <View style={styles.aiAvatar}><Text style={styles.aiAvatarGlyph}>✧</Text></View>
+              </View>
+              <View style={styles.aiMsgBody}>
+                <Text style={styles.msgText}>{streamingText.replace(/\*\*/g, '')}</Text>
+              </View>
             </View>
           ) : (
             <ThinkingIndicator statusText={thinkingStatus} webActive={webSearchOn} />
@@ -1871,7 +2025,7 @@ export default function App() {
         {editingIndex !== null && (
           <View style={[styles.editingBanner, styles.desktopCenter]}>
             <Text style={styles.editingBannerText}>✎ Editing message (rewinds chat below)</Text>
-            <TouchableOpacity onPress={cancelEdit}><Text style={styles.editingCancelText}>Cancel ✕</Text></TouchableOpacity>
+            <TouchableOpacity onPress={cancelEdit} activeOpacity={0.7}><Text style={styles.editingCancelText}>Cancel ✕</Text></TouchableOpacity>
           </View>
         )}
 
@@ -1881,7 +2035,9 @@ export default function App() {
               <View key={idx} style={styles.previewCard}>
                 <Image source={{ uri: att.preview }} style={styles.previewThumb} />
                 <Text style={styles.previewLabel}>{att.label}</Text>
-                <TouchableOpacity onPress={() => setAttachments(prev => prev.filter((_, i) => i !== idx))} style={styles.removeAttBtn}><Text style={styles.removeAttText}>✕</Text></TouchableOpacity>
+                <TouchableOpacity onPress={() => setAttachments(prev => prev.filter((_, i) => i !== idx))} style={styles.removeAttBtn} activeOpacity={0.6}>
+                  <Text style={styles.removeAttText}>✕</Text>
+                </TouchableOpacity>
               </View>
             ))}
           </ScrollView>
@@ -1889,21 +2045,25 @@ export default function App() {
 
         <View style={styles.inputOuter}>
           <View style={[styles.inputContainer, isNarrow && styles.inputContainerNarrow, styles.desktopCenter]}>
-            <TouchableOpacity style={[styles.attachBtn, isNarrow && styles.attachBtnNarrow]} onPress={handlePickMedia}><Text style={styles.attachTxt}>📎</Text></TouchableOpacity>
-            <TouchableOpacity style={[styles.attachBtn, isNarrow && styles.attachBtnNarrow, activePluginsCount > 0 && styles.webBtnActive]} onPress={() => setCurrentScreen('plugins')}>
-              <Text style={styles.attachTxt}>🔌</Text>
+            <TouchableOpacity style={[styles.iconBtn, isNarrow && styles.iconBtnNarrow]} onPress={handlePickMedia} activeOpacity={0.7}>
+              <Text style={styles.iconBtnGlyph}>📎</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.attachBtn, isNarrow && styles.attachBtnNarrow, webSearchOn && styles.webBtnActive]} onPress={() => setWebSearchOn(!webSearchOn)}>
-              <Text style={styles.attachTxt}>🌐</Text>
+            <TouchableOpacity style={[styles.iconBtn, isNarrow && styles.iconBtnNarrow, activePluginsCount > 0 && styles.iconBtnOn]} onPress={() => setCurrentScreen('plugins')} activeOpacity={0.7}>
+              <Text style={styles.iconBtnGlyph}>🔌</Text>
+              {activePluginsCount > 0 && <View style={styles.iconBtnDot} />}
             </TouchableOpacity>
-            <TextInput style={[styles.input, isNarrow && styles.inputNarrow]} value={inputText} onChangeText={setInputText} placeholder={editingIndex !== null ? 'Edit your message...' : (hasAnyKey ? 'Ask Tessarc anything...' : `Demo Mode (${demoCredits} left) • Ask anything...`)} placeholderTextColor="#999" />
+            <TouchableOpacity style={[styles.iconBtn, isNarrow && styles.iconBtnNarrow, webSearchOn && styles.webBtnOn]} onPress={() => setWebSearchOn(!webSearchOn)} activeOpacity={0.7}>
+              <Text style={styles.iconBtnGlyph}>🌐</Text>
+              {webSearchOn && <View style={styles.iconBtnDot} />}
+            </TouchableOpacity>
+            <TextInput style={[styles.input, isNarrow && styles.inputNarrow]} value={inputText} onChangeText={setInputText} placeholder={editingIndex !== null ? 'Edit your message...' : (hasAnyKey ? 'Ask Tessarc anything...' : `Demo Mode (${demoCredits} left) • Ask anything...`)} placeholderTextColor="#5A6170" />
             {isLoading ? (
-              <TouchableOpacity style={[styles.sendBtn, isNarrow && styles.sendBtnNarrow, { backgroundColor: '#EF4444' }]} onPress={stopGeneration}>
-                <Text style={[styles.sendTxt, { color: '#FFF', fontSize: 16 }]}>■</Text>
+              <TouchableOpacity style={[styles.sendBtn, isNarrow && styles.sendBtnNarrow, styles.sendBtnStop]} onPress={stopGeneration} activeOpacity={0.8}>
+                <Text style={styles.sendTxtStop}>■</Text>
               </TouchableOpacity>
             ) : (
-              <TouchableOpacity style={[styles.sendBtn, isNarrow && styles.sendBtnNarrow, !canSend && styles.sendBtnIdle, editingIndex !== null && { backgroundColor: '#4A90E2' }]} onPress={sendMessage} disabled={!canSend}>
-                <Text style={[styles.sendTxt, { color: editingIndex !== null ? '#FFF' : (canSend ? '#000' : '#BBB') }]}>{editingIndex !== null ? '✓' : '↑'}</Text>
+              <TouchableOpacity style={[styles.sendBtn, isNarrow && styles.sendBtnNarrow, !canSend && styles.sendBtnIdle, editingIndex !== null && styles.sendBtnEdit]} onPress={sendMessage} disabled={!canSend} activeOpacity={0.8}>
+                <Text style={[styles.sendTxt, { color: editingIndex !== null ? '#07130C' : (canSend ? '#0A0E1A' : '#5B6270') }]}>{editingIndex !== null ? '✓' : '↑'}</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -1913,210 +2073,289 @@ export default function App() {
   );
 }
 
+
+// ============================================================
+//  TESSARC v2 DESIGN SYSTEM
+//  Deep-navy canvas • indigo accent (#6D9BFF) • card surfaces
+//  Micro-labels with letter-spacing • pill buttons • avatars
+// ============================================================
 const styles = StyleSheet.create({
-  container: { flex: 1, flexDirection: 'column', backgroundColor: '#000', paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0, minHeight: 0, overflow: 'hidden' },
+  // ---------- shell ----------
+  container: { flex: 1, flexDirection: 'column', backgroundColor: '#0A0B0F', paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0, minHeight: 0, overflow: 'hidden' },
   desktopCenter: { width: '100%', maxWidth: 760, alignSelf: 'center' },
-  header: { borderBottomWidth: 1, borderBottomColor: '#16161C', paddingVertical: 12 },
-  headerInner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18, width: '100%', maxWidth: 820, alignSelf: 'center' },
-  headerIcon: { color: '#FFF', fontSize: 24, padding: 5 },
-  headerTitle: { color: '#FFF', fontSize: 18, fontWeight: '700' },
-  modelBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#18181E', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 24, maxWidth: 255, borderWidth: 1, borderColor: '#343440' },
+
+  // ---------- main header ----------
+  header: { borderBottomWidth: 1, borderBottomColor: '#1A1D25', paddingVertical: 10, backgroundColor: '#0A0B0F' },
+  headerInner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, width: '100%', maxWidth: 820, alignSelf: 'center' },
+  headerActionBtn: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#13151C', borderWidth: 1, borderColor: '#22252E', justifyContent: 'center', alignItems: 'center' },
+  headerActionGlyph: { color: '#A7AEBB', fontSize: 18, fontWeight: '600' },
+  modelBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#13151C', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, maxWidth: 255, borderWidth: 1, borderColor: '#272B36' },
   liveDot: { width: 7, height: 7, borderRadius: 4, marginRight: 8 },
-  modelBtnText: { color: '#FFF', fontSize: 13, fontWeight: '600', flexShrink: 1 },
-  modelBtnChevron: { color: '#AAA', fontSize: 12, marginLeft: 6 },
-  sheetBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.72)', justifyContent: 'flex-end', alignItems: 'center' },
-  sheetContainer: { backgroundColor: '#111114', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: '#27272C', height: '78%', width: '100%', maxWidth: 640, paddingTop: 10 },
-  sheetHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: '#3A3A40', alignSelf: 'center', marginBottom: 12, flexShrink: 0 },
+  modelBtnText: { color: '#F2F4F8', fontSize: 13, fontWeight: '600', flexShrink: 1 },
+  modelBtnChevron: { color: '#666D7A', fontSize: 11, marginLeft: 6 },
+
+  // ---------- sub-screen header (settings / plugins) ----------
+  subHeader: { borderBottomWidth: 1, borderBottomColor: '#1A1D25', paddingVertical: 10 },
+  subHeaderInner: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, width: '100%', maxWidth: 820, alignSelf: 'center' },
+  backCircle: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#13151C', borderWidth: 1, borderColor: '#22252E', justifyContent: 'center', alignItems: 'center' },
+  backGlyph: { color: '#A7AEBB', fontSize: 17, fontWeight: '600' },
+  subHeaderTitle: { color: '#F2F4F8', fontSize: 17, fontWeight: '800', flex: 1, textAlign: 'center' },
+
+  // ---------- model selection sheet ----------
+  sheetBackdrop: { flex: 1, backgroundColor: 'rgba(5,6,10,0.75)', justifyContent: 'flex-end', alignItems: 'center' },
+  sheetContainer: { backgroundColor: '#0E0F14', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: '#23262F', height: '78%', width: '100%', maxWidth: 640, paddingTop: 10 },
+  sheetHandle: { width: 44, height: 4, borderRadius: 2, backgroundColor: '#262A35', alignSelf: 'center', marginBottom: 12, flexShrink: 0 },
   sheetHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, marginBottom: 12, flexShrink: 0 },
-  sheetTitle: { color: '#FFF', fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
-  liveBadge: { backgroundColor: '#112E1D', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, borderWidth: 1, borderColor: '#1E4D31' },
+  sheetTitle: { color: '#F2F4F8', fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
+  liveBadge: { backgroundColor: '#0E1A14', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, borderWidth: 1, borderColor: '#1E4D31' },
   liveBadgeText: { color: '#4ADE80', fontSize: 10, fontWeight: '800' },
-  sheetClosePill: { backgroundColor: '#1D1D22', width: 30, height: 30, borderRadius: 15, justifyContent: 'center', alignItems: 'center' },
-  dropdownCloseBtn: { color: '#AAA', fontSize: 13, fontWeight: 'bold' },
-  sheetSearchInput: { backgroundColor: '#1A1A1F', color: '#FFF', fontSize: 14, marginHorizontal: 16, marginBottom: 10, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 14, borderWidth: 1, borderColor: '#2E2E36', flexShrink: 0 },
+  sheetClosePill: { backgroundColor: '#171A22', width: 30, height: 30, borderRadius: 15, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#23262F' },
+  dropdownCloseBtn: { color: '#A7AEBB', fontSize: 13, fontWeight: 'bold' },
+  sheetSearchInput: { backgroundColor: '#13151C', color: '#F2F4F8', fontSize: 14, marginHorizontal: 16, marginBottom: 10, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 14, borderWidth: 1, borderColor: '#272B36', flexShrink: 0 },
   companyTabsWrap: { height: 46, flexShrink: 0, marginBottom: 8, justifyContent: 'center' },
-  companyPill: { backgroundColor: '#1B1B20', paddingHorizontal: 14, height: 36, borderRadius: 18, borderWidth: 1, borderColor: '#2E2E36', justifyContent: 'center', alignItems: 'center' },
-  companyPillActive: { backgroundColor: '#FFF', borderColor: '#FFF' },
-  companyPillText: { color: '#BBB', fontSize: 13, fontWeight: '600' },
-  companyPillTextActive: { color: '#000', fontWeight: '800' },
+  companyPill: { backgroundColor: '#13151C', paddingHorizontal: 14, height: 36, borderRadius: 18, borderWidth: 1, borderColor: '#272B36', justifyContent: 'center', alignItems: 'center' },
+  companyPillActive: { backgroundColor: '#F2F4F8', borderColor: '#F2F4F8' },
+  companyPillText: { color: '#A7AEBB', fontSize: 13, fontWeight: '600' },
+  companyPillTextActive: { color: '#0A0B0F', fontWeight: '800' },
   sheetList: { flex: 1, paddingHorizontal: 16 },
-  emptySearchText: { color: '#666', fontSize: 14, textAlign: 'center', padding: 30 },
-  modelCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#17171B', padding: 14, borderRadius: 16, marginBottom: 8, borderWidth: 1, borderColor: '#222228' },
-  modelCardActive: { backgroundColor: '#1E2330', borderColor: '#4A90E2' },
-  modelCardTitle: { color: '#E2E2E6', fontSize: 15, fontWeight: '600', marginBottom: 2 },
-  modelCardSub: { color: '#66666E', fontSize: 11 },
+  emptySearchText: { color: '#666D7A', fontSize: 14, textAlign: 'center', padding: 30 },
+  modelCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#12141B', padding: 14, borderRadius: 16, marginBottom: 8, borderWidth: 1, borderColor: '#1E222B' },
+  modelCardActive: { backgroundColor: '#141B2E', borderColor: '#3D5490' },
+  modelCardTitle: { color: '#E8ECF4', fontSize: 15, fontWeight: '600', marginBottom: 2 },
+  modelCardTitleActive: { color: '#FFFFFF' },
+  modelCardSub: { color: '#5B6270', fontSize: 11 },
   modelBadges: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  visionBadge: { backgroundColor: '#22222A', paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6 },
+  visionBadge: { backgroundColor: '#1B1E27', paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6 },
   visionBadgeText: { fontSize: 11 },
-  freeBadge: { backgroundColor: '#123321', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6 },
+  freeBadge: { backgroundColor: '#0E1A14', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6, borderWidth: 1, borderColor: '#1E4D31' },
   freeBadgeText: { color: '#4ADE80', fontSize: 10, fontWeight: '800' },
-  checkmark: { color: '#4A90E2', fontSize: 15, fontWeight: 'bold', marginLeft: 4 },
-  menuOverlay: { flex: 1, flexDirection: 'row', backgroundColor: 'rgba(0,0,0,0.6)' },
-  menuContent: { width: '80%', maxWidth: 320, backgroundColor: '#0A0A0A', padding: 20, paddingTop: 50, borderRightWidth: 1, borderRightColor: '#222' },
+  radioCircle: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#31363F', alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
+  radioCircleActive: { borderColor: '#6D9BFF' },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#6D9BFF' },
+
+  // ---------- sidebar drawer ----------
+  menuOverlay: { flex: 1, flexDirection: 'row', backgroundColor: 'rgba(5,6,10,0.7)' },
+  menuContent: { width: '80%', maxWidth: 320, backgroundColor: '#0D0E13', padding: 18, paddingTop: 46, borderRightWidth: 1, borderRightColor: '#1A1D25' },
   menuCloseArea: { flex: 1 },
-  newChatBtn: { backgroundColor: '#FFF', paddingVertical: 14, borderRadius: 100, alignItems: 'center', marginBottom: 25 },
-  newChatBtnText: { color: '#000', fontSize: 16, fontWeight: '800' },
-  historyHeading: { color: '#666', fontSize: 11, fontWeight: '800', marginBottom: 15 },
+  menuBrandRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 18 },
+  menuBrandOrb: { width: 34, height: 34, borderRadius: 12, backgroundColor: '#141B2E', borderWidth: 1, borderColor: '#3D5490', justifyContent: 'center', alignItems: 'center' },
+  menuBrandGlyph: { color: '#6D9BFF', fontSize: 16, fontWeight: '700' },
+  menuBrandName: { color: '#F2F4F8', fontSize: 18, fontWeight: '800', flex: 1, letterSpacing: -0.3 },
+  menuCloseBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#13151C', borderWidth: 1, borderColor: '#22252E', justifyContent: 'center', alignItems: 'center' },
+  menuCloseTxt: { color: '#A7AEBB', fontSize: 12, fontWeight: '700' },
+  newChatBtn: { backgroundColor: '#6D9BFF', paddingVertical: 13, borderRadius: 14, alignItems: 'center', marginBottom: 20 },
+  newChatBtnText: { color: '#0A0E1A', fontSize: 15, fontWeight: '800' },
+  historyLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
+  historyHeading: { color: '#666D7A', fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
+  historyCount: { color: '#4C5260', fontSize: 11, fontWeight: '700' },
   chatListScroll: { flex: 1 },
-  emptyHistoryText: { color: '#444', fontSize: 14, fontStyle: 'italic' },
-  historyItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12, borderRadius: 12, marginBottom: 6 },
-  activeHistoryItem: { backgroundColor: '#1A1A1A' },
-  historyItemText: { color: '#BBB', fontSize: 15, flex: 1 },
-  activeHistoryItemText: { color: '#FFF', fontWeight: '600' },
+  emptyHistoryText: { color: '#3F4550', fontSize: 13, fontStyle: 'italic' },
+  historyItem: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 11, paddingHorizontal: 10, borderRadius: 12, marginBottom: 2 },
+  activeHistoryItem: { backgroundColor: '#151823' },
+  historyItemBar: { width: 3, height: 16, borderRadius: 2, backgroundColor: 'transparent' },
+  historyItemBarOn: { backgroundColor: '#6D9BFF' },
+  historyItemText: { color: '#A7AEBB', fontSize: 14, flex: 1 },
+  activeHistoryItemText: { color: '#F2F4F8', fontWeight: '600' },
   deleteBtn: { padding: 4 },
-  deleteBtnText: { color: '#555', fontSize: 12 },
-  menuFooter: { borderTopWidth: 1, borderTopColor: '#222', paddingTop: 10, gap: 4 },
-  settingsRow: { paddingVertical: 6 },
-  settingsRowText: { color: '#FFF', fontSize: 15 },
-  activePillSmall: { backgroundColor: '#1E3A2B', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, borderWidth: 1, borderColor: '#2E6948' },
+  deleteBtnText: { color: '#4C5260', fontSize: 12 },
+  menuFooter: { borderTopWidth: 1, borderTopColor: '#1A1D25', paddingTop: 10, gap: 2 },
+  settingsRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
+  menuRowIcon: { width: 32, height: 32, borderRadius: 10, backgroundColor: '#13151C', borderWidth: 1, borderColor: '#22252E', justifyContent: 'center', alignItems: 'center' },
+  menuRowIconGlyph: { fontSize: 14 },
+  settingsRowText: { color: '#D7DBE4', fontSize: 14, fontWeight: '600', flex: 1 },
+  activePillSmall: { backgroundColor: '#0E1A14', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, borderWidth: 1, borderColor: '#1E4D31' },
   activePillSmallTxt: { color: '#4ADE80', fontSize: 11, fontWeight: '800' },
 
-  settingsContent: { padding: 20 },
-  privacyBanner: { backgroundColor: '#0E1713', borderRadius: 14, padding: 14, borderWidth: 1, borderColor: '#1B3A2A', marginBottom: 20 },
+  // ---------- settings screen ----------
+  settingsContent: { padding: 18 },
+  privacyBanner: { backgroundColor: '#0E1A14', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#1E4D31', marginBottom: 14 },
   privacyBannerTitle: { color: '#4ADE80', fontSize: 13, fontWeight: '800', marginBottom: 4 },
-  privacyBannerBody: { color: '#9CA3AF', fontSize: 12, lineHeight: 18 },
-  badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
-  sectionLabel: { color: '#888', fontSize: 12, fontWeight: '800', letterSpacing: 1.5 },
-  freeDayBadge: { backgroundColor: '#123321', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#1F5435' },
+  privacyBannerBody: { color: '#8A93A0', fontSize: 12, lineHeight: 18 },
+  eyeToggle: { alignSelf: 'flex-start', backgroundColor: '#13151C', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, borderWidth: 1, borderColor: '#272B36', marginBottom: 14 },
+  eyeToggleText: { color: '#A7AEBB', fontSize: 12, fontWeight: '700' },
+  settingsCard: { backgroundColor: '#12141B', borderRadius: 18, padding: 16, borderWidth: 1, borderColor: '#1E222B', marginBottom: 14 },
+  badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' },
+  sectionLabel: { color: '#8A93A0', fontSize: 12, fontWeight: '800', letterSpacing: 1.2 },
+  freeDayBadge: { backgroundColor: '#0E1A14', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#1E4D31' },
   freeDayBadgeText: { color: '#4ADE80', fontSize: 10, fontWeight: '900' },
-  paidBadge: { backgroundColor: '#2E1515', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#5C2424' },
-  paidBadgeText: { color: '#F87171', fontSize: 10, fontWeight: '900' },
-  universalBadge: { backgroundColor: '#142033', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#23395C' },
-  universalBadgeText: { color: '#60A5FA', fontSize: 10, fontWeight: '900' },
-  helperText: { color: '#777', fontSize: 13, marginBottom: 12, lineHeight: 18 },
-  keyInput: { backgroundColor: '#111', color: '#FFF', fontSize: 14, padding: 16, borderRadius: 14, borderWidth: 1, borderColor: '#2C2C34', marginBottom: 12 },
-  linkButton: { backgroundColor: '#1C1C1E', paddingVertical: 14, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: '#333', marginBottom: 16 },
-  linkButtonText: { color: '#4A90E2', fontSize: 14, fontWeight: '700' },
-  contextInput: { backgroundColor: '#111', color: '#FFF', fontSize: 15, minHeight: 120, padding: 16, borderRadius: 14, borderWidth: 1, borderColor: '#2C2C34', textAlignVertical: 'top' },
+  paidBadge: { backgroundColor: '#2A1416', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#5C2424' },
+  paidBadgeText: { color: '#FF6B6F', fontSize: 10, fontWeight: '900' },
+  universalBadge: { backgroundColor: '#141B2E', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#3D5490' },
+  universalBadgeText: { color: '#6D9BFF', fontSize: 10, fontWeight: '900' },
+  helperText: { color: '#666D7A', fontSize: 13, marginBottom: 12, lineHeight: 18 },
+  keyInput: { backgroundColor: '#0E1017', color: '#F2F4F8', fontSize: 14, padding: 15, borderRadius: 12, borderWidth: 1, borderColor: '#272B36', marginBottom: 12 },
+  linkButton: { backgroundColor: '#13151C', paddingVertical: 12, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: '#272B36' },
+  linkButtonText: { color: '#6D9BFF', fontSize: 14, fontWeight: '700' },
+  contextInput: { backgroundColor: '#0E1017', color: '#F2F4F8', fontSize: 15, minHeight: 120, padding: 15, borderRadius: 12, borderWidth: 1, borderColor: '#272B36', textAlignVertical: 'top' },
 
-  pluginHeaderBanner: { backgroundColor: '#111218', padding: 18, borderRadius: 18, borderWidth: 1, borderColor: '#22232E', marginBottom: 20 },
-  pluginBannerTitle: { color: '#FFF', fontSize: 16, fontWeight: '800', marginBottom: 4 },
-  pluginBannerSub: { color: '#8E8E9B', fontSize: 13, lineHeight: 18, marginBottom: 12 },
-  activePillBadge: { alignSelf: 'flex-start', backgroundColor: '#16231C', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: '#235238' },
+  // ---------- plugins screen ----------
+  pluginHeaderBanner: { backgroundColor: '#12141B', padding: 18, borderRadius: 18, borderWidth: 1, borderColor: '#1E222B', marginBottom: 16 },
+  pluginBannerTitle: { color: '#F2F4F8', fontSize: 16, fontWeight: '800', marginBottom: 4 },
+  pluginBannerSub: { color: '#8A93A0', fontSize: 13, lineHeight: 18, marginBottom: 12 },
+  activePillBadge: { alignSelf: 'flex-start', backgroundColor: '#0E1A14', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: '#1E4D31' },
   activePillText: { color: '#4ADE80', fontSize: 11, fontWeight: '700' },
-  pluginCard: { backgroundColor: '#121216', borderRadius: 18, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#222228' },
-  pluginCardConnected: { borderColor: '#2A3F33', backgroundColor: '#101713' },
+  pluginCard: { backgroundColor: '#12141B', borderRadius: 18, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#1E222B' },
+  pluginCardConnected: { borderColor: '#1E4D31', backgroundColor: '#0F1512' },
   pluginCardTop: { flexDirection: 'row', alignItems: 'center' },
-  pluginIcon: { fontSize: 26 },
-  pluginName: { color: '#FFF', fontSize: 16, fontWeight: '700' },
+  pluginIconTile: { width: 46, height: 46, borderRadius: 14, backgroundColor: '#171A22', borderWidth: 1, borderColor: '#272B36', justifyContent: 'center', alignItems: 'center' },
+  pluginIcon: { fontSize: 22 },
+  pluginName: { color: '#F2F4F8', fontSize: 16, fontWeight: '700' },
   statusDot: { width: 6, height: 6, borderRadius: 3 },
-  pluginDesc: { color: '#888', fontSize: 12, lineHeight: 16, marginTop: 2 },
-  pluginToggleBtn: { backgroundColor: '#22222A', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: '#33333F' },
-  pluginToggleBtnActive: { backgroundColor: '#FFF', borderColor: '#FFF' },
-  pluginToggleTxt: { color: '#888', fontSize: 11, fontWeight: '800' },
-  pluginConfigBox: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#202028' },
-  pluginInputLabel: { color: '#AAA', fontSize: 11, fontWeight: '700', marginBottom: 6, textTransform: 'uppercase' },
+  pluginDesc: { color: '#666D7A', fontSize: 12, lineHeight: 16, marginTop: 2 },
+  pluginToggleBtn: { backgroundColor: '#171A22', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: '#272B36' },
+  pluginToggleBtnActive: { backgroundColor: '#F2F4F8', borderColor: '#F2F4F8' },
+  pluginToggleTxt: { color: '#666D7A', fontSize: 11, fontWeight: '800' },
+  pluginToggleTxtActive: { color: '#0A0B0F' },
+  pluginConfigBox: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#1E222B' },
+  pluginInputLabel: { color: '#8A93A0', fontSize: 11, fontWeight: '700', marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.8 },
   pluginLinkBtn: { paddingVertical: 4 },
-  pluginLinkTxt: { color: '#60A5FA', fontSize: 13, fontWeight: '600' },
+  pluginLinkTxt: { color: '#6D9BFF', fontSize: 13, fontWeight: '600' },
 
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', alignItems: 'center', padding: 25 },
-  noticeCard: { backgroundColor: '#141416', width: '100%', maxWidth: 420, borderRadius: 20, padding: 22, borderWidth: 1, borderColor: '#252528' },
-  noticeHeader: { color: '#FFF', fontSize: 19, fontWeight: '800', marginBottom: 12 },
-  noticeBody: { color: '#AAA', fontSize: 14, lineHeight: 20, marginBottom: 18 },
-  infoItemTitle: { color: '#FFF', fontSize: 13, fontWeight: '700', marginBottom: 3, marginTop: 6 },
-  infoItemBody: { color: '#999', fontSize: 12, lineHeight: 18, marginBottom: 8 },
-  noticeBtnPrimary: { backgroundColor: '#FFF', paddingVertical: 13, borderRadius: 12, alignItems: 'center', marginBottom: 10 },
-  noticeBtnPrimaryText: { color: '#000', fontSize: 15, fontWeight: '700' },
-  noticeBtnSecondary: { backgroundColor: '#202024', paddingVertical: 13, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: '#333', marginBottom: 14 },
+  // ---------- generic modal ----------
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(5,6,10,0.8)', justifyContent: 'center', alignItems: 'center', padding: 24 },
+  noticeCard: { backgroundColor: '#101218', width: '100%', maxWidth: 430, borderRadius: 22, padding: 22, borderWidth: 1, borderColor: '#23262F' },
+  noticeHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
+  noticeHeaderOrb: { width: 36, height: 36, borderRadius: 12, backgroundColor: '#141B2E', borderWidth: 1, borderColor: '#3D5490', justifyContent: 'center', alignItems: 'center' },
+  noticeHeaderGlyph: { color: '#6D9BFF', fontSize: 16, fontWeight: '700' },
+  noticeHeader: { color: '#F2F4F8', fontSize: 19, fontWeight: '800', flex: 1 },
+  noticeBody: { color: '#A7AEBB', fontSize: 14, lineHeight: 20, marginBottom: 18 },
+  infoRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },
+  infoIconTile: { width: 34, height: 34, borderRadius: 11, backgroundColor: '#171A22', borderWidth: 1, borderColor: '#272B36', justifyContent: 'center', alignItems: 'center' },
+  infoIconGlyph: { fontSize: 15 },
+  infoItemTitle: { color: '#F2F4F8', fontSize: 13, fontWeight: '700', marginBottom: 3 },
+  infoItemBody: { color: '#8A93A0', fontSize: 12, lineHeight: 18 },
+  noticeBtnPrimary: { backgroundColor: '#6D9BFF', paddingVertical: 13, borderRadius: 13, alignItems: 'center', marginBottom: 10 },
+  noticeBtnPrimaryText: { color: '#0A0E1A', fontSize: 15, fontWeight: '800' },
+  noticeBtnSecondary: { backgroundColor: '#13151C', paddingVertical: 13, borderRadius: 13, alignItems: 'center', borderWidth: 1, borderColor: '#272B36', marginBottom: 14 },
   noticeBtnSecondaryText: { color: '#4ADE80', fontSize: 14, fontWeight: '700' },
-  checkboxContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
-  checkboxBox: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: '#555', marginRight: 10, justifyContent: 'center', alignItems: 'center' },
-  checkboxChecked: { backgroundColor: '#4A90E2', borderColor: '#4A90E2' },
-  checkboxCheck: { color: '#FFF', fontSize: 13, fontWeight: '800' },
-  checkboxLabel: { color: '#888', fontSize: 13 },
+  checkboxContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 14 },
+  checkboxBox: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: '#4C5260', marginRight: 10, justifyContent: 'center', alignItems: 'center' },
+  checkboxChecked: { backgroundColor: '#6D9BFF', borderColor: '#6D9BFF' },
+  checkboxCheck: { color: '#0A0E1A', fontSize: 13, fontWeight: '800' },
+  checkboxLabel: { color: '#8A93A0', fontSize: 13 },
   noticeDismiss: { alignItems: 'center', paddingVertical: 6 },
-  noticeDismissText: { color: '#666', fontSize: 13, fontWeight: '600' },
-  chatScrollContent: { padding: 20, paddingBottom: 30 },
-  emptyChat: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 20 },
-  heroOrb: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#14141A', borderWidth: 1, borderColor: '#343440', justifyContent: 'center', alignItems: 'center', marginBottom: 16 },
-  emptyLogo: { fontSize: 30, color: '#FFF' },
-  heroBrand: { color: '#FFF', fontSize: 34, fontWeight: '900', letterSpacing: -1, marginBottom: 6 },
-  emptyChatText: { color: '#CCC', fontSize: 16, fontWeight: '500', marginBottom: 14, textAlign: 'center' },
-  trustStrip: { alignItems: 'center', backgroundColor: '#0E0E12', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 14, borderWidth: 1, borderColor: '#22222A', marginBottom: 14 },
-  trustText: { color: '#9CC2F7', fontSize: 12, fontWeight: '700', letterSpacing: 0.3, textAlign: 'center', marginBottom: 3 },
-  trustSub: { color: '#777784', fontSize: 11, fontWeight: '500', textAlign: 'center' },
+  noticeDismissText: { color: '#666D7A', fontSize: 13, fontWeight: '600' },
+
+  // ---------- chat canvas & hero ----------
+  chatScrollContent: { padding: 18, paddingBottom: 24 },
+  emptyChat: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 24 },
+  heroHalo: { width: 96, height: 96, borderRadius: 48, borderWidth: 1, borderColor: '#2B3A5C', justifyContent: 'center', alignItems: 'center', marginBottom: 18 },
+  heroOrb: { width: 68, height: 68, borderRadius: 34, backgroundColor: '#141B2E', borderWidth: 1, borderColor: '#3D5490', justifyContent: 'center', alignItems: 'center' },
+  emptyLogo: { fontSize: 32, color: '#6D9BFF' },
+  heroBrand: { color: '#F2F4F8', fontSize: 36, fontWeight: '900', letterSpacing: -1.2, marginBottom: 6 },
+  emptyChatText: { color: '#A7AEBB', fontSize: 16, fontWeight: '500', marginBottom: 16, textAlign: 'center' },
+  trustStrip: { alignItems: 'center', backgroundColor: '#0E1017', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 14, borderWidth: 1, borderColor: '#1E222B', marginBottom: 14 },
+  trustText: { color: '#8FB3FF', fontSize: 12, fontWeight: '700', letterSpacing: 0.3, textAlign: 'center', marginBottom: 3 },
+  trustSub: { color: '#666D7A', fontSize: 11, fontWeight: '500', textAlign: 'center' },
   demoBannerWrap: { alignItems: 'center', marginBottom: 18 },
-  demoPill: { backgroundColor: '#112E1D', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, borderWidth: 1, borderColor: '#1E4D31', marginBottom: 8 },
+  demoPill: { backgroundColor: '#0E1A14', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, borderWidth: 1, borderColor: '#1E4D31', marginBottom: 8 },
   demoPillText: { color: '#4ADE80', fontSize: 13, fontWeight: '800' },
   heroSecondaryCta: { paddingVertical: 4 },
-  heroSecondaryCtaText: { color: '#60A5FA', fontSize: 13, fontWeight: '600' },
+  heroSecondaryCtaText: { color: '#6D9BFF', fontSize: 13, fontWeight: '600' },
   starterGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, width: '100%', maxWidth: 560 },
-  starterCard: { backgroundColor: '#16161C', padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#30303C', width: '47%', minWidth: 150 },
-  starterIcon: { color: '#4A90E2', fontSize: 15, fontWeight: '800', marginBottom: 6 },
-  starterTitle: { color: '#FFF', fontSize: 13, fontWeight: '700', marginBottom: 2 },
-  starterSub: { color: '#888', fontSize: 11 },
+  starterCard: { backgroundColor: '#12141B', padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#22252E', width: '47%', minWidth: 150 },
+  starterIconTile: { width: 30, height: 30, borderRadius: 9, backgroundColor: '#141B2E', justifyContent: 'center', alignItems: 'center', marginBottom: 8 },
+  starterIcon: { color: '#6D9BFF', fontSize: 14, fontWeight: '800' },
+  starterTitle: { color: '#F2F4F8', fontSize: 13, fontWeight: '700', marginBottom: 2 },
+  starterSub: { color: '#666D7A', fontSize: 11 },
   heroFooterLinks: { flexDirection: 'row', alignItems: 'center', marginTop: 18, gap: 10 },
   footerLinkBtn: { paddingVertical: 4, paddingHorizontal: 6 },
-  footerLinkText: { color: '#6E6E7A', fontSize: 12, fontWeight: '600' },
-  footerDot: { color: '#444', fontSize: 12 },
-  thinkingCard: { alignSelf: 'flex-start', backgroundColor: '#121215', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, borderWidth: 1, borderColor: '#222228', marginVertical: 8 },
-  thinkingText: { color: '#9CC2F7', fontSize: 13, fontWeight: '600' },
+  footerLinkText: { color: '#5B6270', fontSize: 12, fontWeight: '600' },
+  footerDot: { color: '#3F4550', fontSize: 12 },
+
+  // ---------- thinking / streaming ----------
+  thinkingCard: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#101218', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, borderWidth: 1, borderColor: '#23262F', marginVertical: 8 },
+  thinkingDots: { flexDirection: 'row', gap: 4, alignItems: 'center' },
+  thinkingDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#6D9BFF' },
+  thinkingText: { color: '#8FB3FF', fontSize: 13, fontWeight: '600' },
+
+  // ---------- messages ----------
   userMsgWrap: { alignSelf: 'flex-end', alignItems: 'flex-end', marginVertical: 8, maxWidth: '88%', width: '88%' },
-  userMsg: { backgroundColor: '#1A1A1A', padding: 16, borderRadius: 24, borderBottomRightRadius: 4, borderWidth: 1, borderColor: '#222', maxWidth: '100%', overflow: 'hidden' },
-  userMsgText: { color: '#FFF', fontSize: 15, lineHeight: 23, flexShrink: 1, ...(Platform.OS === 'web' ? { overflowWrap: 'anywhere', wordBreak: 'break-word' } : {}) },
-  expandBtn: { marginTop: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: '#2A2A32' },
-  expandBtnText: { color: '#7BB1F5', fontSize: 12, fontWeight: '700' },
-  editingBubble: { borderColor: '#4A90E2', backgroundColor: '#162030' },
+  userMsg: { backgroundColor: '#1C2946', padding: 15, borderRadius: 20, borderBottomRightRadius: 6, borderWidth: 1, borderColor: '#2F4067', maxWidth: '100%', overflow: 'hidden' },
+  userMsgText: { color: '#F2F4F8', fontSize: 15, lineHeight: 23, flexShrink: 1, ...(Platform.OS === 'web' ? { overflowWrap: 'anywhere', wordBreak: 'break-word' } : {}) },
+  expandBtn: { marginTop: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: '#31405F' },
+  expandBtnText: { color: '#8FB3FF', fontSize: 12, fontWeight: '700' },
+  editingBubble: { borderColor: '#6D9BFF', backgroundColor: '#16223B' },
   editTrigger: { paddingTop: 5, paddingHorizontal: 6 },
-  editTriggerText: { color: '#666', fontSize: 12, fontWeight: '600' },
-  editingBanner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#131C2B', paddingHorizontal: 18, paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#233554' },
-  editingBannerText: { color: '#7BB1F5', fontSize: 12, fontWeight: '600' },
-  editingCancelText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
-  aiMsg: { alignSelf: 'flex-start', paddingVertical: 12, paddingHorizontal: 4, marginVertical: 6, width: '100%' },
-  msgText: { color: '#EAEAEA', fontSize: 16, lineHeight: 26 },
-  mdHeading: { color: '#FFF', fontSize: 18, fontWeight: '800', marginTop: 8, marginBottom: 4, letterSpacing: -0.2 },
-  mdDivider: { height: 1, backgroundColor: '#24242A', marginVertical: 12 },
-  msgImageThumb: { width: 90, height: 90, borderRadius: 12, marginRight: 8, backgroundColor: '#111' },
-  sourcesWrap: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#18181C' },
-  sourcesLabel: { color: '#666', fontSize: 10, fontWeight: '800', letterSpacing: 1, marginBottom: 8 },
-  sourcePill: { backgroundColor: '#16161B', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, borderWidth: 1, borderColor: '#282830', maxWidth: 190 },
-  sourcePillText: { color: '#7BB1F5', fontSize: 12, fontWeight: '600' },
-  fileCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#111218', borderRadius: 16, padding: 12, marginVertical: 10, borderWidth: 1, borderColor: '#2A2A35', borderLeftWidth: 4 },
-  fileExtBadge: { width: 42, height: 42, borderRadius: 10, backgroundColor: '#181922', borderWidth: 1, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
+  editTriggerText: { color: '#5B6270', fontSize: 12, fontWeight: '600' },
+  editingBanner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#131B2E', paddingHorizontal: 18, paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#253553' },
+  editingBannerText: { color: '#8FB3FF', fontSize: 12, fontWeight: '600' },
+  editingCancelText: { color: '#F2F4F8', fontSize: 12, fontWeight: '700' },
+  aiMsg: { alignSelf: 'stretch', flexDirection: 'row', marginVertical: 10 },
+  aiAvatarColumn: { width: 30, alignItems: 'center', paddingTop: 1 },
+  aiAvatar: { width: 26, height: 26, borderRadius: 9, backgroundColor: '#141B2E', borderWidth: 1, borderColor: '#3D5490', justifyContent: 'center', alignItems: 'center' },
+  aiAvatarGlyph: { color: '#6D9BFF', fontSize: 12, fontWeight: '700' },
+  aiMsgBody: { flex: 1, minWidth: 0, paddingHorizontal: 4 },
+  msgText: { color: '#DDE2EA', fontSize: 15.5, lineHeight: 25 },
+  mdHeading: { color: '#F2F4F8', fontSize: 18, fontWeight: '800', marginTop: 8, marginBottom: 4, letterSpacing: -0.2 },
+  mdDivider: { height: 1, backgroundColor: '#1E222B', marginVertical: 12 },
+  msgImageThumb: { width: 90, height: 90, borderRadius: 12, marginRight: 8, backgroundColor: '#0E1017' },
+  msgActions: { flexDirection: 'row', gap: 14, marginTop: 10 },
+  msgActionBtn: { paddingVertical: 2 },
+  msgActionTxt: { color: '#5B6270', fontSize: 12, fontWeight: '700' },
+  sourcesWrap: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#171B22' },
+  sourcesLabel: { color: '#666D7A', fontSize: 10, fontWeight: '800', letterSpacing: 1, marginBottom: 8 },
+  sourcePill: { backgroundColor: '#141B2E', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, borderWidth: 1, borderColor: '#2A3A5E', maxWidth: 190 },
+  sourcePillText: { color: '#8FB3FF', fontSize: 12, fontWeight: '600' },
+
+  // ---------- file & code cards ----------
+  fileCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#12141B', borderRadius: 16, padding: 12, marginVertical: 10, borderWidth: 1, borderColor: '#22252E', borderLeftWidth: 4 },
+  fileExtBadge: { width: 42, height: 42, borderRadius: 12, borderWidth: 1, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
   fileExtText: { fontSize: 11, fontWeight: '900', fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
-  fileCardName: { color: '#FFF', fontSize: 15, fontWeight: '700', marginBottom: 2 },
-  fileCardMeta: { color: '#7A7A88', fontSize: 11, fontWeight: '500' },
-  fileDlCircle: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#1E1F29', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#333442' },
-  fileDlIcon: { color: '#FFF', fontSize: 15, fontWeight: 'bold' },
-  previewModalRoot: { flex: 1, backgroundColor: '#050507', paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0 },
-  previewModalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, borderBottomWidth: 1, borderBottomColor: '#1C1C22', backgroundColor: '#0B0B0E' },
-  previewCloseBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#1A1A20', justifyContent: 'center', alignItems: 'center', marginRight: 10 },
-  previewCloseTxt: { color: '#FFF', fontSize: 14, fontWeight: 'bold' },
-  previewFileTitle: { flex: 1, color: '#FFF', fontSize: 14, fontWeight: '700', marginRight: 10 },
-  previewActionBtn: { backgroundColor: '#1C1C24', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: '#2E2E38' },
-  previewActionTxt: { color: '#DDD', fontSize: 12, fontWeight: '700' },
-  previewTabBar: { flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: '#0B0B0E', borderBottomWidth: 1, borderBottomColor: '#18181E' },
-  previewTabPill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, backgroundColor: '#181820' },
-  previewTabActive: { backgroundColor: '#4ADE80' },
-  previewTabTxt: { color: '#AAA', fontSize: 12, fontWeight: '700' },
-  codeLineRow: { flexDirection: 'row', alignItems: 'flex-start' },
-  lineNum: { width: 34, color: '#4A4A55', fontSize: 12, lineHeight: 22, textAlign: 'right', paddingRight: 10, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
-  codeContainer: { backgroundColor: '#0D0D10', borderRadius: 14, borderWidth: 1, borderColor: '#222', marginVertical: 10, overflow: 'hidden' },
-  codeHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#151518', borderBottomWidth: 1, borderBottomColor: '#202025' },
-  codeLang: { color: '#888', fontSize: 12, fontWeight: '700', flex: 1, marginRight: 8 },
-  copyBtn: { paddingVertical: 4, paddingHorizontal: 8, borderRadius: 6, backgroundColor: '#202026' },
-  saveBtnText: { color: '#4A90E2', fontSize: 12, fontWeight: '700' },
-  copyBtnText: { color: '#CCC', fontSize: 12, fontWeight: '600' },
+  fileCardName: { color: '#F2F4F8', fontSize: 15, fontWeight: '700', marginBottom: 2 },
+  fileCardMeta: { color: '#666D7A', fontSize: 11, fontWeight: '500' },
+  fileDlCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#171A22', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#272B36' },
+  fileDlIcon: { color: '#F2F4F8', fontSize: 15, fontWeight: 'bold' },
+  codeContainer: { backgroundColor: '#0C0E13', borderRadius: 16, borderWidth: 1, borderColor: '#1E222B', marginVertical: 10, overflow: 'hidden' },
+  codeHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#101218', borderBottomWidth: 1, borderBottomColor: '#171B22' },
+  codeLang: { color: '#8A93A0', fontSize: 11, fontWeight: '800', flex: 1, marginRight: 8, letterSpacing: 0.6 },
+  copyBtn: { paddingVertical: 5, paddingHorizontal: 9, borderRadius: 8, backgroundColor: '#1A1D26', borderWidth: 1, borderColor: '#272B36' },
+  saveBtnText: { color: '#6D9BFF', fontSize: 12, fontWeight: '700' },
+  copyBtnText: { color: '#A7AEBB', fontSize: 12, fontWeight: '600' },
   codeScroll: { padding: 14 },
-  codeText: { color: '#E0E0E0', fontSize: 14, lineHeight: 22, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
+  codeText: { color: '#D3D9E3', fontSize: 13.5, lineHeight: 21, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
+
+  // ---------- preview modal ----------
+  previewModalRoot: { flex: 1, backgroundColor: '#07080B', paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0 },
+  previewModalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12, borderBottomWidth: 1, borderBottomColor: '#1A1D25', backgroundColor: '#0A0B0F' },
+  previewCloseBtn: { width: 34, height: 34, borderRadius: 12, backgroundColor: '#13151C', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#22252E', marginRight: 10 },
+  previewCloseTxt: { color: '#F2F4F8', fontSize: 14, fontWeight: 'bold' },
+  previewFileTitle: { flex: 1, color: '#F2F4F8', fontSize: 14, fontWeight: '700', marginRight: 10 },
+  previewActionBtn: { backgroundColor: '#13151C', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: '#272B36' },
+  previewActionTxt: { color: '#A7AEBB', fontSize: 12, fontWeight: '700' },
+  previewActionPrimary: { backgroundColor: '#6D9BFF', borderWidth: 1, borderColor: '#6D9BFF' },
+  previewActionPrimaryTxt: { color: '#0A0E1A', fontSize: 12, fontWeight: '800' },
+  previewTabBar: { flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: '#0A0B0F', borderBottomWidth: 1, borderBottomColor: '#171B22' },
+  previewTabPill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, backgroundColor: '#13151C', borderWidth: 1, borderColor: '#272B36' },
+  previewTabActive: { backgroundColor: '#4ADE80', borderColor: '#4ADE80' },
+  previewTabTxt: { color: '#A7AEBB', fontSize: 12, fontWeight: '700' },
+  codeLineRow: { flexDirection: 'row', alignItems: 'flex-start' },
+  lineNum: { width: 34, color: '#4C5260', fontSize: 12, lineHeight: 21, textAlign: 'right', paddingRight: 10, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
+
+  // ---------- composer ----------
   mediaNoticeText: { color: '#F5A623', fontSize: 12, paddingHorizontal: 20, paddingVertical: 6 },
-  previewBar: { maxHeight: 74, paddingHorizontal: 15, paddingVertical: 6, backgroundColor: '#080808', borderTopWidth: 1, borderTopColor: '#151515' },
-  previewCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#161618', borderRadius: 12, padding: 6, marginRight: 10, borderWidth: 1, borderColor: '#252528' },
-  previewThumb: { width: 44, height: 44, borderRadius: 8, marginRight: 8 },
-  previewLabel: { color: '#CCC', fontSize: 12, fontWeight: '600', marginRight: 8 },
+  previewBar: { maxHeight: 78, paddingHorizontal: 14, paddingVertical: 6, backgroundColor: '#0A0B0F', borderTopWidth: 1, borderTopColor: '#1A1D25' },
+  previewCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#12141B', borderRadius: 12, padding: 6, marginRight: 10, borderWidth: 1, borderColor: '#22252E' },
+  previewThumb: { width: 46, height: 46, borderRadius: 10, marginRight: 8, backgroundColor: '#0E1017' },
+  previewLabel: { color: '#A7AEBB', fontSize: 12, fontWeight: '600', marginRight: 8 },
   removeAttBtn: { padding: 4 },
-  removeAttText: { color: '#888', fontSize: 14, fontWeight: 'bold' },
-  inputOuter: { borderTopWidth: 1, borderTopColor: '#1C1C24', backgroundColor: '#000' },
-  inputContainer: { flexDirection: 'row', alignItems: 'center', padding: 15, paddingBottom: 20 },
-  inputContainerNarrow: { padding: 10, paddingBottom: 14 },
-  attachBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#22222A', justifyContent: 'center', alignItems: 'center', marginRight: 6, borderWidth: 1, borderColor: '#3E3E4A', flexShrink: 0 },
-  attachBtnNarrow: { width: 34, height: 34, borderRadius: 17, marginRight: 4 },
-  webBtnActive: { backgroundColor: '#163052', borderColor: '#4A90E2' },
-  attachTxt: { fontSize: 17 },
-  input: { flex: 1, backgroundColor: '#1D1D24', color: '#FFF', paddingHorizontal: 18, paddingVertical: 13, borderRadius: 30, fontSize: 16, borderWidth: 1, borderColor: '#3E3E4C', minWidth: 0, flexShrink: 1 },
-  inputNarrow: { paddingHorizontal: 14, paddingVertical: 11, fontSize: 15, borderRadius: 26 },
-  sendBtn: { marginLeft: 8, backgroundColor: '#FFF', width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
-  sendBtnNarrow: { marginLeft: 6, width: 40, height: 40, borderRadius: 20 },
-  sendBtnIdle: { backgroundColor: '#2A2A34', borderWidth: 1, borderColor: '#444452' },
-  sendTxt: { fontSize: 22, fontWeight: 'bold' }
+  removeAttText: { color: '#666D7A', fontSize: 14, fontWeight: 'bold' },
+  inputOuter: { borderTopWidth: 1, borderTopColor: '#1A1D25', backgroundColor: '#0A0B0F' },
+  inputContainer: { flexDirection: 'row', alignItems: 'center', padding: 14, paddingBottom: 18 },
+  inputContainerNarrow: { padding: 10, paddingBottom: 12 },
+  iconBtn: { width: 40, height: 40, borderRadius: 14, backgroundColor: '#13151C', justifyContent: 'center', alignItems: 'center', marginRight: 6, borderWidth: 1, borderColor: '#22252E', flexShrink: 0, position: 'relative' },
+  iconBtnNarrow: { width: 34, height: 34, borderRadius: 12, marginRight: 4 },
+  iconBtnOn: { backgroundColor: '#141B2E', borderColor: '#3D5490' },
+  webBtnOn: { backgroundColor: '#141B2E', borderColor: '#3D5490' },
+  iconBtnDot: { position: 'absolute', top: -3, right: -3, width: 9, height: 9, borderRadius: 5, backgroundColor: '#4ADE80', borderWidth: 1.5, borderColor: '#0A0B0F' },
+  iconBtnGlyph: { fontSize: 16 },
+  input: { flex: 1, backgroundColor: '#13151C', color: '#F2F4F8', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 22, fontSize: 15.5, borderWidth: 1, borderColor: '#272B36', minWidth: 0, flexShrink: 1 },
+  inputNarrow: { paddingHorizontal: 13, paddingVertical: 10, fontSize: 14.5, borderRadius: 18 },
+  sendBtn: { marginLeft: 6, backgroundColor: '#6D9BFF', width: 44, height: 44, borderRadius: 15, justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
+  sendBtnNarrow: { marginLeft: 4, width: 40, height: 40, borderRadius: 13 },
+  sendBtnIdle: { backgroundColor: '#171A22', borderWidth: 1, borderColor: '#272B36' },
+  sendBtnStop: { backgroundColor: '#2A1416', borderWidth: 1, borderColor: '#5C2424' },
+  sendBtnEdit: { backgroundColor: '#4ADE80' },
+  sendTxt: { fontSize: 20, fontWeight: '800', color: '#0A0E1A' },
+  sendTxtStop: { color: '#FF6B6F', fontSize: 14, fontWeight: '800' }
 });
