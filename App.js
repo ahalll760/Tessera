@@ -1049,12 +1049,14 @@ export default function App() {
     const pushChunk = (chunk, force = false) => {
       if (chunk) streamAccumRef.current += chunk;
       const cur = streamAccumRef.current;
-      // Hide internal [[SEARCH:...]] / [[PLUGIN:...]] tool tags while streaming
-      if (cur.trimStart().startsWith('[[') && cur.length < 240 && !cur.includes('\n')) return;
+      // Hide internal tool tags from the UI while streaming, but still show any real text
+      // that came after the tag so answers don't vanish mid-stream.
+      const visible = cur.replace(/\[\[(?:SEARCH|PLUGIN|WEATHER):[^\]]*\]\]/gi, '').trim();
+      if (!visible) return;
       const nowMs = Date.now();
       if (force || nowMs - lastUiFlushRef.current > 70) {
         lastUiFlushRef.current = nowMs;
-        setStreamingText(cur);
+        setStreamingText(visible);
       }
     };
 
@@ -1334,7 +1336,9 @@ export default function App() {
       let trimmedRaw = (result.raw || '').trim();
       const weatherMatch = extractTag(trimmedRaw, /^\[\[WEATHER:([^\]\n]+)\]\]$/i);
       const pluginMatch = extractTag(trimmedRaw, /^\[\[PLUGIN:([a-z]+):([^\]\n]*)\]\]$/i);
-      let searchMatch = extractTag(trimmedRaw, /\[\[SEARCH:([^\]\n]+)\]\]/i);
+      // Anchor search tags to the full response so a final answer that happens to mention [[SEARCH:...]]
+      // is not mistaken for a new search request (this was causing answers to disappear and re-search).
+      let searchMatch = extractTag(trimmedRaw, /^\s*\[\[SEARCH:([^\]\n]+)\]\]\s*$/i);
 
       // Safety net: if 🌐 button was ON during fallback planning and the model didn't emit [[SEARCH:...]], run direct smart search on userText
       if (usedSmartFallbackPlanner && !searchMatch && !weatherMatch && !pluginMatch && !urlContextText) {
@@ -1859,6 +1863,9 @@ export default function App() {
         <View style={styles.inputOuter}>
           <View style={[styles.inputContainer, styles.desktopCenter]}>
             <TouchableOpacity style={styles.attachBtn} onPress={handlePickMedia}><Text style={styles.attachTxt}>📎</Text></TouchableOpacity>
+            <TouchableOpacity style={[styles.attachBtn, activePluginsCount > 0 && styles.webBtnActive]} onPress={() => setCurrentScreen('plugins')}>
+              <Text style={styles.attachTxt}>🔌</Text>
+            </TouchableOpacity>
             <TouchableOpacity style={[styles.attachBtn, webSearchOn && styles.webBtnActive]} onPress={() => setWebSearchOn(!webSearchOn)}>
               <Text style={styles.attachTxt}>🌐</Text>
             </TouchableOpacity>
