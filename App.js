@@ -2,7 +2,8 @@ import React, { useState, useRef, useEffect, memo } from 'react';
 import {
   StyleSheet, Text, View, TextInput, TouchableOpacity, Image,
   SafeAreaView, KeyboardAvoidingView, Platform,
-  StatusBar, Modal, Pressable, Animated, ScrollView, Linking
+  StatusBar, Modal, Pressable, Animated, ScrollView, Linking,
+  useWindowDimensions
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -812,6 +813,19 @@ export default function App() {
   const sheetFade = useRef(new Animated.Value(0)).current;
   const listFade = useRef(new Animated.Value(1)).current;
 
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const isNarrow = windowWidth < 480;
+  const containerStyle = [
+    styles.container,
+    Platform.OS === 'web' && {
+      // Force the app to use the exact viewport height on mobile browsers,
+      // preventing the whole page from scrolling instead of the chat area.
+      height: windowHeight,
+      maxHeight: windowHeight,
+      overflow: 'hidden'
+    }
+  ];
+
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
       document.title = 'Tessarc — Multi-Model AI Workspace';
@@ -1454,7 +1468,7 @@ export default function App() {
   if (currentScreen === 'plugins') {
     const activeCount = Object.values(plugins).filter(p => p.enabled && p.token).length;
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={containerStyle}>
         <StatusBar barStyle="light-content" backgroundColor="#000" />
         <View style={styles.header}>
           <View style={styles.headerInner}>
@@ -1527,7 +1541,7 @@ export default function App() {
 
   if (currentScreen === 'settings') {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={containerStyle}>
         <StatusBar barStyle="light-content" backgroundColor="#000" />
         <View style={styles.header}>
           <View style={styles.headerInner}>
@@ -1608,7 +1622,7 @@ export default function App() {
   const activePluginsCount = Object.values(plugins).filter(p => p.enabled && p.token).length;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={containerStyle}>
       <StatusBar barStyle="light-content" backgroundColor="#000" />
       <View style={styles.header}>
         <View style={styles.headerInner}>
@@ -1801,10 +1815,10 @@ export default function App() {
         </View>
       </Modal>
 
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, minHeight: 0 }}>
         <ScrollView
           ref={scrollRef}
-          style={{ flex: 1 }}
+          style={{ flex: 1, minHeight: 0 }}
           contentContainerStyle={[
             styles.chatScrollContent,
             styles.desktopCenter,
@@ -1887,7 +1901,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000', paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0 },
+  container: { flex: 1, flexDirection: 'column', backgroundColor: '#000', paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0, minHeight: 0, overflow: 'hidden' },
   desktopCenter: { width: '100%', maxWidth: 760, alignSelf: 'center' },
   header: { borderBottomWidth: 1, borderBottomColor: '#16161C', paddingVertical: 12 },
   headerInner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18, width: '100%', maxWidth: 820, alignSelf: 'center' },
