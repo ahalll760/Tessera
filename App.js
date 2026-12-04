@@ -448,7 +448,10 @@ const cleanLinksAndExtractSources = (rawText, annotations = [], extraSources = [
   const parts = (rawText || '').split(/(\[\[\[FILE:[\s\S]*?\]\]\][\s\S]*?\[\[\[\/FILE\]\]\]|```[\s\S]*?```)/g);
   const text = parts.map(part => {
     if (part.startsWith('```') || part.startsWith('[[[FILE:')) return part;
-    let p = part.replace(/\(\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)\)/g, (_, lbl, url) => { addSource(url, lbl); return ''; });
+    let p = part
+      // Strip any internal tool tags that leaked into the final text
+      .replace(/\[\[(?:SEARCH|PLUGIN|WEATHER):[^\]]*\]\]/gi, '')
+      .replace(/\(\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)\)/g, (_, lbl, url) => { addSource(url, lbl); return ''; });
     p = p.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, lbl, url) => {
       addSource(url, lbl);
       return isDomainOrNum(lbl) ? '' : lbl;
@@ -1063,9 +1066,13 @@ export default function App() {
     const pushChunk = (chunk, force = false) => {
       if (chunk) streamAccumRef.current += chunk;
       const cur = streamAccumRef.current;
-      // Hide internal tool tags from the UI while streaming, but still show any real text
-      // that came after the tag so answers don't vanish mid-stream.
-      const visible = cur.replace(/\[\[(?:SEARCH|PLUGIN|WEATHER):[^\]]*\]\]/gi, '').trim();
+      // Hide internal tool tags from the UI while streaming — including partial tags
+      // like "[[SEARCH:" that arrive chunk-by-chunk. Only show real text that comes
+      // after a complete tag so answers never flash a tag and vanish.
+      let visible = cur.replace(/\[\[(?:SEARCH|PLUGIN|WEATHER):[^\]]*\]\]/gi, '');
+      // Also strip a partial tag at the very start (e.g. "[[SEARCH:" or "[[SEARCH:quer")
+      visible = visible.replace(/^\s*\[\[(?:SEARCH|PLUGIN|WEATHER):[^\]]*$/i, '');
+      visible = visible.trim();
       if (!visible) return;
       const nowMs = Date.now();
       if (force || nowMs - lastUiFlushRef.current > 70) {
@@ -1354,8 +1361,11 @@ export default function App() {
       // is not mistaken for a new search request (this was causing answers to disappear and re-search).
       let searchMatch = extractTag(trimmedRaw, /^\s*\[\[SEARCH:([^\]\n]+)\]\]\s*$/i);
 
-      // Safety net: if 🌐 button was ON during fallback planning and the model didn't emit [[SEARCH:...]], run direct smart search on userText
-      if (usedSmartFallbackPlanner && !searchMatch && !weatherMatch && !pluginMatch && !urlContextText) {
+      // Safety net: only force a direct smart search if the model returned nothing useful
+      // (empty or extremely short). A real answer is kept as-is instead of being discarded
+      // and re-searched — this was causing answers to vanish and re-search with every model.
+      const strippedForCheck = (result.raw || '').replace(/\[\[(?:SEARCH|PLUGIN|WEATHER):[^\]]*\]\]/gi, '').trim();
+      if (usedSmartFallbackPlanner && !searchMatch && !weatherMatch && !pluginMatch && !urlContextText && strippedForCheck.length < 20) {
         searchMatch = [null, userText.slice(0, 140)];
       }
 
@@ -1406,8 +1416,11 @@ export default function App() {
           setThinkingStatus(round === 0 ? '🧠 Verifying & cross-checking sources...' : '✧ Synthesizing verified sources...');
           result = await attemptFetch(workingHistory, false, round === 0 && !isDemoMode ? 'allow_followup' : 'final_only');
 
-          const nextSearch = extractTag(result.raw, /^\[\[SEARCH:([^\]\n]+)\]\]$/i);
-          if (round === 0 && nextSearch && isValidArg(nextSearch[1]) && nextSearch[1].trim().toLowerCase() !== activeQueryBlock.toLowerCase()) {
+          // Only continue to a refined search if the model returned a tag AND no real answer text.
+          // If the model gave a real answer (even with a stray tag), keep the answer and stop.
+          const stripped = (result.raw || '').replace(/\[\[(?:SEARCH|PLUGIN|WEATHER):[^\]]*\]\]/gi, '').trim();
+          const nextSearch = extractTag(result.raw, /^\s*\[\[SEARCH:([^\]\n]+)\]\]\s*$/i);
+          if (round === 0 && nextSearch && isValidArg(nextSearch[1]) && nextSearch[1].trim().toLowerCase() !== activeQueryBlock.toLowerCase() && stripped.length < 20) {
             activeQueryBlock = nextSearch[1].trim();
             continue;
           }
