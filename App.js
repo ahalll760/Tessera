@@ -610,14 +610,14 @@ const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCre
       {!hasKey && (
         <View style={styles.demoBannerWrap}>
           <View style={styles.demoPill}><Text style={styles.demoPillText}>⚡ Free Demo — {demoCredits} messages left</Text></View>
-          <TouchableOpacity style={styles.heroSecondaryCta} onPress={onOpenSettings} activeOpacity={0.8}>
+          <TouchableOpacity style={styles.heroSecondaryCta} onPress={onOpenSettings} activeOpacity={0.8} accessibilityLabel="Connect your own API key">
             <Text style={styles.heroSecondaryCtaText}>Or connect your own free key →</Text>
           </TouchableOpacity>
         </View>
       )}
       <View style={styles.starterGrid}>
         {STARTER_PROMPTS.map((item, idx) => (
-          <TouchableOpacity key={idx} style={styles.starterCard} onPress={() => onSelectPrompt(item)} activeOpacity={0.8}>
+          <TouchableOpacity key={idx} style={styles.starterCard} onPress={() => onSelectPrompt(item)} activeOpacity={0.8} accessibilityLabel={`${item.title} starter prompt`}>
             <View style={styles.starterIconTile}><Text style={styles.starterIcon}>{item.icon}</Text></View>
             <Text style={styles.starterTitle}>{item.title}</Text>
             <Text style={styles.starterSub}>{item.sub}</Text>
@@ -625,9 +625,9 @@ const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCre
         ))}
       </View>
       <View style={styles.heroFooterLinks}>
-        <TouchableOpacity onPress={onOpenInfo} style={styles.footerLinkBtn}><Text style={styles.footerLinkText}>ⓘ Privacy & Formats</Text></TouchableOpacity>
+        <TouchableOpacity onPress={onOpenInfo} style={styles.footerLinkBtn} accessibilityLabel="Privacy and formats info"><Text style={styles.footerLinkText}>ⓘ Privacy & Formats</Text></TouchableOpacity>
         <Text style={styles.footerDot}>•</Text>
-        <TouchableOpacity onPress={() => Linking.openURL(GITHUB_URL)} style={styles.footerLinkBtn}><Text style={styles.footerLinkText}>Open Source (GitHub) ↗</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => Linking.openURL(GITHUB_URL)} style={styles.footerLinkBtn} accessibilityLabel="Open source on GitHub"><Text style={styles.footerLinkText}>Open Source (GitHub) ↗</Text></TouchableOpacity>
       </View>
     </Animated.View>
   );
@@ -673,7 +673,7 @@ const FileCard = ({ filename, content, onPreview }) => {
     : { bar: '#6D9BFF', bg: '#141B2E', border: '#3D5490', text: '#6D9BFF' };
 
   return (
-    <TouchableOpacity style={[styles.fileCard, { borderLeftColor: tint.bar }]} onPress={onPreview} activeOpacity={0.8}>
+    <TouchableOpacity style={[styles.fileCard, { borderLeftColor: tint.bar }]} onPress={onPreview} activeOpacity={0.8} accessibilityLabel={`Open ${filename}`}>
       <View style={[styles.fileExtBadge, { backgroundColor: tint.bg, borderColor: tint.border }]}>
         <Text style={[styles.fileExtText, { color: tint.text }]}>{ext}</Text>
       </View>
@@ -685,6 +685,7 @@ const FileCard = ({ filename, content, onPreview }) => {
         style={styles.fileDlCircle}
         onPress={(e) => { e?.stopPropagation?.(); downloadFile(filename, content); setSaved(true); setTimeout(() => setSaved(false), 1800); }}
         activeOpacity={0.7}
+        accessibilityLabel={`Download ${filename}`}
       >
         <Text style={styles.fileDlIcon}>{saved ? '✓' : '↓'}</Text>
       </TouchableOpacity>
@@ -700,10 +701,10 @@ const CodeBlock = ({ code, filename, language }) => {
       <View style={styles.codeHeader}>
         <Text style={styles.codeLang} numberOfLines={1}>{language || 'code'}</Text>
         <View style={{ flexDirection: 'row', gap: 6 }}>
-          <TouchableOpacity onPress={() => { downloadFile(filename, code); setSaved(true); setTimeout(() => setSaved(false), 1800); }} style={styles.copyBtn} activeOpacity={0.7}>
+          <TouchableOpacity onPress={() => { downloadFile(filename, code); setSaved(true); setTimeout(() => setSaved(false), 1800); }} style={styles.copyBtn} activeOpacity={0.7} accessibilityLabel="Save file">
             <Text style={styles.saveBtnText}>{saved ? 'Saved ✓' : 'Save 💾'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => { if (typeof navigator !== 'undefined' && navigator?.clipboard) navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1800); }} style={styles.copyBtn} activeOpacity={0.7}>
+          <TouchableOpacity onPress={() => { if (typeof navigator !== 'undefined' && navigator?.clipboard) navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1800); }} style={styles.copyBtn} activeOpacity={0.7} accessibilityLabel="Copy code">
             <Text style={styles.copyBtnText}>{copied ? 'Copied ✓' : 'Copy'}</Text>
           </TouchableOpacity>
         </View>
@@ -742,13 +743,13 @@ const MessageItem = memo(({ item, index, isEditing, showEditBtn, canRetry, onSta
           )}
           <Text style={styles.userMsgText} numberOfLines={isLong && !expanded ? 8 : undefined}>{raw}</Text>
           {isLong && (
-            <TouchableOpacity onPress={() => setExpanded(!expanded)} style={styles.expandBtn} activeOpacity={0.7}>
+            <TouchableOpacity onPress={() => setExpanded(!expanded)} style={styles.expandBtn} activeOpacity={0.7} accessibilityLabel="Show or collapse full message">
               <Text style={styles.expandBtnText}>{expanded ? 'Collapse ▲' : `Show all (${lineCount} lines) ▾`}</Text>
             </TouchableOpacity>
           )}
         </View>
         {showEditBtn && (
-          <TouchableOpacity onPress={() => onStartEdit(index)} style={styles.editTrigger} activeOpacity={0.7}>
+          <TouchableOpacity onPress={() => onStartEdit(index)} style={styles.editTrigger} activeOpacity={0.7} accessibilityLabel="Edit message">
             <Text style={styles.editTriggerText}>✎ Edit</Text>
           </TouchableOpacity>
         )}
@@ -799,7 +800,7 @@ const MessageItem = memo(({ item, index, isEditing, showEditBtn, canRetry, onSta
             <Text style={styles.sourcesLabel}>VISITED SOURCES</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {item.sources.map((s, idx) => (
-                <TouchableOpacity key={idx} style={styles.sourcePill} onPress={() => Linking.openURL(s.url)} activeOpacity={0.7}>
+                <TouchableOpacity key={idx} style={styles.sourcePill} onPress={() => Linking.openURL(s.url)} activeOpacity={0.7} accessibilityLabel={`Open source ${s.domain}`}>
                   <Text style={styles.sourcePillText} numberOfLines={1}>🌐 {s.domain} ↗</Text>
                 </TouchableOpacity>
               ))}
@@ -807,11 +808,11 @@ const MessageItem = memo(({ item, index, isEditing, showEditBtn, canRetry, onSta
           </View>
         )}
         <View style={styles.msgActions}>
-          <TouchableOpacity style={styles.msgActionBtn} onPress={copyMessage} activeOpacity={0.7}>
+          <TouchableOpacity style={styles.msgActionBtn} onPress={copyMessage} activeOpacity={0.7} accessibilityLabel="Copy message">
             <Text style={styles.msgActionTxt}>{copied ? 'Copied ✓' : '⧉ Copy'}</Text>
           </TouchableOpacity>
           {canRetry && (
-            <TouchableOpacity style={styles.msgActionBtn} onPress={() => onStartEdit(index - 1)} activeOpacity={0.7}>
+            <TouchableOpacity style={styles.msgActionBtn} onPress={() => onStartEdit(index - 1)} activeOpacity={0.7} accessibilityLabel="Retry last answer">
               <Text style={styles.msgActionTxt}>↻ Retry</Text>
             </TouchableOpacity>
           )}
@@ -1569,7 +1570,7 @@ export default function App() {
         <StatusBar barStyle="light-content" backgroundColor="#0A0B0F" />
         <View style={styles.subHeader}>
           <View style={styles.subHeaderInner}>
-            <TouchableOpacity onPress={() => setCurrentScreen('chat')} style={styles.backCircle} activeOpacity={0.7}>
+            <TouchableOpacity onPress={() => setCurrentScreen('chat')} style={styles.backCircle} activeOpacity={0.7} accessibilityLabel="Back to chat">
               <Text style={styles.backGlyph}>←</Text>
             </TouchableOpacity>
             <Text style={styles.subHeaderTitle}>Plugins & Ecosystem</Text>
@@ -1603,6 +1604,7 @@ export default function App() {
                     style={[styles.pluginToggleBtn, data.enabled && styles.pluginToggleBtnActive]}
                     onPress={() => updatePlugin(plugin.id, { enabled: !data.enabled })}
                     activeOpacity={0.7}
+                    accessibilityLabel={`Toggle ${plugin.name} plugin`}
                   >
                     <Text style={[styles.pluginToggleTxt, data.enabled && styles.pluginToggleTxtActive]}>
                       {data.enabled ? 'ON' : 'OFF'}
@@ -1622,7 +1624,7 @@ export default function App() {
                       autoCapitalize="none"
                       autoCorrect={false}
                     />
-                    <TouchableOpacity style={styles.pluginLinkBtn} onPress={() => Linking.openURL(plugin.tokenUrl)} activeOpacity={0.7}>
+                    <TouchableOpacity style={styles.pluginLinkBtn} onPress={() => Linking.openURL(plugin.tokenUrl)} activeOpacity={0.7} accessibilityLabel={`Get ${plugin.name} token`}>
                       <Text style={styles.pluginLinkTxt}>Get {plugin.name} token ↗</Text>
                     </TouchableOpacity>
                   </View>
@@ -1642,7 +1644,7 @@ export default function App() {
         <StatusBar barStyle="light-content" backgroundColor="#0A0B0F" />
         <View style={styles.subHeader}>
           <View style={styles.subHeaderInner}>
-            <TouchableOpacity onPress={() => setCurrentScreen('chat')} style={styles.backCircle} activeOpacity={0.7}>
+            <TouchableOpacity onPress={() => setCurrentScreen('chat')} style={styles.backCircle} activeOpacity={0.7} accessibilityLabel="Back to chat">
               <Text style={styles.backGlyph}>←</Text>
             </TouchableOpacity>
             <Text style={styles.subHeaderTitle}>Settings</Text>
@@ -1655,7 +1657,7 @@ export default function App() {
             <Text style={styles.privacyBannerBody}>Your API keys and chat history are stored strictly in your browser's localStorage. Requests go straight from your device to Google, Anthropic, or OpenRouter — we never see or log your keys.</Text>
           </View>
 
-          <TouchableOpacity style={styles.eyeToggle} onPress={() => setShowKeys(!showKeys)} activeOpacity={0.7}>
+          <TouchableOpacity style={styles.eyeToggle} onPress={() => setShowKeys(!showKeys)} activeOpacity={0.7} accessibilityLabel="Show or hide API keys">
             <Text style={styles.eyeToggleText}>{showKeys ? '🙈  Hide keys' : '👁  Show keys'}</Text>
           </TouchableOpacity>
 
@@ -1666,7 +1668,7 @@ export default function App() {
             </View>
             <Text style={styles.helperText}>Paste your Google AI Studio key (starts with AIza or AQ.). Unlocks Gemini 4 Hydrogen & Gemini 3.5 Flash-Lite for free!</Text>
             <TextInput style={styles.keyInput} value={geminiKey} onChangeText={handleGeminiKeyChange} placeholder="AIza... or AQ..." placeholderTextColor="#5A6170" autoCapitalize="none" autoCorrect={false} secureTextEntry={!showKeys} />
-            <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://aistudio.google.com/apikey')} activeOpacity={0.7}>
+            <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://aistudio.google.com/apikey')} activeOpacity={0.7} accessibilityLabel="Get free Google Gemini key">
               <Text style={[styles.linkButtonText, { color: '#4ADE80' }]}>Get Free Google Gemini Key ↗</Text>
             </TouchableOpacity>
           </View>
@@ -1678,7 +1680,7 @@ export default function App() {
             </View>
             <Text style={styles.helperText}>Used for GPT-4o, DeepSeek R1, Llama 3.3, Qwen, and OpenRouter free models.</Text>
             <TextInput style={styles.keyInput} value={apiKey} onChangeText={handleApiKeyChange} placeholder="sk-or-v1-..." placeholderTextColor="#5A6170" autoCapitalize="none" autoCorrect={false} secureTextEntry={!showKeys} />
-            <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://openrouter.ai/keys')} activeOpacity={0.7}>
+            <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://openrouter.ai/keys')} activeOpacity={0.7} accessibilityLabel="Get OpenRouter key">
               <Text style={styles.linkButtonText}>Get OpenRouter Key ↗</Text>
             </TouchableOpacity>
           </View>
@@ -1690,7 +1692,7 @@ export default function App() {
             </View>
             <Text style={styles.helperText}>Direct native key for Claude 3.7 & 3.5 Sonnet. Requires paid Anthropic credits.</Text>
             <TextInput style={styles.keyInput} value={anthropicKey} onChangeText={handleAnthropicKeyChange} placeholder="sk-ant-..." placeholderTextColor="#5A6170" autoCapitalize="none" autoCorrect={false} secureTextEntry={!showKeys} />
-            <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://console.anthropic.com/settings/keys')} activeOpacity={0.7}>
+            <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://console.anthropic.com/settings/keys')} activeOpacity={0.7} accessibilityLabel="Get Anthropic console key">
               <Text style={styles.linkButtonText}>Get Anthropic Console Key ↗</Text>
             </TouchableOpacity>
           </View>
@@ -1702,7 +1704,7 @@ export default function App() {
             </View>
             <Text style={styles.helperText}>Tessarc already includes built-in zero-key live web search! Optionally add a free Tavily key (no card needed) for even faster deep research.</Text>
             <TextInput style={styles.keyInput} value={tavilyKey} onChangeText={handleTavilyKeyChange} placeholder="tvly-..." placeholderTextColor="#5A6170" autoCapitalize="none" autoCorrect={false} secureTextEntry={!showKeys} />
-            <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://app.tavily.com/home')} activeOpacity={0.7}>
+            <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://app.tavily.com/home')} activeOpacity={0.7} accessibilityLabel="Get optional free Tavily key">
               <Text style={styles.linkButtonText}>Get Optional Free Tavily Key ↗</Text>
             </TouchableOpacity>
           </View>
@@ -1733,15 +1735,15 @@ export default function App() {
       <StatusBar barStyle="light-content" backgroundColor="#0A0B0F" />
       <View style={styles.header}>
         <View style={styles.headerInner}>
-          <TouchableOpacity onPress={openMenu} style={styles.headerActionBtn} activeOpacity={0.7}>
+          <TouchableOpacity onPress={openMenu} style={styles.headerActionBtn} activeOpacity={0.7} accessibilityLabel="Open menu">
             <Text style={styles.headerActionGlyph}>☰</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={openModelSheet} style={styles.modelBtn} activeOpacity={0.8}>
+          <TouchableOpacity onPress={openModelSheet} style={styles.modelBtn} activeOpacity={0.8} accessibilityLabel="Change model">
             <View style={[styles.liveDot, { backgroundColor: selectedModel.free ? '#4ADE80' : '#6D9BFF' }]} />
             <Text style={styles.modelBtnText} numberOfLines={1}>{selectedModel.name}</Text>
             <Text style={styles.modelBtnChevron}>▾</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={startNewChat} style={styles.headerActionBtn} activeOpacity={0.7}>
+          <TouchableOpacity onPress={startNewChat} style={styles.headerActionBtn} activeOpacity={0.7} accessibilityLabel="New chat">
             <Text style={styles.headerActionGlyph}>＋</Text>
           </TouchableOpacity>
         </View>
@@ -1782,10 +1784,10 @@ export default function App() {
                 <Text style={styles.infoItemBody}>Connect GitHub, Vercel, Supabase, and Figma via the Plugins menu in the sidebar for live repo & deployment inspection.</Text>
               </View>
             </View>
-            <TouchableOpacity style={styles.noticeBtnSecondary} onPress={() => Linking.openURL(GITHUB_URL)} activeOpacity={0.7}>
+            <TouchableOpacity style={styles.noticeBtnSecondary} onPress={() => Linking.openURL(GITHUB_URL)} activeOpacity={0.7} accessibilityLabel="Inspect source code on GitHub">
               <Text style={[styles.noticeBtnSecondaryText, { color: '#6D9BFF' }]}>Inspect Source Code on GitHub ↗</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.noticeBtnPrimary} onPress={() => setShowInfoModal(false)} activeOpacity={0.8}>
+            <TouchableOpacity style={styles.noticeBtnPrimary} onPress={() => setShowInfoModal(false)} activeOpacity={0.8} accessibilityLabel="Close About Tessarc modal">
               <Text style={styles.noticeBtnPrimaryText}>Got it</Text>
             </TouchableOpacity>
           </View>
@@ -1795,23 +1797,23 @@ export default function App() {
       <Modal visible={Boolean(previewFile)} animationType="slide" onRequestClose={() => setPreviewFile(null)}>
         <SafeAreaView style={styles.previewModalRoot}>
           <View style={styles.previewModalHeader}>
-            <TouchableOpacity onPress={() => setPreviewFile(null)} style={styles.previewCloseBtn}><Text style={styles.previewCloseTxt}>✕</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => setPreviewFile(null)} style={styles.previewCloseBtn} accessibilityLabel="Close file preview"><Text style={styles.previewCloseTxt}>✕</Text></TouchableOpacity>
             <Text style={styles.previewFileTitle} numberOfLines={1}>{previewFile?.filename}</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <TouchableOpacity onPress={() => { if (typeof navigator !== 'undefined' && navigator?.clipboard && previewFile) navigator.clipboard.writeText(previewFile.content); setPreviewCopied(true); setTimeout(() => setPreviewCopied(false), 1800); }} style={styles.previewActionBtn}>
+              <TouchableOpacity onPress={() => { if (typeof navigator !== 'undefined' && navigator?.clipboard && previewFile) navigator.clipboard.writeText(previewFile.content); setPreviewCopied(true); setTimeout(() => setPreviewCopied(false), 1800); }} style={styles.previewActionBtn} accessibilityLabel="Copy file content">
                 <Text style={styles.previewActionTxt}>{previewCopied ? 'Copied ✓' : 'Copy'}</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => previewFile && downloadFile(previewFile.filename, previewFile.content)} style={[styles.previewActionBtn, styles.previewActionPrimary]}>
+              <TouchableOpacity onPress={() => previewFile && downloadFile(previewFile.filename, previewFile.content)} style={[styles.previewActionBtn, styles.previewActionPrimary]} accessibilityLabel="Download file">
                 <Text style={styles.previewActionPrimaryTxt}>Download ↓</Text>
               </TouchableOpacity>
             </View>
           </View>
           {previewFile?.isWeb && Platform.OS === 'web' && (
             <View style={styles.previewTabBar}>
-              <TouchableOpacity onPress={() => setPreviewTab('run')} style={[styles.previewTabPill, previewTab === 'run' && styles.previewTabActive]}>
+              <TouchableOpacity onPress={() => setPreviewTab('run')} style={[styles.previewTabPill, previewTab === 'run' && styles.previewTabActive]} accessibilityLabel="Run live preview">
                 <Text style={[styles.previewTabTxt, previewTab === 'run' && { color: '#07130C' }]}>▶ Live Preview</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => setPreviewTab('code')} style={[styles.previewTabPill, previewTab === 'code' && styles.previewTabActive]}>
+              <TouchableOpacity onPress={() => setPreviewTab('code')} style={[styles.previewTabPill, previewTab === 'code' && styles.previewTabActive]} accessibilityLabel="View code">
                 <Text style={[styles.previewTabTxt, previewTab === 'code' && { color: '#07130C' }]}>{'</>'} Code</Text>
               </TouchableOpacity>
             </View>
@@ -1850,17 +1852,17 @@ export default function App() {
               <Text style={styles.noticeHeader}>Connect Free API Key</Text>
             </View>
             <Text style={styles.noticeBody}>Add a free Google Gemini key (for Gemini 4 Hydrogen & Flash-Lite) or an OpenRouter key in Settings. Your keys stay strictly in your browser.</Text>
-            <TouchableOpacity style={styles.noticeBtnPrimary} onPress={() => { setShowNoticeModal(false); setCurrentScreen('settings'); }} activeOpacity={0.8}>
+            <TouchableOpacity style={styles.noticeBtnPrimary} onPress={() => { setShowNoticeModal(false); setCurrentScreen('settings'); }} activeOpacity={0.8} accessibilityLabel="Go to Settings">
               <Text style={styles.noticeBtnPrimaryText}>Go to Settings ⚙</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.noticeBtnSecondary} onPress={() => Linking.openURL('https://aistudio.google.com/apikey')} activeOpacity={0.7}>
+            <TouchableOpacity style={styles.noticeBtnSecondary} onPress={() => Linking.openURL('https://aistudio.google.com/apikey')} activeOpacity={0.7} accessibilityLabel="Get free Google Gemini key">
               <Text style={styles.noticeBtnSecondaryText}>Get Free Google Gemini Key ↗</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.checkboxContainer} onPress={toggleDontShowAgain} activeOpacity={0.8}>
+            <TouchableOpacity style={styles.checkboxContainer} onPress={toggleDontShowAgain} activeOpacity={0.8} accessibilityLabel="Don't show this again">
               <View style={[styles.checkboxBox, dontShowAgain && styles.checkboxChecked]}>{dontShowAgain && <Text style={styles.checkboxCheck}>✓</Text>}</View>
               <Text style={styles.checkboxLabel}>Don't show this again</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.noticeDismiss} onPress={() => setShowNoticeModal(false)} activeOpacity={0.7}>
+            <TouchableOpacity style={styles.noticeDismiss} onPress={() => setShowNoticeModal(false)} activeOpacity={0.7} accessibilityLabel="Dismiss notice">
               <Text style={styles.noticeDismissText}>Dismiss</Text>
             </TouchableOpacity>
           </View>
@@ -1869,7 +1871,7 @@ export default function App() {
 
       <Modal visible={showModels} transparent animationType="none" onRequestClose={closeModelSheet}>
         <Animated.View style={[styles.sheetBackdrop, { opacity: sheetFade }]}>
-          <Pressable style={{ flex: 1 }} onPress={closeModelSheet} />
+          <Pressable style={{ flex: 1 }} onPress={closeModelSheet} accessibilityLabel="Close model picker" />
           <Animated.View style={[styles.sheetContainer, { transform: [{ translateY: sheetY }] }]}>
             <View style={styles.sheetHandle} />
             <View style={styles.sheetHeaderRow}>
@@ -1877,7 +1879,7 @@ export default function App() {
                 <Text style={styles.sheetTitle}>Select Model</Text>
                 {isLiveSynced && <View style={styles.liveBadge}><Text style={styles.liveBadgeText}>● Live</Text></View>}
               </View>
-              <TouchableOpacity onPress={closeModelSheet} style={styles.sheetClosePill}><Text style={styles.dropdownCloseBtn}>✕</Text></TouchableOpacity>
+              <TouchableOpacity onPress={closeModelSheet} style={styles.sheetClosePill} accessibilityLabel="Close model picker"><Text style={styles.dropdownCloseBtn}>✕</Text></TouchableOpacity>
             </View>
             <TextInput style={styles.sheetSearchInput} value={modelSearch} onChangeText={setModelSearch} placeholder="Search all models (hydrogen, gemini, claude)..." placeholderTextColor="#5A6170" autoCapitalize="none" />
             {!modelSearch.trim() && (
@@ -1886,7 +1888,7 @@ export default function App() {
                   {providers.map((p) => {
                     const active = p.id === activeProvider.id;
                     return (
-                      <TouchableOpacity key={p.id} onPress={() => switchCompanyTab(p.id)} style={[styles.companyPill, active && styles.companyPillActive]} activeOpacity={0.8}>
+                      <TouchableOpacity key={p.id} onPress={() => switchCompanyTab(p.id)} style={[styles.companyPill, active && styles.companyPillActive]} activeOpacity={0.8} accessibilityLabel={`Show ${p.name} models`}>
                         <Text style={[styles.companyPillText, active && styles.companyPillTextActive]}>{p.name}</Text>
                       </TouchableOpacity>
                     );
@@ -1901,7 +1903,7 @@ export default function App() {
                 displayedModels.map((m) => {
                   const isSelected = selectedModel.id === m.id;
                   return (
-                    <TouchableOpacity key={m.id} style={[styles.modelCard, isSelected && styles.modelCardActive]} onPress={() => { setSelectedModel(m); closeModelSheet(); }} activeOpacity={0.75}>
+                    <TouchableOpacity key={m.id} style={[styles.modelCard, isSelected && styles.modelCardActive]} onPress={() => { setSelectedModel(m); closeModelSheet(); }} activeOpacity={0.75} accessibilityLabel={`Select ${m.name}`}>
                       <View style={{ flex: 1, marginRight: 10, minWidth: 0 }}>
                         <Text style={[styles.modelCardTitle, isSelected && styles.modelCardTitleActive]} numberOfLines={1}>{m.name}</Text>
                         <Text style={styles.modelCardSub} numberOfLines={1}>{m.id}</Text>
@@ -1929,11 +1931,11 @@ export default function App() {
             <View style={styles.menuBrandRow}>
               <View style={styles.menuBrandOrb}><Text style={styles.menuBrandGlyph}>✧</Text></View>
               <Text style={styles.menuBrandName}>Tessarc</Text>
-              <TouchableOpacity onPress={closeMenu} style={styles.menuCloseBtn} activeOpacity={0.7}>
+              <TouchableOpacity onPress={closeMenu} style={styles.menuCloseBtn} activeOpacity={0.7} accessibilityLabel="Close menu">
                 <Text style={styles.menuCloseTxt}>✕</Text>
               </TouchableOpacity>
             </View>
-            <TouchableOpacity style={styles.newChatBtn} onPress={startNewChat} activeOpacity={0.85}>
+            <TouchableOpacity style={styles.newChatBtn} onPress={startNewChat} activeOpacity={0.85} accessibilityLabel="New chat">
               <Text style={styles.newChatBtnText}>＋  New Chat</Text>
             </TouchableOpacity>
             <View style={styles.historyLabelRow}>
@@ -1942,10 +1944,10 @@ export default function App() {
             </View>
             <ScrollView style={styles.chatListScroll} showsVerticalScrollIndicator={false}>
               {savedChats.length === 0 ? <Text style={styles.emptyHistoryText}>No chats yet — start talking!</Text> : savedChats.map(c => (
-                <TouchableOpacity key={c.id} style={[styles.historyItem, activeChatId === c.id && styles.activeHistoryItem]} onPress={() => selectChat(c)} activeOpacity={0.75}>
+                <TouchableOpacity key={c.id} style={[styles.historyItem, activeChatId === c.id && styles.activeHistoryItem]} onPress={() => selectChat(c)} activeOpacity={0.75} accessibilityLabel={`Open chat ${c.title}`}>
                   <View style={[styles.historyItemBar, activeChatId === c.id && styles.historyItemBarOn]} />
                   <Text style={[styles.historyItemText, activeChatId === c.id && styles.activeHistoryItemText]} numberOfLines={1}>{c.title}</Text>
-                  <TouchableOpacity onPress={(e) => deleteChat(c.id, e)} style={styles.deleteBtn} activeOpacity={0.6}>
+                  <TouchableOpacity onPress={(e) => deleteChat(c.id, e)} style={styles.deleteBtn} activeOpacity={0.6} accessibilityLabel="Delete chat">
                     <Text style={styles.deleteBtnText}>✕</Text>
                   </TouchableOpacity>
                 </TouchableOpacity>
@@ -1953,11 +1955,11 @@ export default function App() {
             </ScrollView>
 
             <View style={styles.menuFooter}>
-              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setCurrentScreen('settings'); }} activeOpacity={0.7}>
+              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setCurrentScreen('settings'); }} activeOpacity={0.7} accessibilityLabel="Open Settings">
                 <View style={styles.menuRowIcon}><Text style={styles.menuRowIconGlyph}>⚙</Text></View>
                 <Text style={styles.settingsRowText}>Settings</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setCurrentScreen('plugins'); }} activeOpacity={0.7}>
+              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setCurrentScreen('plugins'); }} activeOpacity={0.7} accessibilityLabel="Open Plugins and Integrations">
                 <View style={styles.menuRowIcon}><Text style={styles.menuRowIconGlyph}>🔌</Text></View>
                 <Text style={styles.settingsRowText}>Plugins & Integrations</Text>
                 {activePluginsCount > 0 && (
@@ -1966,13 +1968,13 @@ export default function App() {
                   </View>
                 )}
               </TouchableOpacity>
-              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setShowInfoModal(true); }} activeOpacity={0.7}>
+              <TouchableOpacity style={styles.settingsRow} onPress={() => { closeMenu(); setShowInfoModal(true); }} activeOpacity={0.7} accessibilityLabel="Open About and Privacy">
                 <View style={styles.menuRowIcon}><Text style={styles.menuRowIconGlyph}>ⓘ</Text></View>
                 <Text style={styles.settingsRowText}>About & Privacy</Text>
               </TouchableOpacity>
             </View>
           </Animated.View>
-          <Pressable style={styles.menuCloseArea} onPress={closeMenu} />
+          <Pressable style={styles.menuCloseArea} onPress={closeMenu} accessibilityLabel="Close menu" />
         </View>
       </Modal>
 
@@ -2025,7 +2027,7 @@ export default function App() {
         {editingIndex !== null && (
           <View style={[styles.editingBanner, styles.desktopCenter]}>
             <Text style={styles.editingBannerText}>✎ Editing message (rewinds chat below)</Text>
-            <TouchableOpacity onPress={cancelEdit} activeOpacity={0.7}><Text style={styles.editingCancelText}>Cancel ✕</Text></TouchableOpacity>
+            <TouchableOpacity onPress={cancelEdit} activeOpacity={0.7} accessibilityLabel="Cancel editing"><Text style={styles.editingCancelText}>Cancel ✕</Text></TouchableOpacity>
           </View>
         )}
 
@@ -2035,7 +2037,7 @@ export default function App() {
               <View key={idx} style={styles.previewCard}>
                 <Image source={{ uri: att.preview }} style={styles.previewThumb} />
                 <Text style={styles.previewLabel}>{att.label}</Text>
-                <TouchableOpacity onPress={() => setAttachments(prev => prev.filter((_, i) => i !== idx))} style={styles.removeAttBtn} activeOpacity={0.6}>
+                <TouchableOpacity onPress={() => setAttachments(prev => prev.filter((_, i) => i !== idx))} style={styles.removeAttBtn} activeOpacity={0.6} accessibilityLabel="Remove attachment">
                   <Text style={styles.removeAttText}>✕</Text>
                 </TouchableOpacity>
               </View>
@@ -2045,24 +2047,24 @@ export default function App() {
 
         <View style={styles.inputOuter}>
           <View style={[styles.inputContainer, isNarrow && styles.inputContainerNarrow, styles.desktopCenter]}>
-            <TouchableOpacity style={[styles.iconBtn, isNarrow && styles.iconBtnNarrow]} onPress={handlePickMedia} activeOpacity={0.7}>
+            <TouchableOpacity style={[styles.iconBtn, isNarrow && styles.iconBtnNarrow]} onPress={handlePickMedia} activeOpacity={0.7} accessibilityLabel="Attach image or video">
               <Text style={styles.iconBtnGlyph}>📎</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.iconBtn, isNarrow && styles.iconBtnNarrow, activePluginsCount > 0 && styles.iconBtnOn]} onPress={() => setCurrentScreen('plugins')} activeOpacity={0.7}>
+            <TouchableOpacity style={[styles.iconBtn, isNarrow && styles.iconBtnNarrow, activePluginsCount > 0 && styles.iconBtnOn]} onPress={() => setCurrentScreen('plugins')} activeOpacity={0.7} accessibilityLabel="Open plugins">
               <Text style={styles.iconBtnGlyph}>🔌</Text>
               {activePluginsCount > 0 && <View style={styles.iconBtnDot} />}
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.iconBtn, isNarrow && styles.iconBtnNarrow, webSearchOn && styles.webBtnOn]} onPress={() => setWebSearchOn(!webSearchOn)} activeOpacity={0.7}>
+            <TouchableOpacity style={[styles.iconBtn, isNarrow && styles.iconBtnNarrow, webSearchOn && styles.webBtnOn]} onPress={() => setWebSearchOn(!webSearchOn)} activeOpacity={0.7} accessibilityLabel="Toggle web search">
               <Text style={styles.iconBtnGlyph}>🌐</Text>
               {webSearchOn && <View style={styles.iconBtnDot} />}
             </TouchableOpacity>
             <TextInput style={[styles.input, isNarrow && styles.inputNarrow]} value={inputText} onChangeText={setInputText} placeholder={editingIndex !== null ? 'Edit your message...' : (hasAnyKey ? 'Ask Tessarc anything...' : `Demo Mode (${demoCredits} left) • Ask anything...`)} placeholderTextColor="#5A6170" />
             {isLoading ? (
-              <TouchableOpacity style={[styles.sendBtn, isNarrow && styles.sendBtnNarrow, styles.sendBtnStop]} onPress={stopGeneration} activeOpacity={0.8}>
+              <TouchableOpacity style={[styles.sendBtn, isNarrow && styles.sendBtnNarrow, styles.sendBtnStop]} onPress={stopGeneration} activeOpacity={0.8} accessibilityLabel="Stop generation">
                 <Text style={styles.sendTxtStop}>■</Text>
               </TouchableOpacity>
             ) : (
-              <TouchableOpacity style={[styles.sendBtn, isNarrow && styles.sendBtnNarrow, !canSend && styles.sendBtnIdle, editingIndex !== null && styles.sendBtnEdit]} onPress={sendMessage} disabled={!canSend} activeOpacity={0.8}>
+              <TouchableOpacity style={[styles.sendBtn, isNarrow && styles.sendBtnNarrow, !canSend && styles.sendBtnIdle, editingIndex !== null && styles.sendBtnEdit]} onPress={sendMessage} disabled={!canSend} activeOpacity={0.8} accessibilityLabel={editingIndex !== null ? 'Send edited message' : 'Send message'}>
                 <Text style={[styles.sendTxt, { color: editingIndex !== null ? '#07130C' : (canSend ? '#0A0E1A' : '#5B6270') }]}>{editingIndex !== null ? '✓' : '↑'}</Text>
               </TouchableOpacity>
             )}
@@ -2181,7 +2183,7 @@ const styles = StyleSheet.create({
   paidBadge: { backgroundColor: '#2A1416', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#5C2424' },
   paidBadgeText: { color: '#FF6B6F', fontSize: 10, fontWeight: '900' },
   universalBadge: { backgroundColor: '#141B2E', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#3D5490' },
-  universalBadgeText: { color: '#6D9BFF', fontSize: 10, fontWeight: '900' },
+  universalBadgeText: { color: '#9BB8FF', fontSize: 10, fontWeight: '900' },
   helperText: { color: '#666D7A', fontSize: 13, marginBottom: 12, lineHeight: 18 },
   keyInput: { backgroundColor: '#0E1017', color: '#F2F4F8', fontSize: 14, padding: 15, borderRadius: 12, borderWidth: 1, borderColor: '#272B36', marginBottom: 12 },
   linkButton: { backgroundColor: '#13151C', paddingVertical: 12, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: '#272B36' },
@@ -2255,7 +2257,7 @@ const styles = StyleSheet.create({
   starterGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, width: '100%', maxWidth: 560 },
   starterCard: { backgroundColor: '#12141B', padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#22252E', width: '47%', minWidth: 150 },
   starterIconTile: { width: 30, height: 30, borderRadius: 9, backgroundColor: '#141B2E', justifyContent: 'center', alignItems: 'center', marginBottom: 8 },
-  starterIcon: { color: '#6D9BFF', fontSize: 14, fontWeight: '800' },
+  starterIcon: { color: '#9BB8FF', fontSize: 14, fontWeight: '800' },
   starterTitle: { color: '#F2F4F8', fontSize: 13, fontWeight: '700', marginBottom: 2 },
   starterSub: { color: '#666D7A', fontSize: 11 },
   heroFooterLinks: { flexDirection: 'row', alignItems: 'center', marginTop: 18, gap: 10 },
@@ -2267,7 +2269,7 @@ const styles = StyleSheet.create({
   thinkingCard: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#101218', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, borderWidth: 1, borderColor: '#23262F', marginVertical: 8 },
   thinkingDots: { flexDirection: 'row', gap: 4, alignItems: 'center' },
   thinkingDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#6D9BFF' },
-  thinkingText: { color: '#8FB3FF', fontSize: 13, fontWeight: '600' },
+  thinkingText: { color: '#9BB8FF', fontSize: 13, fontWeight: '600' },
 
   // ---------- messages ----------
   userMsgWrap: { alignSelf: 'flex-end', alignItems: 'flex-end', marginVertical: 8, maxWidth: '88%', width: '88%' },
@@ -2284,7 +2286,7 @@ const styles = StyleSheet.create({
   aiMsg: { alignSelf: 'stretch', flexDirection: 'row', marginVertical: 10 },
   aiAvatarColumn: { width: 30, alignItems: 'center', paddingTop: 1 },
   aiAvatar: { width: 26, height: 26, borderRadius: 9, backgroundColor: '#141B2E', borderWidth: 1, borderColor: '#3D5490', justifyContent: 'center', alignItems: 'center' },
-  aiAvatarGlyph: { color: '#6D9BFF', fontSize: 12, fontWeight: '700' },
+  aiAvatarGlyph: { color: '#9BB8FF', fontSize: 12, fontWeight: '700' },
   aiMsgBody: { flex: 1, minWidth: 0, paddingHorizontal: 4 },
   msgText: { color: '#DDE2EA', fontSize: 15.5, lineHeight: 25 },
   mdHeading: { color: '#F2F4F8', fontSize: 18, fontWeight: '800', marginTop: 8, marginBottom: 4, letterSpacing: -0.2 },
@@ -2356,6 +2358,6 @@ const styles = StyleSheet.create({
   sendBtnIdle: { backgroundColor: '#171A22', borderWidth: 1, borderColor: '#272B36' },
   sendBtnStop: { backgroundColor: '#2A1416', borderWidth: 1, borderColor: '#5C2424' },
   sendBtnEdit: { backgroundColor: '#4ADE80' },
-  sendTxt: { fontSize: 20, fontWeight: '800', color: '#0A0E1A' },
+  sendTxt: { fontSize: 22, fontWeight: '800', color: '#0A0E1A' },
   sendTxtStop: { color: '#FF6B6F', fontSize: 14, fontWeight: '800' }
 });
