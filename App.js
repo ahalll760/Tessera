@@ -1875,21 +1875,21 @@ export default function App() {
         )}
 
         <View style={styles.inputOuter}>
-          <View style={[styles.inputContainer, styles.desktopCenter]}>
-            <TouchableOpacity style={styles.attachBtn} onPress={handlePickMedia}><Text style={styles.attachTxt}>📎</Text></TouchableOpacity>
-            <TouchableOpacity style={[styles.attachBtn, activePluginsCount > 0 && styles.webBtnActive]} onPress={() => setCurrentScreen('plugins')}>
+          <View style={[styles.inputContainer, isNarrow && styles.inputContainerNarrow, styles.desktopCenter]}>
+            <TouchableOpacity style={[styles.attachBtn, isNarrow && styles.attachBtnNarrow]} onPress={handlePickMedia}><Text style={styles.attachTxt}>📎</Text></TouchableOpacity>
+            <TouchableOpacity style={[styles.attachBtn, isNarrow && styles.attachBtnNarrow, activePluginsCount > 0 && styles.webBtnActive]} onPress={() => setCurrentScreen('plugins')}>
               <Text style={styles.attachTxt}>🔌</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.attachBtn, webSearchOn && styles.webBtnActive]} onPress={() => setWebSearchOn(!webSearchOn)}>
+            <TouchableOpacity style={[styles.attachBtn, isNarrow && styles.attachBtnNarrow, webSearchOn && styles.webBtnActive]} onPress={() => setWebSearchOn(!webSearchOn)}>
               <Text style={styles.attachTxt}>🌐</Text>
             </TouchableOpacity>
-            <TextInput style={styles.input} value={inputText} onChangeText={setInputText} placeholder={editingIndex !== null ? 'Edit your message...' : (hasAnyKey ? 'Ask Tessarc anything...' : `Demo Mode (${demoCredits} left) • Ask anything...`)} placeholderTextColor="#999" />
+            <TextInput style={[styles.input, isNarrow && styles.inputNarrow]} value={inputText} onChangeText={setInputText} placeholder={editingIndex !== null ? 'Edit your message...' : (hasAnyKey ? 'Ask Tessarc anything...' : `Demo Mode (${demoCredits} left) • Ask anything...`)} placeholderTextColor="#999" />
             {isLoading ? (
-              <TouchableOpacity style={[styles.sendBtn, { backgroundColor: '#EF4444' }]} onPress={stopGeneration}>
+              <TouchableOpacity style={[styles.sendBtn, isNarrow && styles.sendBtnNarrow, { backgroundColor: '#EF4444' }]} onPress={stopGeneration}>
                 <Text style={[styles.sendTxt, { color: '#FFF', fontSize: 16 }]}>■</Text>
               </TouchableOpacity>
             ) : (
-              <TouchableOpacity style={[styles.sendBtn, !canSend && styles.sendBtnIdle, editingIndex !== null && { backgroundColor: '#4A90E2' }]} onPress={sendMessage} disabled={!canSend}>
+              <TouchableOpacity style={[styles.sendBtn, isNarrow && styles.sendBtnNarrow, !canSend && styles.sendBtnIdle, editingIndex !== null && { backgroundColor: '#4A90E2' }]} onPress={sendMessage} disabled={!canSend}>
                 <Text style={[styles.sendTxt, { color: editingIndex !== null ? '#FFF' : (canSend ? '#000' : '#BBB') }]}>{editingIndex !== null ? '✓' : '↑'}</Text>
               </TouchableOpacity>
             )}
@@ -2095,11 +2095,15 @@ const styles = StyleSheet.create({
   removeAttText: { color: '#888', fontSize: 14, fontWeight: 'bold' },
   inputOuter: { borderTopWidth: 1, borderTopColor: '#1C1C24', backgroundColor: '#000' },
   inputContainer: { flexDirection: 'row', alignItems: 'center', padding: 15, paddingBottom: 20 },
-  attachBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#22222A', justifyContent: 'center', alignItems: 'center', marginRight: 6, borderWidth: 1, borderColor: '#3E3E4A' },
+  inputContainerNarrow: { padding: 10, paddingBottom: 14 },
+  attachBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#22222A', justifyContent: 'center', alignItems: 'center', marginRight: 6, borderWidth: 1, borderColor: '#3E3E4A', flexShrink: 0 },
+  attachBtnNarrow: { width: 34, height: 34, borderRadius: 17, marginRight: 4 },
   webBtnActive: { backgroundColor: '#163052', borderColor: '#4A90E2' },
   attachTxt: { fontSize: 17 },
-  input: { flex: 1, backgroundColor: '#1D1D24', color: '#FFF', paddingHorizontal: 18, paddingVertical: 13, borderRadius: 30, fontSize: 16, borderWidth: 1, borderColor: '#3E3E4C' },
-  sendBtn: { marginLeft: 8, backgroundColor: '#FFF', width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
+  input: { flex: 1, backgroundColor: '#1D1D24', color: '#FFF', paddingHorizontal: 18, paddingVertical: 13, borderRadius: 30, fontSize: 16, borderWidth: 1, borderColor: '#3E3E4C', minWidth: 0, flexShrink: 1 },
+  inputNarrow: { paddingHorizontal: 14, paddingVertical: 11, fontSize: 15, borderRadius: 26 },
+  sendBtn: { marginLeft: 8, backgroundColor: '#FFF', width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
+  sendBtnNarrow: { marginLeft: 6, width: 40, height: 40, borderRadius: 20 },
   sendBtnIdle: { backgroundColor: '#2A2A34', borderWidth: 1, borderColor: '#444452' },
   sendTxt: { fontSize: 22, fontWeight: 'bold' }
 });
