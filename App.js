@@ -480,7 +480,7 @@ const routeFor = (modelId, { geminiKey, anthropicKey }) => {
 const createModelCaller = ({
   selectedModel, apiKey, geminiKey, anthropicKey, userContext, plugins, isDemoMode, wantsLinks,
   chatHistory, allFrames, urlContextText, controller, resetWatchdog, resetStream, pushChunk,
-  getStreamText, setThinkingStatus, spendDemoCredit
+  getStreamText, setThinkingStatus, spendDemoCredit, projectContext
 }) => {
   const { isGeminiModel, useDirectGemini, useDirectClaude } = routeFor(selectedModel.id, { geminiKey, anthropicKey });
 
@@ -549,6 +549,8 @@ const createModelCaller = ({
     if (pluginRules.length > 0 && searchMode !== 'final_only') {
       systemPrompt += `\nCONNECTED DEVELOPER PLUGINS:\n${pluginRules.join('\n')}`;
     }
+
+    if (projectContext && searchMode !== 'plan_search') systemPrompt += projectContext;
 
     if (userContext.trim() !== '') systemPrompt += `\nUser Context: ${userContext}`;
 
@@ -1218,8 +1220,120 @@ const ThinkingIndicator = ({ statusText, webActive }) => {
   );
 };
 
+// ===== project =====
+// A workspace that outlives any single chat. Files are saved in this browser.
+const PROJECT_KEY = '@tessarc_project_v1';
+const PROJECT_CONTEXT_LIMIT = 60000; // characters of project code sent with each message
+
+const buildProjectContext = (files) => {
+  const names = Object.keys(files).sort();
+  if (!names.length) return '';
+  let used = 0;
+  const included = [], skipped = [];
+  names.forEach((name) => {
+    const { content } = files[name];
+    if (used + content.length > PROJECT_CONTEXT_LIMIT) return skipped.push(name);
+    used += content.length;
+    included.push(`--- ${name} ---\n${content}\n--- end of ${name} ---`);
+  });
+  return `\nUSER'S PROJECT FILES (their current saved code):\n${included.join('\n')}`
+    + (skipped.length ? `\nNot shown because of size: ${skipped.join(', ')}. Ask the user to paste them if needed.` : '')
+    + `\nPROJECT RULE: when you change or create a project file, return the COMPLETE file wrapped in [[[FILE:filename.ext]]] and [[[/FILE]]], keeping the same filename. This overrides the code block rule above. Never return a partial file in that wrapper.`;
+};
+
+// Lets a project HTML page run with its own CSS and JS files.
+const bundlePreview = (html, files) => {
+  const find = (path) => files[path.replace(/^\.?\//, '')]?.content;
+  return html
+    .replace(/<link\b[^>]*?href=["']([^"']+\.css)["'][^>]*>/gi, (tag, path) => {
+      const css = find(path);
+      return css === undefined ? tag : `<style>\n${css}\n</style>`;
+    })
+    .replace(/<script\b([^>]*?)\ssrc=["']([^"']+\.js)["']([^>]*)>\s*<\/script>/gi, (tag, before, path, after) => {
+      const js = find(path);
+      return js === undefined ? tag : `<script${before}${after}>\n${js.replace(/<\/script/gi, '<\\/script')}\n</script>`;
+    });
+};
+
+const pickTextFiles = (onFile, onSkip) => {
+  if (Platform.OS !== 'web' || typeof document === 'undefined') return onSkip('Importing files works on web only.');
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.multiple = true;
+  input.onchange = () => Array.from(input.files || []).forEach((file) => {
+    if (file.size > 200000) return onSkip(`${file.name} is over 200 KB, so it was not added.`);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result);
+      if (text.includes('\u0000')) return onSkip(`${file.name} is not a text file.`);
+      onFile(file.name, text);
+    };
+    reader.readAsText(file);
+  });
+  input.click();
+};
+
+const SaveToProjectButton = ({ filename, content, projectFiles, onSave }) => {
+  const current = projectFiles[filename]?.content;
+  const label = current === content ? 'In project ✓' : current !== undefined ? 'Update project' : '＋ Project';
+  return (
+    <TouchableOpacity onPress={(e) => { e?.stopPropagation?.(); onSave(filename, content); }} style={styles.copyBtn} activeOpacity={0.7} accessibilityLabel={`Save ${filename} to project`}>
+      <Text style={styles.saveBtnText}>{label}</Text>
+    </TouchableOpacity>
+  );
+};
+
+const ProjectModal = ({ visible, files, shared, notice, onToggleShared, onImport, onOpen, onUndo, onDelete, onClose }) => {
+  const [confirming, setConfirming] = useState(null);
+  const names = Object.keys(files).sort();
+  const button = (label, onPress, a11y) => (
+    <TouchableOpacity onPress={onPress} style={styles.copyBtn} activeOpacity={0.7} accessibilityLabel={a11y}>
+      <Text style={styles.copyBtnText}>{label}</Text>
+    </TouchableOpacity>
+  );
+  return (
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+      <SafeAreaView style={styles.previewModalRoot}>
+        <View style={styles.previewModalHeader}>
+          <TouchableOpacity onPress={onClose} style={styles.previewCloseBtn} accessibilityLabel="Close project"><Text style={styles.previewCloseTxt}>✕</Text></TouchableOpacity>
+          <Text style={styles.previewFileTitle}>My Project</Text>
+          <TouchableOpacity onPress={onImport} style={[styles.previewActionBtn, styles.previewActionPrimary]} accessibilityLabel="Import files">
+            <Text style={styles.previewActionPrimaryTxt}>Import ↑</Text>
+          </TouchableOpacity>
+        </View>
+        <ScrollView style={{ flex: 1, padding: 14 }}>
+          <TouchableOpacity onPress={onToggleShared} style={styles.checkboxContainer} accessibilityLabel="Let the AI see project files">
+            <View style={[styles.checkboxBox, shared && styles.checkboxChecked]}>{shared && <Text style={styles.checkboxCheck}>✓</Text>}</View>
+            <Text style={styles.checkboxLabel}>Send these files to the AI with my messages (uses more tokens)</Text>
+          </TouchableOpacity>
+          {notice ? <Text style={styles.mediaNoticeText}>{notice}</Text> : null}
+          {names.length === 0 ? (
+            <Text style={styles.emptyHistoryText}>No files yet. Tap “＋ Project” on any code, or import your own.</Text>
+          ) : names.map((name) => (
+            <View key={name} style={styles.settingsCard}>
+              <Text style={styles.fileCardName} numberOfLines={1}>{name}</Text>
+              <Text style={styles.fileCardMeta}>{files[name].content.split('\n').length} lines</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+                {button('Open', () => onOpen(name), `Open project file ${name}`)}
+                {button('Download', () => downloadFile(name, files[name].content), `Download project file ${name}`)}
+                {files[name].previous !== undefined && button('↶ Undo', () => onUndo(name), `Undo last change to ${name}`)}
+                {button(confirming === name ? 'Tap again to delete' : 'Delete', () => {
+                  if (confirming !== name) return setConfirming(name);
+                  setConfirming(null);
+                  onDelete(name);
+                }, `Delete project file ${name}`)}
+              </View>
+            </View>
+          ))}
+          <View style={{ height: 40 }} />
+        </ScrollView>
+      </SafeAreaView>
+    </Modal>
+  );
+};
+
 // ===== components/FileCard =====
-const FileCard = ({ filename, content, onPreview }) => {
+const FileCard = ({ filename, content, onPreview, projectFiles, onSaveToProject }) => {
   const [saved, setSaved] = useState(false);
   const ext = (filename.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
   const isWeb = ext === 'HTML' || ext === 'HTM' || ext === 'SVG';
@@ -1238,6 +1352,7 @@ const FileCard = ({ filename, content, onPreview }) => {
         <Text style={styles.fileCardName} numberOfLines={1}>{filename}</Text>
         <Text style={styles.fileCardMeta}>{lines} lines • {kb} KB • tap to {isWeb ? 'preview & run' : 'view'}</Text>
       </View>
+      <SaveToProjectButton filename={filename} content={content} projectFiles={projectFiles} onSave={onSaveToProject} />
       <TouchableOpacity
         style={styles.fileDlCircle}
         onPress={(e) => { e?.stopPropagation?.(); downloadFile(filename, content); setSaved(true); setTimeout(() => setSaved(false), 1800); }}
@@ -1251,7 +1366,7 @@ const FileCard = ({ filename, content, onPreview }) => {
 };
 
 // ===== components/CodeBlock =====
-const CodeBlock = ({ code, filename, language }) => {
+const CodeBlock = ({ code, filename, language, projectFiles, onSaveToProject }) => {
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
   return (
@@ -1259,6 +1374,7 @@ const CodeBlock = ({ code, filename, language }) => {
       <View style={styles.codeHeader}>
         <Text style={styles.codeLang} numberOfLines={1}>{language || 'code'}</Text>
         <View style={{ flexDirection: 'row', gap: 6 }}>
+          <SaveToProjectButton filename={filename} content={code} projectFiles={projectFiles} onSave={onSaveToProject} />
           <TouchableOpacity onPress={() => { downloadFile(filename, code); setSaved(true); setTimeout(() => setSaved(false), 1800); }} style={styles.copyBtn} activeOpacity={0.7} accessibilityLabel="Save file">
             <Text style={styles.saveBtnText}>{saved ? 'Saved ✓' : 'Save 💾'}</Text>
           </TouchableOpacity>
@@ -1275,7 +1391,7 @@ const CodeBlock = ({ code, filename, language }) => {
 };
 
 // ===== components/MessageItem =====
-const MessageItem = memo(({ item, index, isEditing, showEditBtn, canRetry, onStartEdit, onRetry, onOpenPreview }) => {
+const MessageItem = memo(({ item, index, isEditing, showEditBtn, canRetry, onStartEdit, onRetry, onOpenPreview, projectFiles, onSaveToProject }) => {
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const isUser = item.role === 'user';
@@ -1334,7 +1450,7 @@ const MessageItem = memo(({ item, index, isEditing, showEditBtn, canRetry, onSta
                 const nl = fcode.indexOf('\n');
                 fcode = (nl !== -1 ? fcode.slice(nl + 1) : fcode.slice(3)).replace(/```$/, '').trim();
               }
-              return <FileCard key={i} filename={fname} content={fcode} onPreview={() => onOpenPreview(fname, fcode)} />;
+              return <FileCard key={i} filename={fname} content={fcode} onPreview={() => onOpenPreview(fname, fcode)} projectFiles={projectFiles} onSaveToProject={onSaveToProject} />;
             }
           }
           if (part.startsWith('```') && part.endsWith('```')) {
@@ -1348,9 +1464,9 @@ const MessageItem = memo(({ item, index, isEditing, showEditBtn, canRetry, onSta
             } else { code = part.slice(3, -3).trim(); }
             const filename = rawFile || mentionedFile || `tessarc-file.${EXT_MAP[lang] || 'txt'}`;
             if (item.asFile || rawFile) {
-              return <FileCard key={i} filename={filename} content={code} onPreview={() => onOpenPreview(filename, code)} />;
+              return <FileCard key={i} filename={filename} content={code} onPreview={() => onOpenPreview(filename, code)} projectFiles={projectFiles} onSaveToProject={onSaveToProject} />;
             }
-            return <CodeBlock key={i} code={code} filename={filename} language={lang} />;
+            return <CodeBlock key={i} code={code} filename={filename} language={lang} projectFiles={projectFiles} onSaveToProject={onSaveToProject} />;
           }
           return part.trim() ? <View key={i}>{renderRichText(part)}</View> : null;
         })}
@@ -1583,6 +1699,43 @@ export default function App() {
   const [selectedModel, setSelectedModel] = useState(DEFAULT_PROVIDERS[0].models[0]);
 
   const [previewFile, setPreviewFile] = useState(null);
+  const [projectFiles, setProjectFiles] = useState({});
+  const [projectShared, setProjectShared] = useState(true);
+  const [showProject, setShowProject] = useState(false);
+  const [projectNotice, setProjectNotice] = useState('');
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const stored = JSON.parse(await AsyncStorage.getItem(PROJECT_KEY));
+        if (stored?.files) { setProjectFiles(stored.files); setProjectShared(stored.shared !== false); }
+      } catch (e) {}
+    })();
+  }, []);
+
+  const storeProject = async (files, shared) => {
+    try {
+      await AsyncStorage.setItem(PROJECT_KEY, JSON.stringify({ files, shared }));
+      setProjectNotice('');
+    } catch (e) {
+      setProjectNotice('Browser storage is full. Download your files, then delete some chats.');
+    }
+  };
+  // Functional update so that importing several files at once keeps all of them.
+  const changeProject = (change) => {
+    setProjectFiles(current => {
+      const next = change(current);
+      storeProject(next, projectShared);
+      return next;
+    });
+  };
+  const saveToProject = (name, content) => changeProject(files => {
+    if (files[name]?.content === content) return files;
+    return { ...files, [name]: { content, previous: files[name]?.content } };
+  });
+  const undoProjectFile = (name) => changeProject(files => ({ ...files, [name]: { content: files[name].previous } }));
+  const deleteProjectFile = (name) => changeProject(files => { const next = { ...files }; delete next[name]; return next; });
+  const toggleProjectShared = () => { setProjectShared(!projectShared); storeProject(projectFiles, !projectShared); };
   const [previewTab, setPreviewTab] = useState('code');
   const [previewCopied, setPreviewCopied] = useState(false);
 
@@ -1948,7 +2101,8 @@ export default function App() {
     const attemptFetch = createModelCaller({
       selectedModel, apiKey, geminiKey, anthropicKey, userContext, plugins, isDemoMode, wantsLinks,
       chatHistory, allFrames, urlContextText, controller, resetWatchdog, resetStream, pushChunk,
-      getStreamText: () => streamText, setThinkingStatus: showStatus, spendDemoCredit
+      getStreamText: () => streamText, setThinkingStatus: showStatus, spendDemoCredit,
+      projectContext: projectShared ? buildProjectContext(projectFiles) : ''
     });
 
     try {
@@ -2169,7 +2323,7 @@ export default function App() {
               <View style={styles.infoIconTile}><Text style={styles.infoIconGlyph}>🔒</Text></View>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={styles.infoItemTitle}>Local-First Privacy</Text>
-                <Text style={styles.infoItemBody}>Keys and chat logs are saved in your browser. With your own key, chats go to Google, Anthropic, or OpenRouter. Demo messages pass through Tessarc's server, and web search and pasted links use third-party services such as r.jina.ai.</Text>
+                <Text style={styles.infoItemBody}>Keys, chat logs and project files are saved in your browser. Project files are sent to your AI provider when sharing is on. With your own key, chats go to Google, Anthropic, or OpenRouter. Demo messages pass through Tessarc's server, and web search and pasted links use third-party services such as r.jina.ai.</Text>
               </View>
             </View>
             <View style={styles.infoRow}>
@@ -2203,6 +2357,14 @@ export default function App() {
         </View>
       </Modal>
 
+      <ProjectModal
+        visible={showProject} files={projectFiles} shared={projectShared} notice={projectNotice}
+        onToggleShared={toggleProjectShared}
+        onImport={() => pickTextFiles(saveToProject, setProjectNotice)}
+        onOpen={(name) => { setShowProject(false); openFilePreview(name, projectFiles[name].content); }}
+        onUndo={undoProjectFile} onDelete={deleteProjectFile} onClose={() => setShowProject(false)}
+      />
+
       <Modal visible={Boolean(previewFile)} animationType="slide" onRequestClose={() => setPreviewFile(null)}>
         <SafeAreaView style={styles.previewModalRoot}>
           <View style={styles.previewModalHeader}>
@@ -2230,7 +2392,7 @@ export default function App() {
           {previewFile && previewTab === 'run' && previewFile.isWeb && Platform.OS === 'web' ? (
             <View style={{ flex: 1, padding: 12 }}>
               {React.createElement('iframe', {
-                srcDoc: previewFile.content,
+                srcDoc: bundlePreview(previewFile.content, projectFiles),
                 sandbox: 'allow-scripts allow-forms',
                 style: { width: '100%', height: '100%', border: 'none', borderRadius: 16, backgroundColor: '#fff' }
               })}
@@ -2415,6 +2577,8 @@ export default function App() {
                 onStartEdit={startEdit}
                 onRetry={retryMessage}
                 onOpenPreview={openFilePreview}
+                projectFiles={projectFiles}
+                onSaveToProject={saveToProject}
               />
             ))
           )}
@@ -2454,6 +2618,13 @@ export default function App() {
             ))}
           </ScrollView>
         )}
+
+        <TouchableOpacity onPress={() => setShowProject(true)} style={[styles.editingBanner, styles.desktopCenter]} activeOpacity={0.7} accessibilityLabel="Open project">
+          <Text style={styles.editingBannerText} numberOfLines={1}>
+            🗂 My Project • {Object.keys(projectFiles).length} files{!hasAnyKey ? ' • add a key so the AI can read them' : projectShared ? '' : ' • hidden from AI'}
+          </Text>
+          <Text style={styles.editingBannerText}>Open ›</Text>
+        </TouchableOpacity>
 
         <View style={styles.inputOuter}>
           <View style={[styles.inputContainer, isNarrow && styles.inputContainerNarrow, styles.desktopCenter]}>
