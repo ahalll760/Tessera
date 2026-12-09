@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, memo } from 'react';
 import {
   StyleSheet, Text, View, TextInput, TouchableOpacity, Image,
-  SafeAreaView, KeyboardAvoidingView, Platform,
+  SafeAreaView, KeyboardAvoidingView, Platform, AppState,
   StatusBar, Modal, Pressable, Animated, ScrollView, Linking, Alert,
   useWindowDimensions
 } from 'react-native';
@@ -9,6 +9,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const { normalizeOpenRouterCatalog, buildLiveProviders, routeForModel } = require('./src/modelCatalog');
 const { fetchUrlContent, readSSE, fetchLiveWeather, fetchSmartWebSearch, executeDeveloperPlugin, toAnthropicModelId } = require('./src/services/webTools');
 const { loadCredentials, saveCredential, savePlugins, clearCredentials } = require('./src/storage/credentials');
+const { recoverInterruptedChats } = require('./src/chatPersistence');
 
 // ===== constants =====
 const GITHUB_URL = 'https://github.com/ahalll760/Tessera';
@@ -1253,6 +1254,8 @@ export default function App() {
 
   const scrollRef = useRef(null);
   const abortRef = useRef(null);
+  const resetWatchdogRef = useRef(null);
+  const appStateRef = useRef(AppState.currentState);
   const runRef = useRef(0);            // id of the reply that is allowed to update the screen
   const latestRunByChat = useRef({});  // stops an old reply overwriting a newer one in the same chat
   const deletedChats = useRef(new Set());
@@ -1276,6 +1279,17 @@ export default function App() {
     }
   ];
 
+  // Native apps may suspend JavaScript while backgrounded. Do not cancel active
+  // generations on AppState changes; reset the idle watchdog when the app resumes.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextState => {
+      const wasBackgrounded = appStateRef.current === 'background' || appStateRef.current === 'inactive';
+      appStateRef.current = nextState;
+      if (wasBackgrounded && nextState === 'active') resetWatchdogRef.current?.();
+    });
+    return () => subscription.remove();
+  }, []);
+
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
       document.title = 'Tessarc — Multi-Model AI Workspace';
@@ -1287,7 +1301,11 @@ export default function App() {
         setApiKey(storedKey); setGeminiKey(storedGemini); setAnthropicKey(storedAnthropic); setTavilyKey(storedTavily);
         setPlugins(credentials.plugins);
         const storedChats = await AsyncStorage.getItem('@council_chats_v1');
-        if (storedChats) setSavedChats(JSON.parse(storedChats));
+        if (storedChats) {
+          const { chats, recovered } = recoverInterruptedChats(JSON.parse(storedChats));
+          setSavedChats(chats);
+          if (recovered) AsyncStorage.setItem('@council_chats_v1', JSON.stringify(chats)).catch(() => {});
+        }
         const storedContext = await AsyncStorage.getItem('@council_context_v1');
         if (storedContext) setUserContext(storedContext);
 
@@ -1436,6 +1454,7 @@ export default function App() {
     runRef.current += 1;
     if (abortRef.current) abortRef.current.abort();
     abortRef.current = null;
+    resetWatchdogRef.current = null;
     setIsLoading(false); setStreamingText(''); setThinkingStatus('');
   };
 
@@ -1561,10 +1580,16 @@ export default function App() {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => controller.abort(), 95000);
     };
+    resetWatchdogRef.current = resetWatchdog;
+
+    // Persist an in-flight marker so the prompt and any partial answer survive
+    // app suspension or process termination. The OS may still pause network work.
+    saveReply([...chatHistory, { role: 'assistant', content: '', pending: true }]);
 
     // Each run keeps its own stream buffer so two replies can never mix.
     let streamText = '';
     let lastFlush = 0;
+    let lastPersist = 0;
     const resetStream = () => { streamText = ''; lastFlush = 0; showStream(''); };
     const pushChunk = (chunk, force = false) => {
       if (chunk) streamText += chunk;
@@ -1578,6 +1603,10 @@ export default function App() {
       if (force || nowMs - lastFlush > 70) {
         lastFlush = nowMs;
         showStream(visible);
+      }
+      if (nowMs - lastPersist > 1200) {
+        lastPersist = nowMs;
+        saveReply([...chatHistory, { role: 'assistant', content: visible, pending: true }]);
       }
     };
 
@@ -1733,18 +1762,19 @@ export default function App() {
         const stoppedMsg = partial ? `${partial}\n\n[⏹ Stopped]` : '⏹ Stopped or timed out. Tap ↻ Retry to try again.';
         const stoppedHistory = [...chatHistory, { role: 'assistant', content: stoppedMsg }];
         if (isCurrent()) setMessages(stoppedHistory);
-        // After switching chats, always keep the sent message in the chat it came from.
-        if (partial || !isCurrent()) saveReply(stoppedHistory);
+        // Keep interrupted runs with their original chat, including background cancellations.
+        saveReply(stoppedHistory);
       } else {
         const tip = allFrames.length > 0 ? '\n\n💡 Tip: Ensure your selected model supports Vision (👁).' : '';
         const failedHistory = [...chatHistory, { role: 'assistant', content: `⚠️ Error: ${e.message}${tip}` }];
         if (isCurrent()) setMessages(failedHistory);
-        else saveReply(failedHistory);
+        saveReply(failedHistory);
       }
     } finally {
       clearTimeout(timeoutId);
       if (isCurrent()) {
         abortRef.current = null;
+        resetWatchdogRef.current = null;
         setIsLoading(false); setThinkingStatus(''); setStreamingText('');
         setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
       }
