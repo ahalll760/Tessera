@@ -1,69 +1,108 @@
-// Server-side limits. A web search uses 2 calls for 1 message, so these count calls, not messages.
+const crypto = require('node:crypto');
+const { normalizeMessages } = require('./demo-utils');
+
 const PER_IP_PER_DAY = 12;
 const TOTAL_PER_DAY = 400;
 const DAY_SECONDS = 86400;
-
-// Shared counter when Upstash Redis / Vercel KV is connected. Otherwise counts live in this
-// instance's memory, which resets on cold starts and is not shared between instances.
+const MAX_BODY_BYTES = 32 * 1024;
 const memory = new Map();
+
+const getRedisConfig = () => ({
+  url: process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL,
+  token: process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN
+});
+
 const hit = async (key) => {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  const { url, token } = getRedisConfig();
+  if (Boolean(url) !== Boolean(token)) throw new Error('Both Redis URL and token must be configured.');
   if (url && token) {
-    const r = await fetch(`${url}/pipeline`, {
+    const response = await fetch(`${url}/pipeline`, {
       method: 'POST',
+      signal: AbortSignal.timeout(3000),
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify([['INCR', key], ['EXPIRE', key, DAY_SECONDS * 2]])
     });
-    const out = await r.json().catch(() => null);
-    const count = out?.[0]?.result;
-    if (!r.ok || typeof count !== 'number') throw new Error('Rate limit store unavailable.');
+    const output = await response.json().catch(() => null);
+    const count = output?.[0]?.result;
+    if (!response.ok || typeof count !== 'number') throw new Error('Rate-limit store unavailable.');
     return count;
   }
-  if (memory.size > 5000) memory.clear();
-  const count = (memory.get(key) || 0) + 1;
-  memory.set(key, count);
+
+  const now = Date.now();
+  const current = memory.get(key);
+  const count = current && current.expiresAt > now ? current.count + 1 : 1;
+  memory.set(key, { count, expiresAt: now + DAY_SECONDS * 2 * 1000 });
+  if (memory.size > 5000) {
+    for (const [storedKey, value] of memory) {
+      if (value.expiresAt <= now) memory.delete(storedKey);
+    }
+    while (memory.size > 5000) memory.delete(memory.keys().next().value);
+  }
   return count;
 };
 
+const requestIp = (req) => {
+  // Vercel provides x-real-ip. x-forwarded-for is retained for local/dev proxies.
+  const header = req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || 'unknown';
+  const address = String(header).split(',')[0].trim().slice(0, 100) || 'unknown';
+  return crypto.createHash('sha256').update(address).digest('hex');
+};
+
+const sendError = (res, status, message) => res.status(status).json({ error: message });
+
 module.exports = async (req, res) => {
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return sendError(res, 405, 'Method not allowed.');
+  }
+
+  const contentLength = Number(req.headers['content-length'] || 0);
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    return sendError(res, 413, 'Request body is too large.');
+  }
+
+  let body = req.body;
+  if (typeof body === 'string') {
+    try { body = JSON.parse(body); } catch { return sendError(res, 400, 'Request body must be valid JSON.'); }
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return sendError(res, 400, 'Request body must be a JSON object.');
+  }
+  if (Buffer.byteLength(JSON.stringify(body), 'utf8') > MAX_BODY_BYTES) {
+    return sendError(res, 413, 'Request body is too large.');
+  }
+  const normalized = normalizeMessages(body.messages);
+  if (normalized.error) return sendError(res, 400, normalized.error);
+
+  const geminiKey = process.env.DEMO_GEMINI_KEY;
+  if (!geminiKey?.trim()) return sendError(res, 503, 'Demo service is not configured. Add your own Gemini key in Settings.');
 
   try {
-    const { messages } = req.body || {};
-    const geminiKey = process.env.DEMO_GEMINI_KEY;
-
-    if (!geminiKey) {
-      return res.status(500).json({ error: 'Demo key not configured in Vercel environment variables (DEMO_GEMINI_KEY).' });
-    }
-
     const day = new Date().toISOString().slice(0, 10);
-    const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();
-    // Check the visitor first so a blocked visitor can't use up the shared daily total.
-    if (await hit(`demo:${day}:ip:${ip}`) > PER_IP_PER_DAY || await hit(`demo:${day}:total`) > TOTAL_PER_DAY) {
-      return res.status(429).json({ error: 'Free demo limit reached for today. Add your own free Gemini key in Settings!' });
+    const ipHash = requestIp(req);
+    // Check the per-visitor limit first to avoid letting a blocked visitor consume shared quota.
+    if (await hit(`demo:${day}:ip:${ipHash}`) > PER_IP_PER_DAY) {
+      return sendError(res, 429, 'Free demo limit reached for today. Add your own Gemini key in Settings.');
     }
-
-    // Safety limits: keep last 4 turns & cap length to prevent quota abuse
-    const recent = (messages || []).slice(-4).map(m => ({
-      role: m.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: String(m.content || '').slice(0, 2000) }]
-    }));
+    if (await hit(`demo:${day}:total`) > TOTAL_PER_DAY) {
+      return sendError(res, 429, 'The free demo is busy today. Add your own Gemini key in Settings.');
+    }
 
     const now = new Date().toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' });
-    const systemPrompt = `You are Tessarc in Free Demo Mode, powered by Gemini 4 Hydrogen. Current date/time: ${now}. You are smart, fast, witty, and helpful! Match the user's language and use emojis naturally 😂✨. If [LIVE WEB SEARCH RESULTS] or [LIVE WEBPAGE CONTENT] is included, answer directly from those facts and do not write raw URLs unless the user asks for links. Format code cleanly using markdown triple backticks, or wrap in [[[FILE:filename.ext]]] ... [[[/FILE]]] only if explicitly asked to create a file.`;
+    const systemPrompt = `You are Tessarc in Free Demo Mode, powered by Gemini. Current date/time: ${now}. Be helpful and match the user's language. If live search results or webpage content are included, answer from those facts. Format code cleanly using markdown code fences, or use [[[FILE:filename.ext]]] ... [[[/FILE]]] only when explicitly asked to create a file.`;
 
     const callGemini = async (modelId, generationConfig) => {
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`,
         {
           method: 'POST',
+          signal: AbortSignal.timeout(25000),
           headers: {
             'Content-Type': 'application/json',
             'x-goog-api-key': geminiKey.trim()
           },
           body: JSON.stringify({
-            contents: recent,
+            contents: normalized.messages,
             systemInstruction: { parts: [{ text: systemPrompt }] },
             generationConfig
           })
@@ -73,31 +112,24 @@ module.exports = async (req, res) => {
       return { ok: response.ok && !data.error, status: response.status, data };
     };
 
-    // Primary: Gemini 4 Hydrogen (MEDIUM thinking keeps demo snappy while protecting token budget)
     let attempt = await callGemini('gemini-4-hydrogen', {
       maxOutputTokens: 4096,
       thinkingConfig: { thinkingLevel: 'MEDIUM' }
     });
-
-    // Automatic fallback to Gemini 3.5 Flash-Lite if Hydrogen free-tier RPM is temporarily busy
-    if (!attempt.ok && (attempt.status === 429 || attempt.status === 503 || attempt.status === 404)) {
-      attempt = await callGemini('gemini-3.5-flash-lite', {
-        maxOutputTokens: 2048
-      });
+    if (!attempt.ok && [404, 429, 503].includes(attempt.status)) {
+      attempt = await callGemini('gemini-3.5-flash-lite', { maxOutputTokens: 2048 });
     }
 
     if (!attempt.ok) {
-      return res.status(attempt.status || 500).json({
-        error: attempt.data?.error?.message || 'Demo service busy. Add your own free Google Gemini key in Settings!'
-      });
+      // Avoid returning upstream error bodies or configuration details to anonymous callers.
+      return sendError(res, 503, 'The demo provider is temporarily unavailable. Try again later or add your own Gemini key.');
     }
 
-    // Filter out internal thought parts so only the clean answer is returned
     const parts = attempt.data?.candidates?.[0]?.content?.parts || [];
-    const text = parts.filter(p => !p.thought).map(p => p.text || '').join('') || '';
-
+    const text = parts.filter((part) => !part.thought).map((part) => part.text || '').join('');
+    if (!text) return sendError(res, 502, 'The demo provider returned an empty response. Try again.');
     return res.status(200).json({ text });
-  } catch (err) {
-    return res.status(500).json({ error: err.message });
+  } catch {
+    return sendError(res, 503, 'The demo service is temporarily unavailable. Try again later.');
   }
 };
