@@ -10,6 +10,7 @@ const { normalizeOpenRouterCatalog, buildLiveProviders, routeForModel } = requir
 const { fetchUrlContent, readSSE, fetchLiveWeather, fetchSmartWebSearch, executeDeveloperPlugin, toAnthropicModelId } = require('./src/services/webTools');
 const { loadCredentials, saveCredential, savePlugins, clearCredentials } = require('./src/storage/credentials');
 const { recoverInterruptedChats } = require('./src/chatPersistence');
+const { pickSurprisePrompt } = require('./src/surprisePrompts');
 
 // ===== constants =====
 const GITHUB_URL = 'https://github.com/ahalll760/Tessera';
@@ -620,6 +621,12 @@ const styles = StyleSheet.create({
   starterIcon: { color: '#F0CB86', fontSize: 14, fontWeight: '800' },
   starterTitle: { color: '#F2F4F8', fontSize: 13, fontWeight: '700', marginBottom: 2 },
   starterSub: { color: '#8C8679', fontSize: 11 },
+  surpriseWrap: { alignItems: 'center', marginTop: 16 },
+  surpriseButton: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#211F18', borderWidth: 1, borderColor: '#5A4930', borderRadius: 22, paddingVertical: 10, paddingHorizontal: 17 },
+  surpriseDice: { fontSize: 17 },
+  surpriseButtonText: { color: '#F0CB86', fontSize: 13, fontWeight: '800' },
+  surpriseArrow: { color: '#E8B86D', fontSize: 14, fontWeight: '700', marginLeft: 2 },
+  surpriseHint: { color: '#746E62', fontSize: 11, marginTop: 7, textAlign: 'center' },
   heroFooterLinks: { flexDirection: 'row', alignItems: 'center', marginTop: 18, gap: 10 },
   footerLinkBtn: { paddingVertical: 4, paddingHorizontal: 6 },
   footerLinkText: { color: '#746E62', fontSize: 12, fontWeight: '600' },
@@ -764,6 +771,16 @@ const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCre
   const scale = useRef(new Animated.Value(1)).current;
   const fadeUp = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(16)).current;
+  const diceSpin = useRef(new Animated.Value(0)).current;
+  const lastSurpriseIndex = useRef(-1);
+
+  const dealSurprise = () => {
+    const { index, prompt } = pickSurprisePrompt(Math.random, lastSurpriseIndex.current);
+    lastSurpriseIndex.current = index;
+    diceSpin.setValue(0);
+    Animated.timing(diceSpin, { toValue: 1, duration: 360, useNativeDriver: true }).start(() => diceSpin.setValue(0));
+    onSelectPrompt(prompt);
+  };
 
   useEffect(() => {
     Animated.parallel([
@@ -790,7 +807,7 @@ const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCre
         </Animated.View>
       </View>
       <Text style={styles.heroBrand}>Tessarc</Text>
-      <Text style={styles.emptyChatText}>One workspace for every frontier AI.</Text>
+      <Text style={styles.emptyChatText}>Make something. Learn something. Follow a weird idea.</Text>
       <View style={styles.trustStrip}>
         <Text style={styles.trustText}>Gemini 4 Hydrogen (Free) • Claude • OpenAI • DeepSeek • Llama</Text>
         <Text style={styles.trustSub}>Your keys are stored on this device, not on a Tessarc server</Text>
@@ -811,6 +828,14 @@ const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCre
             <Text style={styles.starterSub}>{item.sub}</Text>
           </TouchableOpacity>
         ))}
+      </View>
+      <View style={styles.surpriseWrap}>
+        <TouchableOpacity onPress={dealSurprise} style={styles.surpriseButton} activeOpacity={0.8} accessibilityLabel="Deal me a fun prompt">
+          <Animated.Text style={[styles.surpriseDice, { transform: [{ rotate: diceSpin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }]}>🎲</Animated.Text>
+          <Text style={styles.surpriseButtonText}>Surprise me</Text>
+          <Text style={styles.surpriseArrow}>↗</Text>
+        </TouchableOpacity>
+        <Text style={styles.surpriseHint}>A fresh idea, ready to tweak before you send</Text>
       </View>
       <View style={styles.heroFooterLinks}>
         <TouchableOpacity onPress={onOpenInfo} style={styles.footerLinkBtn} accessibilityLabel="Privacy and formats info"><Text style={styles.footerLinkText}>ⓘ Privacy & Formats</Text></TouchableOpacity>
