@@ -4,8 +4,8 @@
   "description": "One private, local-first AI workspace for Gemini 4 Hydrogen, Claude, OpenAI, and DeepSeek.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#0C0D10",
+  "theme_color": "#0C0D10",
   "icons": [
     {
       "src": "/favicon.svg",
