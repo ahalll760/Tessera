@@ -11,6 +11,7 @@ const { fetchUrlContent, readSSE, fetchLiveWeather, fetchSmartWebSearch, execute
 const { loadCredentials, saveCredential, savePlugins, clearCredentials } = require('./src/storage/credentials');
 const { recoverInterruptedChats } = require('./src/chatPersistence');
 const { pickSurprisePrompt } = require('./src/surprisePrompts');
+const { CODING_INSTRUCTIONS, BUILD_MODE_INSTRUCTIONS } = require('./src/codingInstructions');
 
 // ===== constants =====
 const GITHUB_URL = 'https://github.com/ahalll760/Tessera';
@@ -157,10 +158,10 @@ const createModelCaller = ({
     }
 
     const now = new Date().toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' });
-    let systemPrompt = `You are Tessarc, a smart, witty AI assistant powered by ${selectedModel.name}. Current date/time: ${now}. Trust this date over pre-training cutoffs. Match the user's tone and language naturally. Use emojis naturally 😂✨. If [LIVE WEBPAGE CONTENT] or [LIVE WEB SEARCH RESULTS] is included, ground your answer in those verified facts and NEVER claim you cannot browse links! If the user pastes code, explain/fix it directly—NEVER run weather/search tools on pasted code.\nCODE VS FILE RULE:\n1) If asked for code normally, output a standard markdown code block (\`\`\`lua ... \`\`\`).\n2) ONLY if asked to "put it in a file" or "create a file", wrap it in [[[FILE:filename.ext]]] and [[[/FILE]]].\n${wantsLinks ? 'The user asked for links, so include the full URLs that answer the request. Never invent one.' : 'Do not write raw URLs or bare website domain names in your reply unless the user asks for them (Tessarc displays clickable source pills).'}`;
+    let systemPrompt = `You are Tessarc, a smart, witty AI assistant powered by ${selectedModel.name}. Current date/time: ${now}. Trust this date over pre-training cutoffs. Match the user's tone and language naturally. Use emojis naturally 😂✨. If [LIVE WEBPAGE CONTENT] or [LIVE WEB SEARCH RESULTS] is included, ground your answer in those verified facts and NEVER claim you cannot browse links! If the user pastes code, explain/fix it directly—NEVER run weather/search tools on pasted code.\nCODE VS FILE RULE:\n1) If asked for code normally, output a standard markdown code block (\`\`\`lua ... \`\`\`).\n2) ONLY if asked to "put it in a file" or "create a file", wrap it in [[[FILE:filename.ext]]] and [[[/FILE]]].\n${wantsLinks ? 'The user asked for links, so include the full URLs that answer the request. Never invent one.' : 'Do not write raw URLs or bare website domain names in your reply unless the user asks for them (Tessarc displays clickable source pills).'}` + CODING_INSTRUCTIONS;
 
     if (agentMode === 'build') {
-      systemPrompt += `\nBUILD MODE: Be a hands-on software engineer, not a code explainer. For implementation requests, briefly state the approach, make reasonable assumptions instead of blocking on minor details, then deliver a complete working implementation. Prefer a self-contained HTML app when it fits; label runnable code fences with a filename such as \`html:app.html\` so Tessarc can preview it. Include clear run/test instructions, call out assumptions and edge cases, and never claim code was run or tested unless it actually was.`;
+      systemPrompt += BUILD_MODE_INSTRUCTIONS;
     }
 
     if (searchMode === 'plan_search') {
