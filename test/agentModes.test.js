@@ -1,12 +1,26 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { buildDemoSystemPrompt } = require('../api/demo-utils');
+const { CODING_INSTRUCTIONS, BUILD_MODE_INSTRUCTIONS } = require('../src/codingInstructions');
 
-test('build mode asks the demo model for complete previewable implementations', () => {
+test('build mode prioritizes complete implementations in the requested stack', () => {
   const prompt = buildDemoSystemPrompt({ agentMode: 'build', searchMode: 'auto', now: 'today' });
-  assert.match(prompt, /hands-on software engineer/);
+  assert.match(prompt, /senior software engineer/);
   assert.match(prompt, /html:app\.html/);
-  assert.match(prompt, /never claim to have tested/);
+  assert.match(prompt, /never claim to have executed or tested/);
+  assert.match(prompt, /simplest suitable option rather than defaulting automatically to HTML/);
+});
+
+test('all modes include practical debugging, implementation, safety, and verification guidance', () => {
+  const prompt = buildDemoSystemPrompt({ agentMode: 'auto', searchMode: 'auto', now: 'today' });
+  for (const instruction of [
+    'trace the reported symptom to a likely root cause',
+    'complete, internally consistent code',
+    'Never put secrets in client code',
+    'tests you recommend from tests actually run'
+  ]) assert.ok(prompt.includes(instruction), `expected shared coding guidance: ${instruction}`);
+  assert.ok(CODING_INSTRUCTIONS.length > 500);
+  assert.match(BUILD_MODE_INSTRUCTIONS, /Match the user's existing language and framework/);
 });
 
 test('research mode creates a search plan, then synthesizes results without leaking tool tags', () => {
