@@ -1,12 +1,13 @@
 # Tessarc
 
-**One workspace for multiple AI providers.** Tessarc is a local-first chat client for web and mobile, built with Expo and React Native. Bring your own provider key, switch models, search the web, and create downloadable files from chat.
+**One workspace for multiple AI providers.** Tessarc is a local-first AI workbench for web and mobile, built with Expo and React Native. Choose Auto, Build, or Research mode; bring your own provider key; then turn a prompt into source-backed answers or previewable code artifacts.
 
 **Live app:** [tessarc.vercel.app](https://tessarc.vercel.app/)
 
 ## Features
 
 - **Multiple AI providers:** Use Google Gemini, Anthropic Claude, or OpenRouter. Available models depend on provider availability and your API key.
+- **Agent modes:** Auto selects tools when useful, Build steers models toward complete, preview-ready implementations, and Research runs live web search with source-backed synthesis. A live activity card shows the current task step.
 - **Bring your own keys:** Configure provider keys in Settings. Direct provider requests are made from the app to the selected provider.
 - **Web search and links:** Search current information, open pasted links for context, and view source links in chat. Some search and page-reading features use third-party services.
 - **File creation and preview:** Generate and download files, including HTML, CSV, Python, Lua, JavaScript, and Markdown. HTML files can be previewed in a sandboxed frame on the web.

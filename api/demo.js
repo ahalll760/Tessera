@@ -1,5 +1,5 @@
 const crypto = require('node:crypto');
-const { normalizeMessages } = require('./demo-utils');
+const { normalizeMessages, buildDemoSystemPrompt } = require('./demo-utils');
 
 const PER_IP_PER_DAY = 12;
 const TOTAL_PER_DAY = 400;
@@ -89,7 +89,7 @@ module.exports = async (req, res) => {
     }
 
     const now = new Date().toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' });
-    const systemPrompt = `You are Tessarc in Free Demo Mode, powered by Gemini. Current date/time: ${now}. Be helpful and match the user's language. If live search results or webpage content are included, answer from those facts. Format code cleanly using markdown code fences, or use [[[FILE:filename.ext]]] ... [[[/FILE]]] only when explicitly asked to create a file.`;
+    const systemPrompt = buildDemoSystemPrompt({ agentMode: body.agentMode, searchMode: body.searchMode, now });
 
     const callGemini = async (modelId, generationConfig) => {
       const response = await fetch(
