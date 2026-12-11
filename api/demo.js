@@ -4,7 +4,8 @@ const { normalizeMessages, buildDemoSystemPrompt } = require('./demo-utils');
 const PER_IP_PER_DAY = 12;
 const TOTAL_PER_DAY = 400;
 const DAY_SECONDS = 86400;
-const MAX_BODY_BYTES = 32 * 1024;
+const MAX_BODY_BYTES = 4 * 1024 * 1024;
+const MAX_TEXT_BYTES = 32 * 1024;
 const memory = new Map();
 
 const getRedisConfig = () => ({
@@ -68,9 +69,14 @@ module.exports = async (req, res) => {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return sendError(res, 400, 'Request body must be a JSON object.');
   }
-  if (Buffer.byteLength(JSON.stringify(body), 'utf8') > MAX_BODY_BYTES) {
-    return sendError(res, 413, 'Request body is too large.');
+  const serializedBody = JSON.stringify(body);
+  if (Buffer.byteLength(serializedBody, 'utf8') > MAX_BODY_BYTES) {
+    return sendError(res, 413, 'Request body is too large. Select fewer or smaller media files.');
   }
+  const textBytes = Array.isArray(body.messages)
+    ? body.messages.reduce((sum, message) => sum + (typeof message?.content === 'string' ? Buffer.byteLength(message.content, 'utf8') : 0), 0)
+    : 0;
+  if (textBytes > MAX_TEXT_BYTES) return sendError(res, 413, 'Message text is too large.');
   const normalized = normalizeMessages(body.messages);
   if (normalized.error) return sendError(res, 400, normalized.error);
 
