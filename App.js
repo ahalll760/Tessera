@@ -453,19 +453,12 @@ const processVideo = (file) => new Promise((resolve, reject) => {
 const styles = StyleSheet.create({
   // ---------- shell ----------
   container: { flex: 1, flexDirection: 'column', backgroundColor: '#0C0D10', paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0, minHeight: 0, overflow: 'hidden' },
-  desktopCenter: { width: '100%', maxWidth: 900, alignSelf: 'center' },
-  appWorkspace: { flex: 1, minHeight: 0, flexDirection: 'column', backgroundColor: '#0C0D10' },
-  appWorkspaceDesktop: { flexDirection: 'row' },
-  mainPanel: { flex: 1, minWidth: 0, minHeight: 0, backgroundColor: '#0C0D10' },
-  desktopSidebar: { width: 256, flexShrink: 0, minHeight: 0, backgroundColor: '#101216', borderRightWidth: 1, borderRightColor: '#2A2E36', paddingHorizontal: 14, paddingTop: 18, paddingBottom: 12 },
-  desktopChatList: { flex: 1, minHeight: 0, marginTop: 4 },
+  desktopCenter: { width: '100%', maxWidth: 760, alignSelf: 'center' },
 
   // ---------- main header ----------
-  header: { borderBottomWidth: 1, borderBottomColor: '#2A2E36', paddingVertical: 10, backgroundColor: '#0C0D10', flexShrink: 0 },
-  headerInner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, width: '100%', maxWidth: 960, alignSelf: 'center' },
-  headerInnerNarrow: { paddingHorizontal: 10 },
-  desktopMenuToggleHidden: { display: 'none' },
-  headerActionBtn: { width: 44, height: 44, borderRadius: 13, backgroundColor: '#1E2128', borderWidth: 1, borderColor: '#30343D', justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
+  header: { borderBottomWidth: 1, borderBottomColor: '#2A2E36', paddingVertical: 10, backgroundColor: '#0C0D10' },
+  headerInner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, width: '100%', maxWidth: 820, alignSelf: 'center' },
+  headerActionBtn: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#1E2128', borderWidth: 1, borderColor: '#30343D', justifyContent: 'center', alignItems: 'center' },
   headerActionGlyph: { color: '#CDD2DA', fontSize: 18, fontWeight: '600' },
   modelBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1E2128', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, maxWidth: 255, borderWidth: 1, borderColor: '#383D46' },
   liveDot: { width: 7, height: 7, borderRadius: 4, marginRight: 8 },
@@ -634,7 +627,7 @@ const styles = StyleSheet.create({
   heroSecondaryCta: { paddingVertical: 4 },
   heroSecondaryCtaText: { color: '#C7FF4D', fontSize: 13, fontWeight: '600' },
   starterGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, width: '100%', maxWidth: 560 },
-  starterCard: { backgroundColor: '#1A1D23', padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#30343D', width: '48%', minWidth: 0, maxWidth: 280, flexGrow: 1 },
+  starterCard: { backgroundColor: '#1A1D23', padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#30343D', width: '47%', minWidth: 150 },
   starterIconTile: { width: 30, height: 30, borderRadius: 9, backgroundColor: '#22262E', justifyContent: 'center', alignItems: 'center', marginBottom: 8 },
   starterIcon: { color: '#DFFF80', fontSize: 14, fontWeight: '800' },
   starterTitle: { color: '#F5F7FA', fontSize: 13, fontWeight: '700', marginBottom: 2 },
@@ -741,7 +734,7 @@ const styles = StyleSheet.create({
   agentModeLabel: { color: '#8B929E', fontSize: 9, fontWeight: '900', letterSpacing: 1.1 },
   agentModeHint: { color: '#7F8793', fontSize: 10, fontWeight: '600', flexShrink: 1, marginLeft: 8, textAlign: 'right' },
   agentModeChoices: { flexDirection: 'row', gap: 7 },
-  agentModeChip: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, borderRadius: 12, backgroundColor: '#171A20', borderWidth: 1, borderColor: '#30353F', paddingHorizontal: 8 },
+  agentModeChip: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 34, borderRadius: 11, backgroundColor: '#171A20', borderWidth: 1, borderColor: '#30353F', paddingHorizontal: 8 },
   agentModeChipOn: { backgroundColor: '#C7FF4D', borderColor: '#C7FF4D' },
   agentModeChipIcon: { color: '#AEB5C0', fontSize: 12, fontWeight: '800' },
   agentModeChipIconOn: { color: '#0C0D10' },
@@ -750,7 +743,7 @@ const styles = StyleSheet.create({
   inputContainer: { flexDirection: 'row', alignItems: 'center', padding: 14, paddingBottom: 18 },
   inputContainerNarrow: { padding: 10, paddingBottom: 12 },
   iconBtn: { width: 40, height: 40, borderRadius: 14, backgroundColor: '#1E2128', justifyContent: 'center', alignItems: 'center', marginRight: 6, borderWidth: 1, borderColor: '#30343D', flexShrink: 0, position: 'relative' },
-  iconBtnNarrow: { width: 44, height: 44, borderRadius: 14, marginRight: 4 },
+  iconBtnNarrow: { width: 34, height: 34, borderRadius: 12, marginRight: 4 },
   iconBtnOn: { backgroundColor: '#22262E', borderColor: '#5C6B35' },
   webBtnOn: { backgroundColor: '#22262E', borderColor: '#5C6B35' },
   iconBtnDot: { position: 'absolute', top: -3, right: -3, width: 9, height: 9, borderRadius: 5, backgroundColor: '#4ADE80', borderWidth: 1.5, borderColor: '#0C0D10' },
@@ -1334,8 +1327,7 @@ export default function App() {
   const listFade = useRef(new Animated.Value(1)).current;
 
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const isDesktop = Platform.OS === 'web' && windowWidth >= 1120;
-  const isNarrow = windowWidth < 520;
+  const isNarrow = windowWidth < 480;
   const containerStyle = [
     styles.container,
     Platform.OS === 'web' && {
@@ -1361,12 +1353,6 @@ export default function App() {
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
       document.title = 'Tessarc — Multi-Model AI Workspace';
-      if (!document.getElementById('tessarc-responsive-web-style')) {
-        const style = document.createElement('style');
-        style.id = 'tessarc-responsive-web-style';
-        style.textContent = `html, body, #root { height: 100%; min-height: 100%; margin: 0; overflow: hidden; } @supports (height: 100dvh) { html, body, #root { height: 100dvh; min-height: 100dvh; } } body { overscroll-behavior: none; } * { box-sizing: border-box; } [role="button"]:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #C7FF4D; outline-offset: 2px; }`;
-        document.head.appendChild(style);
-      }
     }
     (async () => {
       try {
@@ -1917,55 +1903,12 @@ export default function App() {
   return (
     <SafeAreaView style={containerStyle}>
       <StatusBar barStyle="light-content" backgroundColor="#0C0D10" />
-      <View style={[styles.appWorkspace, isDesktop && styles.appWorkspaceDesktop]}>
-        {isDesktop && (
-          <View style={styles.desktopSidebar}>
-            <View style={styles.menuBrandRow}>
-              <View style={styles.menuBrandOrb}><Text style={styles.menuBrandGlyph}>✧</Text></View>
-              <Text style={styles.menuBrandName}>Tessarc</Text>
-            </View>
-            <TouchableOpacity style={styles.newChatBtn} onPress={startNewChat} activeOpacity={0.85} accessibilityLabel="Start a new chat">
-              <Text style={styles.newChatBtnText}>＋  New Chat</Text>
-            </TouchableOpacity>
-            <View style={styles.historyLabelRow}>
-              <Text style={styles.historyHeading}>RECENTS</Text>
-              {savedChats.length > 0 && <Text style={styles.historyCount}>{savedChats.length}</Text>}
-            </View>
-            <ScrollView style={styles.desktopChatList} showsVerticalScrollIndicator={false}>
-              {savedChats.length === 0 ? <Text style={styles.emptyHistoryText}>Your chats will appear here.</Text> : savedChats.map(chat => (
-                <TouchableOpacity key={chat.id} style={[styles.historyItem, activeChatId === chat.id && styles.activeHistoryItem]} onPress={() => selectChat(chat)} activeOpacity={0.75} accessibilityLabel={`Open chat ${chat.title}`}>
-                  <View style={[styles.historyItemBar, activeChatId === chat.id && styles.historyItemBarOn]} />
-                  <Text style={[styles.historyItemText, activeChatId === chat.id && styles.activeHistoryItemText]} numberOfLines={1}>{chat.title}</Text>
-                  <TouchableOpacity onPress={(event) => deleteChat(chat.id, event)} style={styles.deleteBtn} activeOpacity={0.6} accessibilityLabel={`Delete chat ${chat.title}`}>
-                    <Text style={styles.deleteBtnText}>✕</Text>
-                  </TouchableOpacity>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-            <View style={styles.menuFooter}>
-              <TouchableOpacity style={styles.settingsRow} onPress={() => setCurrentScreen('settings')} activeOpacity={0.7} accessibilityLabel="Open Settings">
-                <View style={styles.menuRowIcon}><Text style={styles.menuRowIconGlyph}>⚙</Text></View>
-                <Text style={styles.settingsRowText}>Settings</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.settingsRow} onPress={() => setCurrentScreen('plugins')} activeOpacity={0.7} accessibilityLabel="Open Plugins and Integrations">
-                <View style={styles.menuRowIcon}><Text style={styles.menuRowIconGlyph}>🔌</Text></View>
-                <Text style={styles.settingsRowText}>Plugins & Integrations</Text>
-                {activePluginsCount > 0 && <View style={styles.activePillSmall}><Text style={styles.activePillSmallTxt}>{activePluginsCount}</Text></View>}
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.settingsRow} onPress={() => setShowInfoModal(true)} activeOpacity={0.7} accessibilityLabel="Open About and Privacy">
-                <View style={styles.menuRowIcon}><Text style={styles.menuRowIconGlyph}>ⓘ</Text></View>
-                <Text style={styles.settingsRowText}>About & Privacy</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
-        <View style={styles.mainPanel}>
       <View style={styles.header}>
-        <View style={[styles.headerInner, isNarrow && styles.headerInnerNarrow]}>
-          <TouchableOpacity onPress={openMenu} style={[styles.headerActionBtn, isDesktop && styles.desktopMenuToggleHidden]} activeOpacity={0.7} accessibilityLabel="Open menu">
+        <View style={styles.headerInner}>
+          <TouchableOpacity onPress={openMenu} style={styles.headerActionBtn} activeOpacity={0.7} accessibilityLabel="Open menu">
             <Text style={styles.headerActionGlyph}>☰</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={openModelSheet} style={[styles.modelBtn, { maxWidth: isNarrow ? Math.max(150, windowWidth - 130) : isDesktop ? 380 : 300 }]} activeOpacity={0.8} accessibilityLabel="Change model">
+          <TouchableOpacity onPress={openModelSheet} style={styles.modelBtn} activeOpacity={0.8} accessibilityLabel="Change model">
             <View style={[styles.liveDot, { backgroundColor: selectedModel.free ? '#4ADE80' : '#C7FF4D' }]} />
             <Text style={styles.modelBtnText} numberOfLines={1}>{selectedModel.name}</Text>
             <Text style={styles.modelBtnChevron}>▾</Text>
@@ -2207,7 +2150,7 @@ export default function App() {
         </View>
       </Modal>
 
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined} style={{ flex: 1, minHeight: 0 }} keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, minHeight: 0 }}>
         <ScrollView
           ref={scrollRef}
           style={{ flex: 1, minHeight: 0 }}
@@ -2334,7 +2277,7 @@ export default function App() {
               style={[styles.input, isNarrow && styles.inputNarrow]}
               value={inputText}
               onChangeText={setInputText}
-              placeholder={editingIndex !== null ? 'Edit your message…' : agentMode === 'build' ? (isNarrow ? 'Build or debug…' : 'Describe what to build or paste an error…') : agentMode === 'research' ? (isNarrow ? 'Research…' : 'What should I investigate?…') : (hasAnyKey ? (isNarrow ? 'Message Tessarc…' : 'Ask Tessarc anything...') : (isNarrow ? `Demo · ${demoCredits} left · Ask…` : `Demo Mode (${demoCredits} left) • Ask anything...`))}
+              placeholder={editingIndex !== null ? 'Edit your message...' : agentMode === 'build' ? 'Describe what to build or paste an error…' : agentMode === 'research' ? 'What should I investigate?…' : (hasAnyKey ? 'Ask Tessarc anything...' : `Demo Mode (${demoCredits} left) • Ask anything...`)}
               placeholderTextColor="#858C98"
               onSubmitEditing={() => sendMessage()}
               blurOnSubmit={false}
@@ -2352,8 +2295,6 @@ export default function App() {
           </View>
         </View>
       </KeyboardAvoidingView>
-        </View>
-      </View>
     </SafeAreaView>
   );
 }
