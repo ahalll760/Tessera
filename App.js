@@ -1333,16 +1333,17 @@ export default function App() {
   const sheetFade = useRef(new Animated.Value(0)).current;
   const listFade = useRef(new Animated.Value(1)).current;
 
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const { width: windowWidth } = useWindowDimensions();
   const isDesktop = Platform.OS === 'web' && windowWidth >= 1120;
   const isNarrow = windowWidth < 520;
   const containerStyle = [
     styles.container,
     Platform.OS === 'web' && {
-      // Force the app to use the exact viewport height on mobile browsers,
-      // preventing the whole page from scrolling instead of the chat area.
-      height: windowHeight,
-      maxHeight: windowHeight,
+      // Let the document's dynamic viewport size drive the app shell. Using
+      // window.innerHeight here can be shorter than 100dvh on mobile browsers,
+      // leaving a large dead area below the composer when browser chrome shifts.
+      flex: 1,
+      minHeight: 0,
       overflow: 'hidden'
     }
   ];
