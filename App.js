@@ -108,6 +108,7 @@ const AGENT_MODES = [
   { id: 'build', label: 'Build', icon: '</>' },
   { id: 'research', label: 'Research', icon: '⌕' }
 ];
+const MAX_MEDIA_FILES = 8;
 
 const EXT_MAP = { javascript: 'js', js: 'js', jsx: 'jsx', ts: 'ts', python: 'py', py: 'py', lua: 'lua', html: 'html', css: 'css', json: 'json', csv: 'csv', sql: 'sql', sh: 'sh', md: 'md', txt: 'txt' };
 // ===== api/chat =====
@@ -1313,6 +1314,7 @@ export default function App() {
   const [dontShowAgain, setDontShowAgain] = useState(false);
 
   const scrollRef = useRef(null);
+  const mediaProcessingRef = useRef(false);
   const abortRef = useRef(null);
   const resetWatchdogRef = useRef(null);
   const appStateRef = useRef(AppState.currentState);
@@ -1326,15 +1328,17 @@ export default function App() {
   const sheetFade = useRef(new Animated.Value(0)).current;
   const listFade = useRef(new Animated.Value(1)).current;
 
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const isNarrow = windowWidth < 480;
+  const { width: windowWidth } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && windowWidth >= 1120;
+  const isNarrow = windowWidth < 520;
   const containerStyle = [
     styles.container,
     Platform.OS === 'web' && {
-      // Force the app to use the exact viewport height on mobile browsers,
-      // preventing the whole page from scrolling instead of the chat area.
-      height: windowHeight,
-      maxHeight: windowHeight,
+      // Let the document's dynamic viewport size drive the app shell. Using
+      // window.innerHeight here can be shorter than 100dvh on mobile browsers,
+      // leaving a large dead area below the composer when browser chrome shifts.
+      flex: 1,
+      minHeight: 0,
       overflow: 'hidden'
     }
   ];
@@ -1561,24 +1565,56 @@ export default function App() {
   const handlePickMedia = () => {
     setMediaNotice('');
     if (typeof document === 'undefined') { setMediaNotice('⚠️ Media attachments work on tessarc.vercel.app web.'); return; }
+    if (mediaProcessingRef.current) return;
     const input = document.createElement('input');
-    input.type = 'file'; input.accept = 'image/*,video/*';
+    input.type = 'file';
+    input.accept = 'image/*,video/*';
+    input.multiple = true;
     input.onchange = async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      const available = Math.max(0, MAX_MEDIA_FILES - attachments.length);
+      const selected = files.slice(0, available);
+      const skippedCount = files.length - selected.length;
+      if (!selected.length) {
+        setMediaNotice(`⚠️ You can attach up to ${MAX_MEDIA_FILES} media files per message. Remove one to add more.`);
+        return;
+      }
+
+      mediaProcessingRef.current = true;
+      const prepared = [];
+      const failures = [];
       try {
-        if (file.type.startsWith('image/')) {
-          setMediaNotice('Compressing image...');
-          const compressed = await compressImage(file);
-          setAttachments(prev => [...prev, { type: 'image', preview: compressed, frames: [compressed], label: 'Photo' }]);
-          setMediaNotice('');
-        } else if (file.type.startsWith('video/')) {
-          setMediaNotice('Extracting frames (70s max)...');
-          const { frames, duration } = await processVideo(file);
-          setAttachments(prev => [...prev, { type: 'video', preview: frames[0], frames, label: `🎬 ${duration}s` }]);
-          setMediaNotice('');
-        } else { setMediaNotice('⚠️ Select an image or video.'); }
-      } catch (err) { setMediaNotice(`⚠️ ${err.message}`); }
+        for (let index = 0; index < selected.length; index += 1) {
+          const file = selected[index];
+          const name = file.name || `Media ${index + 1}`;
+          try {
+            if (file.type.startsWith('image/')) {
+              setMediaNotice(`Preparing image ${index + 1} of ${selected.length}…`);
+              const compressed = await compressImage(file);
+              prepared.push({ type: 'image', preview: compressed, frames: [compressed], label: name });
+            } else if (file.type.startsWith('video/')) {
+              setMediaNotice(`Extracting video frames ${index + 1} of ${selected.length}…`);
+              const { frames, duration } = await processVideo(file);
+              prepared.push({ type: 'video', preview: frames[0], frames, label: `🎬 ${name} · ${duration}s` });
+            } else {
+              failures.push(`${name}: unsupported file type`);
+            }
+          } catch (error) {
+            failures.push(`${name}: ${error.message}`);
+          }
+        }
+      } finally {
+        mediaProcessingRef.current = false;
+      }
+
+      if (prepared.length) setAttachments(prev => [...prev, ...prepared].slice(0, MAX_MEDIA_FILES));
+      const notes = [];
+      if (prepared.length) notes.push(`${prepared.length} attachment${prepared.length === 1 ? '' : 's'} ready.`);
+      if (skippedCount) notes.push(`${skippedCount} skipped; max ${MAX_MEDIA_FILES} at a time.`);
+      if (failures.length) notes.push(`Could not add: ${failures.slice(0, 2).join('; ')}${failures.length > 2 ? '; …' : ''}`);
+      setMediaNotice(notes.join(' ') || '⚠️ No supported images or videos were selected.');
     };
     input.click();
   };
@@ -2252,7 +2288,7 @@ export default function App() {
             </View>
           </View>
           <View style={[styles.inputContainer, isNarrow && styles.inputContainerNarrow, styles.desktopCenter]}>
-            <TouchableOpacity style={[styles.iconBtn, isNarrow && styles.iconBtnNarrow]} onPress={handlePickMedia} activeOpacity={0.7} accessibilityLabel="Attach image or video">
+            <TouchableOpacity style={[styles.iconBtn, isNarrow && styles.iconBtnNarrow]} onPress={handlePickMedia} activeOpacity={0.7} accessibilityLabel={`Attach images or videos, up to ${MAX_MEDIA_FILES}`}>
               <Text style={styles.iconBtnGlyph}>📎</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.iconBtn, isNarrow && styles.iconBtnNarrow, activePluginsCount > 0 && styles.iconBtnOn]} onPress={() => setCurrentScreen('plugins')} activeOpacity={0.7} accessibilityLabel="Open plugins">

@@ -24,7 +24,7 @@ test('demo endpoint validates body and size before accessing the provider', asyn
   assert.equal(invalid.statusCode, 400);
 
   const tooLarge = responseMock();
-  await handler({ method: 'POST', headers: { 'content-length': String(40 * 1024) }, body: {} }, tooLarge);
+  await handler({ method: 'POST', headers: { 'content-length': String(5 * 1024 * 1024) }, body: {} }, tooLarge);
   assert.equal(tooLarge.statusCode, 413);
 
   const missingHeader = responseMock();

@@ -1,5 +1,7 @@
 const MAX_MESSAGES = 12;
 const MAX_MESSAGE_CHARS = 2000;
+const MAX_INLINE_IMAGES = 64;
+const MAX_INLINE_IMAGE_CHARS = 2 * 1024 * 1024;
 const AGENT_MODES = new Set(['auto', 'build', 'research']);
 const SEARCH_MODES = new Set(['auto', 'plan_search', 'allow_followup', 'final_only']);
 const { CODING_INSTRUCTIONS, BUILD_MODE_INSTRUCTIONS } = require('../src/codingInstructions');
@@ -32,6 +34,7 @@ const normalizeMessages = (messages) => {
   }
 
   const normalized = [];
+  let imageCount = 0;
   for (const message of messages) {
     if (!message || typeof message !== 'object' || Array.isArray(message)) {
       return { error: 'Each message must be an object.' };
@@ -39,16 +42,29 @@ const normalizeMessages = (messages) => {
     if (message.role !== 'user' && message.role !== 'assistant') {
       return { error: 'Message roles must be user or assistant.' };
     }
-    if (typeof message.content !== 'string' || !message.content.trim()) {
-      return { error: 'Each message must include non-empty text.' };
+    if (typeof message.content !== 'string') {
+      return { error: 'Each message must include text.' };
     }
-    normalized.push({
-      role: message.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: message.content.slice(0, MAX_MESSAGE_CHARS) }]
-    });
+    const images = message.images === undefined ? [] : message.images;
+    if (!Array.isArray(images)) return { error: 'Message images must be an array.' };
+    if (!message.content.trim() && images.length === 0) return { error: 'Each message must include text or an image.' };
+
+    const parts = [];
+    if (message.content.trim()) parts.push({ text: message.content.slice(0, MAX_MESSAGE_CHARS) });
+    for (const image of images) {
+      imageCount += 1;
+      if (imageCount > MAX_INLINE_IMAGES) return { error: `A request can include at most ${MAX_INLINE_IMAGES} image frames.` };
+      if (typeof image !== 'string' || image.length > MAX_INLINE_IMAGE_CHARS) {
+        return { error: 'An attached image is invalid or too large.' };
+      }
+      const match = image.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/i);
+      if (!match) return { error: 'Attached images must be JPEG, PNG, or WebP data.' };
+      parts.push({ inlineData: { mimeType: match[1].toLowerCase(), data: match[2] } });
+    }
+    normalized.push({ role: message.role === 'assistant' ? 'model' : 'user', parts });
   }
 
   return { messages: normalized.slice(-4) };
 };
 
-module.exports = { MAX_MESSAGES, MAX_MESSAGE_CHARS, normalizeMessages, buildDemoSystemPrompt };
+module.exports = { MAX_MESSAGES, MAX_MESSAGE_CHARS, MAX_INLINE_IMAGES, normalizeMessages, buildDemoSystemPrompt };
