@@ -97,10 +97,10 @@ const PLUGINS_CONFIG = [
 ];
 
 const STARTER_PROMPTS = [
-  { icon: '</>', title: 'Build a mini game', sub: 'One file · live preview', prompt: 'Build a polished, playable retro snake game as a complete HTML file called snake.html. Make it responsive and include keyboard and touch controls.', agentMode: 'build' },
-  { icon: '⌘', title: 'Debug with me', sub: 'Find the cause, then fix it', prompt: 'Act as my debugging partner. Ask me for the code and the exact error, then identify the root cause and show a minimal fix.', agentMode: 'build' },
-  { icon: '⚡', title: 'Ship a tiny tool', sub: 'A rough idea → runnable HTML', prompt: 'Create a clean, useful single-file HTML tool for organizing a small project. Include a working interface, sensible empty states, and local-only saving.', agentMode: 'build' },
-  { icon: '⌕', title: 'Research a stack', sub: 'Fresh sources · practical takeaways', prompt: 'Research the current best lightweight stack for building a small web app. Compare the trade-offs and recommend a practical starting point with sources.', web: true, agentMode: 'research' }
+  { icon: '</>', title: 'Build a mini game', sub: 'A playable browser prototype', prompt: 'Build a polished, playable retro snake game as a complete HTML file called snake.html. Make it responsive and include keyboard and touch controls.', agentMode: 'build' },
+  { icon: '⌘', title: 'Debug a problem', sub: 'Find the cause, then fix it', prompt: 'Act as my debugging partner. Ask me for the code and the exact error, then identify the root cause and show a minimal fix.', agentMode: 'build' },
+  { icon: '＋', title: 'Create a small tool', sub: 'Turn an idea into something useful', prompt: 'Create a clean, useful single-file HTML tool for organizing a small project. Include a working interface, sensible empty states, and local-only saving.', agentMode: 'build' },
+  { icon: '↗', title: 'Research a stack', sub: 'Compare options with current sources', prompt: 'Research the current best lightweight stack for building a small web app. Compare the trade-offs and recommend a practical starting point with sources.', web: true, agentMode: 'research' }
 ];
 
 const AGENT_MODES = [
@@ -453,16 +453,21 @@ const processVideo = (file) => new Promise((resolve, reject) => {
 // ============================================================
 const styles = StyleSheet.create({
   // ---------- shell ----------
-  container: { flex: 1, flexDirection: 'column', backgroundColor: '#0C0D10', paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0, minHeight: 0, overflow: 'hidden' },
-  desktopCenter: { width: '100%', maxWidth: 760, alignSelf: 'center' },
+  container: { flex: 1, flexDirection: 'column', backgroundColor: '#0B0D10', paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0, minHeight: 0, overflow: 'hidden' },
+  desktopCenter: { width: '100%', maxWidth: 920, alignSelf: 'center' },
 
   // ---------- main header ----------
-  header: { borderBottomWidth: 1, borderBottomColor: '#2A2E36', paddingVertical: 10, backgroundColor: '#0C0D10' },
-  headerInner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, width: '100%', maxWidth: 820, alignSelf: 'center' },
-  headerActionBtn: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#1E2128', borderWidth: 1, borderColor: '#30343D', justifyContent: 'center', alignItems: 'center' },
-  headerActionGlyph: { color: '#CDD2DA', fontSize: 18, fontWeight: '600' },
-  modelBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1E2128', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, maxWidth: 255, borderWidth: 1, borderColor: '#383D46' },
-  liveDot: { width: 7, height: 7, borderRadius: 4, marginRight: 8 },
+  header: { borderBottomWidth: 1, borderBottomColor: '#252931', paddingVertical: 10, backgroundColor: '#0B0D10', flexShrink: 0 },
+  headerInner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 22, width: '100%', maxWidth: 1040, alignSelf: 'center', gap: 14 },
+  headerInnerNarrow: { paddingHorizontal: 12, gap: 8 },
+  headerBrandCluster: { flexDirection: 'row', alignItems: 'center', gap: 11, minWidth: 0 },
+  headerBrandMark: { width: 34, height: 34, borderRadius: 10, backgroundColor: '#171A1F', borderWidth: 1, borderColor: '#373D46', alignItems: 'center', justifyContent: 'center' },
+  headerBrandMarkText: { color: '#B8D96A', fontSize: 16, fontWeight: '800', letterSpacing: -0.8 },
+  headerBrandText: { color: '#E8EAEF', fontSize: 15, fontWeight: '700', letterSpacing: -0.2 },
+  headerActionBtn: { width: 40, height: 40, borderRadius: 11, backgroundColor: '#15181D', borderWidth: 1, borderColor: '#2B3038', justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
+  headerActionGlyph: { color: '#C4C8D0', fontSize: 17, fontWeight: '500' },
+  modelBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#14171C', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, maxWidth: 360, borderWidth: 1, borderColor: '#2B3038', flexShrink: 1, minWidth: 0 },
+  liveDot: { width: 7, height: 7, borderRadius: 4, marginRight: 8, flexShrink: 0 },
   modelBtnText: { color: '#F5F7FA', fontSize: 13, fontWeight: '600', flexShrink: 1 },
   modelBtnChevron: { color: '#969DA8', fontSize: 11, marginLeft: 6 },
 
@@ -480,20 +485,20 @@ const styles = StyleSheet.create({
   sheetHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, marginBottom: 12, flexShrink: 0 },
   sheetTitle: { color: '#F5F7FA', fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
   liveBadge: { backgroundColor: '#0E1A14', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, borderWidth: 1, borderColor: '#1E4D31' },
-  liveBadgeText: { color: '#4ADE80', fontSize: 10, fontWeight: '800' },
+  liveBadgeText: { color: '#8FBF83', fontSize: 10, fontWeight: '800' },
   sheetClosePill: { backgroundColor: '#22262E', width: 30, height: 30, borderRadius: 15, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#343841' },
   dropdownCloseBtn: { color: '#CDD2DA', fontSize: 13, fontWeight: 'bold' },
   catalogHint: { color: '#AAB1BB', fontSize: 11, lineHeight: 16, paddingHorizontal: 18, paddingBottom: 8 },
   sheetSearchInput: { backgroundColor: '#1E2128', color: '#F5F7FA', fontSize: 14, marginHorizontal: 16, marginBottom: 10, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 14, borderWidth: 1, borderColor: '#383D46', flexShrink: 0 },
   companyTabsWrap: { height: 46, flexShrink: 0, marginBottom: 8, justifyContent: 'center' },
   companyPill: { backgroundColor: '#1E2128', paddingHorizontal: 14, height: 36, borderRadius: 18, borderWidth: 1, borderColor: '#383D46', justifyContent: 'center', alignItems: 'center' },
-  companyPillActive: { backgroundColor: '#C7FF4D', borderColor: '#C7FF4D' },
+  companyPillActive: { backgroundColor: '#B8D96A', borderColor: '#B8D96A' },
   companyPillText: { color: '#CDD2DA', fontSize: 13, fontWeight: '600' },
   companyPillTextActive: { color: '#0C0D10', fontWeight: '800' },
   sheetList: { flex: 1, paddingHorizontal: 16 },
   emptySearchText: { color: '#969DA8', fontSize: 14, textAlign: 'center', padding: 30 },
   modelCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#1A1D23', padding: 14, borderRadius: 16, marginBottom: 8, borderWidth: 1, borderColor: '#2C3038' },
-  modelCardActive: { backgroundColor: '#22262E', borderColor: '#C7FF4D' },
+  modelCardActive: { backgroundColor: '#22262E', borderColor: '#B8D96A' },
   modelCardTitle: { color: '#F5F7FA', fontSize: 15, fontWeight: '600', marginBottom: 2 },
   modelCardTitleActive: { color: '#FFFFFF' },
   modelCardSub: { color: '#858C98', fontSize: 11 },
@@ -501,10 +506,10 @@ const styles = StyleSheet.create({
   visionBadge: { backgroundColor: '#2A2E36', paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6 },
   visionBadgeText: { fontSize: 11 },
   freeBadge: { backgroundColor: '#0E1A14', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6, borderWidth: 1, borderColor: '#1E4D31' },
-  freeBadgeText: { color: '#4ADE80', fontSize: 10, fontWeight: '800' },
+  freeBadgeText: { color: '#8FBF83', fontSize: 10, fontWeight: '800' },
   radioCircle: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#4C525D', alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
-  radioCircleActive: { borderColor: '#C7FF4D' },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#C7FF4D' },
+  radioCircleActive: { borderColor: '#B8D96A' },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#B8D96A' },
 
   // ---------- sidebar drawer ----------
   menuOverlay: { flex: 1, flexDirection: 'row', backgroundColor: 'rgba(5,6,10,0.7)' },
@@ -512,11 +517,11 @@ const styles = StyleSheet.create({
   menuCloseArea: { flex: 1 },
   menuBrandRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 18 },
   menuBrandOrb: { width: 34, height: 34, borderRadius: 12, backgroundColor: '#22262E', borderWidth: 1, borderColor: '#5C6B35', justifyContent: 'center', alignItems: 'center' },
-  menuBrandGlyph: { color: '#C7FF4D', fontSize: 16, fontWeight: '700' },
+  menuBrandGlyph: { color: '#B8D96A', fontSize: 16, fontWeight: '700' },
   menuBrandName: { color: '#F5F7FA', fontSize: 18, fontWeight: '800', flex: 1, letterSpacing: -0.3 },
   menuCloseBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#1E2128', borderWidth: 1, borderColor: '#30343D', justifyContent: 'center', alignItems: 'center' },
   menuCloseTxt: { color: '#CDD2DA', fontSize: 12, fontWeight: '700' },
-  newChatBtn: { backgroundColor: '#C7FF4D', paddingVertical: 13, borderRadius: 14, alignItems: 'center', marginBottom: 20 },
+  newChatBtn: { backgroundColor: '#B8D96A', paddingVertical: 13, borderRadius: 14, alignItems: 'center', marginBottom: 20 },
   newChatBtnText: { color: '#0C0D10', fontSize: 15, fontWeight: '800' },
   historyLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   historyHeading: { color: '#969DA8', fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
@@ -526,7 +531,7 @@ const styles = StyleSheet.create({
   historyItem: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 11, paddingHorizontal: 10, borderRadius: 12, marginBottom: 2 },
   activeHistoryItem: { backgroundColor: '#1B1E24' },
   historyItemBar: { width: 3, height: 16, borderRadius: 2, backgroundColor: 'transparent' },
-  historyItemBarOn: { backgroundColor: '#C7FF4D' },
+  historyItemBarOn: { backgroundColor: '#B8D96A' },
   historyItemText: { color: '#CDD2DA', fontSize: 14, flex: 1 },
   activeHistoryItemText: { color: '#F5F7FA', fontWeight: '600' },
   deleteBtn: { padding: 4 },
@@ -537,12 +542,12 @@ const styles = StyleSheet.create({
   menuRowIconGlyph: { fontSize: 14 },
   settingsRowText: { color: '#DEE2E8', fontSize: 14, fontWeight: '600', flex: 1 },
   activePillSmall: { backgroundColor: '#0E1A14', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, borderWidth: 1, borderColor: '#1E4D31' },
-  activePillSmallTxt: { color: '#4ADE80', fontSize: 11, fontWeight: '800' },
+  activePillSmallTxt: { color: '#8FBF83', fontSize: 11, fontWeight: '800' },
 
   // ---------- settings screen ----------
   settingsContent: { padding: 18 },
   privacyBanner: { backgroundColor: '#0E1A14', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#1E4D31', marginBottom: 14 },
-  privacyBannerTitle: { color: '#4ADE80', fontSize: 13, fontWeight: '800', marginBottom: 4 },
+  privacyBannerTitle: { color: '#8FBF83', fontSize: 13, fontWeight: '800', marginBottom: 4 },
   privacyBannerBody: { color: '#AAB1BB', fontSize: 12, lineHeight: 18 },
   eyeToggle: { alignSelf: 'flex-start', backgroundColor: '#1E2128', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, borderWidth: 1, borderColor: '#383D46', marginBottom: 14 },
   eyeToggleText: { color: '#CDD2DA', fontSize: 12, fontWeight: '700' },
@@ -550,15 +555,15 @@ const styles = StyleSheet.create({
   badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' },
   sectionLabel: { color: '#AAB1BB', fontSize: 12, fontWeight: '800', letterSpacing: 1.2 },
   freeDayBadge: { backgroundColor: '#0E1A14', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#1E4D31' },
-  freeDayBadgeText: { color: '#4ADE80', fontSize: 10, fontWeight: '900' },
+  freeDayBadgeText: { color: '#8FBF83', fontSize: 10, fontWeight: '900' },
   paidBadge: { backgroundColor: '#2A1416', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#5C2424' },
   paidBadgeText: { color: '#FF6B6F', fontSize: 10, fontWeight: '900' },
   universalBadge: { backgroundColor: '#22262E', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#5C6B35' },
-  universalBadgeText: { color: '#DFFF80', fontSize: 10, fontWeight: '900' },
+  universalBadgeText: { color: '#D5E79B', fontSize: 10, fontWeight: '900' },
   helperText: { color: '#969DA8', fontSize: 13, marginBottom: 12, lineHeight: 18 },
   keyInput: { backgroundColor: '#16191E', color: '#F5F7FA', fontSize: 14, padding: 15, borderRadius: 12, borderWidth: 1, borderColor: '#383D46', marginBottom: 12 },
   linkButton: { backgroundColor: '#1E2128', paddingVertical: 12, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: '#383D46' },
-  linkButtonText: { color: '#C7FF4D', fontSize: 14, fontWeight: '700' },
+  linkButtonText: { color: '#B8D96A', fontSize: 14, fontWeight: '700' },
   dangerButton: { backgroundColor: '#241316', borderWidth: 1, borderColor: '#5C2424', paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, alignItems: 'center' },
   dangerButtonText: { color: '#FF8588', fontSize: 13, fontWeight: '800' },
   contextInput: { backgroundColor: '#16191E', color: '#F5F7FA', fontSize: 15, minHeight: 120, padding: 15, borderRadius: 12, borderWidth: 1, borderColor: '#383D46', textAlignVertical: 'top' },
@@ -568,7 +573,7 @@ const styles = StyleSheet.create({
   pluginBannerTitle: { color: '#F5F7FA', fontSize: 16, fontWeight: '800', marginBottom: 4 },
   pluginBannerSub: { color: '#AAB1BB', fontSize: 13, lineHeight: 18, marginBottom: 12 },
   activePillBadge: { alignSelf: 'flex-start', backgroundColor: '#0E1A14', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: '#1E4D31' },
-  activePillText: { color: '#4ADE80', fontSize: 11, fontWeight: '700' },
+  activePillText: { color: '#8FBF83', fontSize: 11, fontWeight: '700' },
   pluginCard: { backgroundColor: '#1A1D23', borderRadius: 18, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#2C3038' },
   pluginCardConnected: { borderColor: '#1E4D31', backgroundColor: '#0F1512' },
   pluginCardTop: { flexDirection: 'row', alignItems: 'center' },
@@ -578,20 +583,20 @@ const styles = StyleSheet.create({
   statusDot: { width: 6, height: 6, borderRadius: 3 },
   pluginDesc: { color: '#969DA8', fontSize: 12, lineHeight: 16, marginTop: 2 },
   pluginToggleBtn: { backgroundColor: '#22262E', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: '#383D46' },
-  pluginToggleBtnActive: { backgroundColor: '#C7FF4D', borderColor: '#C7FF4D' },
+  pluginToggleBtnActive: { backgroundColor: '#B8D96A', borderColor: '#B8D96A' },
   pluginToggleTxt: { color: '#969DA8', fontSize: 11, fontWeight: '800' },
   pluginToggleTxtActive: { color: '#0C0D10' },
   pluginConfigBox: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#2C3038' },
   pluginInputLabel: { color: '#AAB1BB', fontSize: 11, fontWeight: '700', marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.8 },
   pluginLinkBtn: { paddingVertical: 4 },
-  pluginLinkTxt: { color: '#C7FF4D', fontSize: 13, fontWeight: '600' },
+  pluginLinkTxt: { color: '#B8D96A', fontSize: 13, fontWeight: '600' },
 
   // ---------- generic modal ----------
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(5,6,10,0.8)', justifyContent: 'center', alignItems: 'center', padding: 24 },
   noticeCard: { backgroundColor: '#16191E', width: '100%', maxWidth: 430, borderRadius: 22, padding: 22, borderWidth: 1, borderColor: '#343841' },
   noticeHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
   noticeHeaderOrb: { width: 36, height: 36, borderRadius: 12, backgroundColor: '#22262E', borderWidth: 1, borderColor: '#5C6B35', justifyContent: 'center', alignItems: 'center' },
-  noticeHeaderGlyph: { color: '#C7FF4D', fontSize: 16, fontWeight: '700' },
+  noticeHeaderGlyph: { color: '#B8D96A', fontSize: 16, fontWeight: '700' },
   noticeHeader: { color: '#F5F7FA', fontSize: 19, fontWeight: '800', flex: 1 },
   noticeBody: { color: '#CDD2DA', fontSize: 14, lineHeight: 20, marginBottom: 18 },
   infoRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },
@@ -599,63 +604,58 @@ const styles = StyleSheet.create({
   infoIconGlyph: { fontSize: 15 },
   infoItemTitle: { color: '#F5F7FA', fontSize: 13, fontWeight: '700', marginBottom: 3 },
   infoItemBody: { color: '#AAB1BB', fontSize: 12, lineHeight: 18 },
-  noticeBtnPrimary: { backgroundColor: '#C7FF4D', paddingVertical: 13, borderRadius: 13, alignItems: 'center', marginBottom: 10 },
+  noticeBtnPrimary: { backgroundColor: '#B8D96A', paddingVertical: 13, borderRadius: 13, alignItems: 'center', marginBottom: 10 },
   noticeBtnPrimaryText: { color: '#0C0D10', fontSize: 15, fontWeight: '800' },
   noticeBtnSecondary: { backgroundColor: '#1E2128', paddingVertical: 13, borderRadius: 13, alignItems: 'center', borderWidth: 1, borderColor: '#383D46', marginBottom: 14 },
-  noticeBtnSecondaryText: { color: '#4ADE80', fontSize: 14, fontWeight: '700' },
+  noticeBtnSecondaryText: { color: '#8FBF83', fontSize: 14, fontWeight: '700' },
   checkboxContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 14 },
   checkboxBox: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: '#646B76', marginRight: 10, justifyContent: 'center', alignItems: 'center' },
-  checkboxChecked: { backgroundColor: '#C7FF4D', borderColor: '#C7FF4D' },
+  checkboxChecked: { backgroundColor: '#B8D96A', borderColor: '#B8D96A' },
   checkboxCheck: { color: '#0C0D10', fontSize: 13, fontWeight: '800' },
   checkboxLabel: { color: '#AAB1BB', fontSize: 13 },
   noticeDismiss: { alignItems: 'center', paddingVertical: 6 },
   noticeDismissText: { color: '#969DA8', fontSize: 13, fontWeight: '600' },
 
-  // ---------- chat canvas & hero ----------
-  chatScrollContent: { padding: 18, paddingBottom: 24 },
-  emptyChat: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 24 },
-  heroHalo: { width: 96, height: 96, borderRadius: 48, borderWidth: 1, borderColor: '#4A515B', justifyContent: 'center', alignItems: 'center', marginBottom: 18 },
-  heroOrb: { width: 68, height: 68, borderRadius: 34, backgroundColor: '#22262E', borderWidth: 1, borderColor: '#5C6B35', justifyContent: 'center', alignItems: 'center' },
-  emptyLogo: { fontSize: 32, color: '#C7FF4D' },
-  heroBrand: { color: '#F5F7FA', fontSize: 36, fontWeight: '900', letterSpacing: -1.2, marginBottom: 6 },
-  emptyChatText: { color: '#CDD2DA', fontSize: 16, fontWeight: '500', marginBottom: 16, textAlign: 'center' },
-  trustStrip: { alignItems: 'center', backgroundColor: '#16191E', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 14, borderWidth: 1, borderColor: '#2C3038', marginBottom: 14 },
-  trustText: { color: '#C7FF4D', fontSize: 12, fontWeight: '700', letterSpacing: 0.3, textAlign: 'center', marginBottom: 3 },
-  trustSub: { color: '#969DA8', fontSize: 11, fontWeight: '500', textAlign: 'center' },
-  demoBannerWrap: { alignItems: 'center', marginBottom: 18 },
-  demoPill: { backgroundColor: '#0E1A14', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, borderWidth: 1, borderColor: '#1E4D31', marginBottom: 8 },
-  demoPillText: { color: '#4ADE80', fontSize: 13, fontWeight: '800' },
-  heroSecondaryCta: { paddingVertical: 4 },
-  heroSecondaryCtaText: { color: '#C7FF4D', fontSize: 13, fontWeight: '600' },
-  starterGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, width: '100%', maxWidth: 560 },
-  starterCard: { backgroundColor: '#1A1D23', padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#30343D', width: '47%', minWidth: 150 },
-  starterIconTile: { width: 30, height: 30, borderRadius: 9, backgroundColor: '#22262E', justifyContent: 'center', alignItems: 'center', marginBottom: 8 },
-  starterIcon: { color: '#DFFF80', fontSize: 14, fontWeight: '800' },
-  starterTitle: { color: '#F5F7FA', fontSize: 13, fontWeight: '700', marginBottom: 2 },
-  starterSub: { color: '#969DA8', fontSize: 11 },
-  surpriseWrap: { alignItems: 'center', marginTop: 16 },
-  surpriseButton: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#22262E', borderWidth: 1, borderColor: '#5C6B35', borderRadius: 22, paddingVertical: 10, paddingHorizontal: 17 },
-  surpriseDice: { fontSize: 17 },
-  surpriseButtonText: { color: '#DFFF80', fontSize: 13, fontWeight: '800' },
-  surpriseArrow: { color: '#C7FF4D', fontSize: 14, fontWeight: '700', marginLeft: 2 },
-  surpriseHint: { color: '#858C98', fontSize: 11, marginTop: 7, textAlign: 'center' },
-  heroFooterLinks: { flexDirection: 'row', alignItems: 'center', marginTop: 18, gap: 10 },
-  footerLinkBtn: { paddingVertical: 4, paddingHorizontal: 6 },
-  footerLinkText: { color: '#858C98', fontSize: 12, fontWeight: '600' },
-  footerDot: { color: '#555B65', fontSize: 12 },
+  // ---------- chat canvas & welcome ----------
+  chatScrollContent: { paddingHorizontal: 24, paddingVertical: 20, paddingBottom: 28 },
+  emptyChat: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', width: '100%', paddingHorizontal: 12, paddingVertical: 28 },
+  heroBrand: { color: '#F0F1F4', fontSize: 32, fontWeight: '700', letterSpacing: -0.9, marginBottom: 6, textAlign: 'center' },
+  heroBrandNarrow: { fontSize: 27, letterSpacing: -0.6 },
+  emptyChatText: { color: '#AEB3BC', fontSize: 14, lineHeight: 21, fontWeight: '400', marginBottom: 14, textAlign: 'center', maxWidth: 500 },
+  heroStatusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 7, marginBottom: 24, paddingHorizontal: 4 },
+  heroStatusDot: { width: 7, height: 7, borderRadius: 4 },
+  heroStatusText: { color: '#969CA6', fontSize: 11, fontWeight: '500' },
+  heroStatusDivider: { color: '#555B64', fontSize: 12 },
+  heroStatusAction: { color: '#C7DF8B', fontSize: 11, fontWeight: '600' },
+  starterSection: { width: '100%', maxWidth: 640 },
+  starterSectionHeading: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, marginBottom: 10, paddingHorizontal: 2 },
+  starterSectionTitle: { color: '#D9DCE2', fontSize: 13, fontWeight: '600' },
+  starterSectionHint: { color: '#777F8A', fontSize: 11 },
+  starterGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, width: '100%' },
+  starterCard: { backgroundColor: '#13161B', paddingHorizontal: 15, paddingVertical: 13, borderRadius: 12, borderWidth: 1, borderColor: '#282D35', width: '48%', minWidth: 0, maxWidth: 320, flexGrow: 1 },
+  starterCardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 11 },
+  starterIcon: { color: '#B8D96A', fontSize: 13, fontWeight: '700', fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
+  starterCardArrow: { color: '#68717C', fontSize: 13 },
+  starterTitle: { color: '#E3E5E9', fontSize: 13, fontWeight: '600', marginBottom: 3 },
+  starterSub: { color: '#89909A', fontSize: 11, lineHeight: 16 },
+  surpriseButton: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'transparent', borderWidth: 1, borderColor: '#2B3038', borderRadius: 10, paddingVertical: 9, paddingHorizontal: 13, marginTop: 16 },
+  surpriseDice: { color: '#9EA5AF', fontSize: 16 },
+  surpriseButtonText: { color: '#B8BDC6', fontSize: 12, fontWeight: '600' },
+  heroFooterLinks: { flexDirection: 'row', alignItems: 'center', marginTop: 16, gap: 10 },
+  footerLinkBtn: { paddingVertical: 5, paddingHorizontal: 4 },
+  footerLinkText: { color: '#747C87', fontSize: 11, fontWeight: '500' },
+  footerDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: '#555B64' },
 
   // ---------- live agent activity ----------
-  agentActivityCard: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#15181D', padding: 13, borderRadius: 16, borderWidth: 1, borderColor: '#353B45', marginVertical: 9, maxWidth: '100%' },
-  agentActivityGlyphWrap: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#242B20', borderWidth: 1, borderColor: '#526334', alignItems: 'center', justifyContent: 'center' },
-  agentActivityGlyph: { color: '#C7FF4D', fontSize: 20, fontWeight: '900' },
+  agentActivityCard: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: '#12151A', paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: '#292E36', marginVertical: 9, maxWidth: '100%' },
+  agentActivityDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#B8D96A', marginTop: 4 },
   agentActivityBody: { flex: 1, minWidth: 0 },
   agentActivityTopline: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 3 },
-  agentActivityLabel: { color: '#C7FF4D', fontSize: 9, fontWeight: '900', letterSpacing: 1 },
-  agentActivityTime: { color: '#7F8793', fontSize: 10, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  agentActivityStatus: { color: '#F5F7FA', fontSize: 13, fontWeight: '700', lineHeight: 18 },
-  agentActivityHint: { color: '#8B929E', fontSize: 10, marginTop: 2 },
+  agentActivityLabel: { color: '#AEB5BF', fontSize: 11, fontWeight: '600' },
+  agentActivityTime: { color: '#7F8793', fontSize: 10, fontWeight: '500', fontVariant: ['tabular-nums'] },
+  agentActivityStatus: { color: '#E1E4E8', fontSize: 13, fontWeight: '500', lineHeight: 19 },
   agentStreamStatus: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 8, paddingVertical: 5 },
-  agentStreamDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#C7FF4D' },
+  agentStreamDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#B8D96A' },
   agentStreamText: { color: '#AEB5C0', fontSize: 11, fontWeight: '600' },
 
   // ---------- messages ----------
@@ -663,17 +663,17 @@ const styles = StyleSheet.create({
   userMsg: { backgroundColor: '#23272E', padding: 15, borderRadius: 20, borderBottomRightRadius: 6, borderWidth: 1, borderColor: '#4A515B', maxWidth: '100%', overflow: 'hidden' },
   userMsgText: { color: '#F5F7FA', fontSize: 15, lineHeight: 23, flexShrink: 1, ...(Platform.OS === 'web' ? { overflowWrap: 'anywhere', wordBreak: 'break-word' } : {}) },
   expandBtn: { marginTop: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: '#4A515B' },
-  expandBtnText: { color: '#C7FF4D', fontSize: 12, fontWeight: '700' },
-  editingBubble: { borderColor: '#C7FF4D', backgroundColor: '#282D24' },
+  expandBtnText: { color: '#B8D96A', fontSize: 12, fontWeight: '700' },
+  editingBubble: { borderColor: '#B8D96A', backgroundColor: '#282D24' },
   editTrigger: { paddingTop: 5, paddingHorizontal: 6 },
   editTriggerText: { color: '#858C98', fontSize: 12, fontWeight: '600' },
   editingBanner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#20242B', paddingHorizontal: 18, paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#455035' },
-  editingBannerText: { color: '#C7FF4D', fontSize: 12, fontWeight: '600' },
+  editingBannerText: { color: '#B8D96A', fontSize: 12, fontWeight: '600' },
   editingCancelText: { color: '#F5F7FA', fontSize: 12, fontWeight: '700' },
   aiMsg: { alignSelf: 'stretch', flexDirection: 'row', marginVertical: 10 },
   aiAvatarColumn: { width: 30, alignItems: 'center', paddingTop: 1 },
   aiAvatar: { width: 26, height: 26, borderRadius: 9, backgroundColor: '#22262E', borderWidth: 1, borderColor: '#5C6B35', justifyContent: 'center', alignItems: 'center' },
-  aiAvatarGlyph: { color: '#DFFF80', fontSize: 12, fontWeight: '700' },
+  aiAvatarGlyph: { color: '#D5E79B', fontSize: 12, fontWeight: '700' },
   aiMsgBody: { flex: 1, minWidth: 0, paddingHorizontal: 4 },
   msgText: { color: '#E2E5EA', fontSize: 15.5, lineHeight: 25 },
   mdHeading: { color: '#F5F7FA', fontSize: 18, fontWeight: '800', marginTop: 8, marginBottom: 4, letterSpacing: -0.2 },
@@ -685,7 +685,7 @@ const styles = StyleSheet.create({
   sourcesWrap: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#2A2E36' },
   sourcesLabel: { color: '#969DA8', fontSize: 10, fontWeight: '800', letterSpacing: 1, marginBottom: 8 },
   sourcePill: { backgroundColor: '#22262E', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, borderWidth: 1, borderColor: '#4A515B', maxWidth: 190 },
-  sourcePillText: { color: '#C7FF4D', fontSize: 12, fontWeight: '600' },
+  sourcePillText: { color: '#B8D96A', fontSize: 12, fontWeight: '600' },
 
   // ---------- file & code cards ----------
   fileCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1A1D23', borderRadius: 16, padding: 12, marginVertical: 10, borderWidth: 1, borderColor: '#30343D', borderLeftWidth: 4 },
@@ -699,7 +699,7 @@ const styles = StyleSheet.create({
   codeHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#16191E', borderBottomWidth: 1, borderBottomColor: '#2A2E36' },
   codeLang: { color: '#AAB1BB', fontSize: 11, fontWeight: '800', flex: 1, marginRight: 8, letterSpacing: 0.6 },
   copyBtn: { paddingVertical: 5, paddingHorizontal: 9, borderRadius: 8, backgroundColor: '#22262E', borderWidth: 1, borderColor: '#383D46' },
-  saveBtnText: { color: '#C7FF4D', fontSize: 12, fontWeight: '700' },
+  saveBtnText: { color: '#B8D96A', fontSize: 12, fontWeight: '700' },
   copyBtnText: { color: '#CDD2DA', fontSize: 12, fontWeight: '600' },
   codeScroll: { padding: 14 },
   codeText: { color: '#D5D9E0', fontSize: 13.5, lineHeight: 21, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
@@ -712,11 +712,11 @@ const styles = StyleSheet.create({
   previewFileTitle: { flex: 1, color: '#F5F7FA', fontSize: 14, fontWeight: '700', marginRight: 10 },
   previewActionBtn: { backgroundColor: '#1E2128', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: '#383D46' },
   previewActionTxt: { color: '#CDD2DA', fontSize: 12, fontWeight: '700' },
-  previewActionPrimary: { backgroundColor: '#C7FF4D', borderWidth: 1, borderColor: '#C7FF4D' },
+  previewActionPrimary: { backgroundColor: '#B8D96A', borderWidth: 1, borderColor: '#B8D96A' },
   previewActionPrimaryTxt: { color: '#0C0D10', fontSize: 12, fontWeight: '800' },
   previewTabBar: { flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: '#0C0D10', borderBottomWidth: 1, borderBottomColor: '#2A2E36' },
   previewTabPill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, backgroundColor: '#1E2128', borderWidth: 1, borderColor: '#383D46' },
-  previewTabActive: { backgroundColor: '#C7FF4D', borderColor: '#C7FF4D' },
+  previewTabActive: { backgroundColor: '#B8D96A', borderColor: '#B8D96A' },
   previewTabTxt: { color: '#CDD2DA', fontSize: 12, fontWeight: '700' },
   codeLineRow: { flexDirection: 'row', alignItems: 'flex-start' },
   lineNum: { width: 34, color: '#646B76', fontSize: 12, lineHeight: 21, textAlign: 'right', paddingRight: 10, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
@@ -729,33 +729,33 @@ const styles = StyleSheet.create({
   previewLabel: { color: '#CDD2DA', fontSize: 12, fontWeight: '600', marginRight: 8 },
   removeAttBtn: { padding: 4 },
   removeAttText: { color: '#969DA8', fontSize: 14, fontWeight: 'bold' },
-  inputOuter: { borderTopWidth: 1, borderTopColor: '#2A2E36', backgroundColor: '#0C0D10' },
-  agentModeToolbar: { paddingHorizontal: 14, paddingTop: 11, paddingBottom: 2 },
+  inputOuter: { borderTopWidth: 1, borderTopColor: '#252931', backgroundColor: '#0B0D10' },
+  agentModeToolbar: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 3 },
   agentModeHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  agentModeLabel: { color: '#8B929E', fontSize: 9, fontWeight: '900', letterSpacing: 1.1 },
-  agentModeHint: { color: '#7F8793', fontSize: 10, fontWeight: '600', flexShrink: 1, marginLeft: 8, textAlign: 'right' },
-  agentModeChoices: { flexDirection: 'row', gap: 7 },
-  agentModeChip: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 34, borderRadius: 11, backgroundColor: '#171A20', borderWidth: 1, borderColor: '#30353F', paddingHorizontal: 8 },
-  agentModeChipOn: { backgroundColor: '#C7FF4D', borderColor: '#C7FF4D' },
-  agentModeChipIcon: { color: '#AEB5C0', fontSize: 12, fontWeight: '800' },
-  agentModeChipIconOn: { color: '#0C0D10' },
-  agentModeChipText: { color: '#AEB5C0', fontSize: 11, fontWeight: '700' },
-  agentModeChipTextOn: { color: '#0C0D10', fontWeight: '900' },
-  inputContainer: { flexDirection: 'row', alignItems: 'center', padding: 14, paddingBottom: 18 },
-  inputContainerNarrow: { padding: 10, paddingBottom: 12 },
-  iconBtn: { width: 40, height: 40, borderRadius: 14, backgroundColor: '#1E2128', justifyContent: 'center', alignItems: 'center', marginRight: 6, borderWidth: 1, borderColor: '#30343D', flexShrink: 0, position: 'relative' },
-  iconBtnNarrow: { width: 34, height: 34, borderRadius: 12, marginRight: 4 },
-  iconBtnOn: { backgroundColor: '#22262E', borderColor: '#5C6B35' },
-  webBtnOn: { backgroundColor: '#22262E', borderColor: '#5C6B35' },
-  iconBtnDot: { position: 'absolute', top: -3, right: -3, width: 9, height: 9, borderRadius: 5, backgroundColor: '#4ADE80', borderWidth: 1.5, borderColor: '#0C0D10' },
+  agentModeLabel: { color: '#A6ACB6', fontSize: 11, fontWeight: '600' },
+  agentModeHint: { color: '#747C87', fontSize: 10, fontWeight: '500', flexShrink: 1, marginLeft: 8, textAlign: 'right' },
+  agentModeChoices: { flexDirection: 'row', gap: 8 },
+  agentModeChip: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 40, borderRadius: 10, backgroundColor: '#12151A', borderWidth: 1, borderColor: '#282D35', paddingHorizontal: 10 },
+  agentModeChipOn: { backgroundColor: '#1B2117', borderColor: '#667B42' },
+  agentModeChipIcon: { color: '#969DA7', fontSize: 12, fontWeight: '700' },
+  agentModeChipIconOn: { color: '#C8DF91' },
+  agentModeChipText: { color: '#AEB4BD', fontSize: 12, fontWeight: '500' },
+  agentModeChipTextOn: { color: '#DBE8C0', fontWeight: '600' },
+  inputContainer: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, paddingTop: 10, paddingBottom: 14 },
+  inputContainerNarrow: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 10 },
+  iconBtn: { width: 40, height: 40, borderRadius: 11, backgroundColor: '#14171C', justifyContent: 'center', alignItems: 'center', marginRight: 7, borderWidth: 1, borderColor: '#2B3038', flexShrink: 0, position: 'relative' },
+  iconBtnNarrow: { width: 40, height: 40, borderRadius: 11, marginRight: 5 },
+  iconBtnOn: { backgroundColor: '#1B2117', borderColor: '#667B42' },
+  webBtnOn: { backgroundColor: '#1B2117', borderColor: '#667B42' },
+  iconBtnDot: { position: 'absolute', top: -3, right: -3, width: 9, height: 9, borderRadius: 5, backgroundColor: '#8FBF83', borderWidth: 1.5, borderColor: '#0C0D10' },
   iconBtnGlyph: { fontSize: 16 },
-  input: { flex: 1, backgroundColor: '#1E2128', color: '#F5F7FA', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 22, fontSize: 15.5, borderWidth: 1, borderColor: '#383D46', minWidth: 0, flexShrink: 1 },
-  inputNarrow: { paddingHorizontal: 13, paddingVertical: 10, fontSize: 14.5, borderRadius: 18 },
-  sendBtn: { marginLeft: 6, backgroundColor: '#C7FF4D', width: 44, height: 44, borderRadius: 15, justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
-  sendBtnNarrow: { marginLeft: 4, width: 40, height: 40, borderRadius: 13 },
-  sendBtnIdle: { backgroundColor: '#22262E', borderWidth: 1, borderColor: '#383D46' },
+  input: { flex: 1, backgroundColor: '#14171C', color: '#F0F1F4', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12, fontSize: 15, borderWidth: 1, borderColor: '#2B3038', minWidth: 0, flexShrink: 1 },
+  inputNarrow: { paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, borderRadius: 11 },
+  sendBtn: { marginLeft: 7, backgroundColor: '#B8D96A', width: 42, height: 42, borderRadius: 11, justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
+  sendBtnNarrow: { marginLeft: 5, width: 40, height: 40, borderRadius: 11 },
+  sendBtnIdle: { backgroundColor: '#1A1E24', borderWidth: 1, borderColor: '#30353D' },
   sendBtnStop: { backgroundColor: '#2A1416', borderWidth: 1, borderColor: '#5C2424' },
-  sendBtnEdit: { backgroundColor: '#C7FF4D' },
+  sendBtnEdit: { backgroundColor: '#B8D96A' },
   sendTxt: { fontSize: 22, fontWeight: '800', color: '#0C0D10' },
   sendTxtStop: { color: '#FF6B6F', fontSize: 14, fontWeight: '800' }
 });
@@ -774,7 +774,7 @@ const renderFormattedInline = (str, baseStyle) => {
           const url = piece.replace(/[),.;:!?\]]+$/, '');
           return (
             <React.Fragment key={j}>
-              <Text style={{ color: '#C7FF4D', textDecorationLine: 'underline' }} onPress={() => Linking.openURL(url)}>{url}</Text>
+              <Text style={{ color: '#B8D96A', textDecorationLine: 'underline' }} onPress={() => Linking.openURL(url)}>{url}</Text>
               {piece.slice(url.length)}
             </React.Fragment>
           );
@@ -797,81 +797,67 @@ const renderRichText = (block) => {
 };
 
 // ===== components/EmptyHero =====
-const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCredits }) => {
-  const pulse = useRef(new Animated.Value(0.6)).current;
-  const scale = useRef(new Animated.Value(1)).current;
+const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCredits, isNarrow }) => {
   const fadeUp = useRef(new Animated.Value(0)).current;
-  const translateY = useRef(new Animated.Value(16)).current;
-  const diceSpin = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(8)).current;
   const lastSurpriseIndex = useRef(-1);
 
   const dealSurprise = () => {
     const { index, prompt } = pickSurprisePrompt(Math.random, lastSurpriseIndex.current);
     lastSurpriseIndex.current = index;
-    diceSpin.setValue(0);
-    Animated.timing(diceSpin, { toValue: 1, duration: 360, useNativeDriver: true }).start(() => diceSpin.setValue(0));
     onSelectPrompt(prompt);
   };
 
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(fadeUp, { toValue: 1, duration: 520, useNativeDriver: true }),
-      Animated.timing(translateY, { toValue: 0, duration: 520, useNativeDriver: true }),
-      Animated.loop(Animated.parallel([
-        Animated.sequence([
-          Animated.timing(pulse, { toValue: 1, duration: 1900, useNativeDriver: true }),
-          Animated.timing(pulse, { toValue: 0.6, duration: 1900, useNativeDriver: true })
-        ]),
-        Animated.sequence([
-          Animated.timing(scale, { toValue: 1.06, duration: 1900, useNativeDriver: true }),
-          Animated.timing(scale, { toValue: 1, duration: 1900, useNativeDriver: true })
-        ])
-      ]))
+      Animated.timing(fadeUp, { toValue: 1, duration: 240, useNativeDriver: true }),
+      Animated.timing(translateY, { toValue: 0, duration: 240, useNativeDriver: true })
     ]).start();
   }, []);
 
   return (
     <Animated.View style={[styles.emptyChat, { opacity: fadeUp, transform: [{ translateY }] }]}>
-      <View style={styles.heroHalo}>
-        <Animated.View style={[styles.heroOrb, { opacity: pulse, transform: [{ scale }] }]}>
-          <Text style={styles.emptyLogo}>✧</Text>
-        </Animated.View>
-      </View>
-      <Text style={styles.heroBrand}>Tessarc</Text>
-      <Text style={styles.emptyChatText}>Give it a goal. Build, research, and refine with an agent.</Text>
-      <View style={styles.trustStrip}>
-        <Text style={styles.trustText}>BUILD · RESEARCH · REFINE</Text>
-        <Text style={styles.trustSub}>Your keys stay on this device · choose your model</Text>
-      </View>
-      {!hasKey && (
-        <View style={styles.demoBannerWrap}>
-          <View style={styles.demoPill}><Text style={styles.demoPillText}>⚡ Free Demo — {demoCredits} messages left</Text></View>
-          <TouchableOpacity style={styles.heroSecondaryCta} onPress={onOpenSettings} activeOpacity={0.8} accessibilityLabel="Connect your own API key">
-            <Text style={styles.heroSecondaryCtaText}>Or connect your own free key →</Text>
+      <Text style={[styles.heroBrand, isNarrow && styles.heroBrandNarrow]}>What are you working on?</Text>
+      <Text style={styles.emptyChatText}>Build something, solve a problem, or explore an idea.</Text>
+
+      <View style={styles.heroStatusRow}>
+        <View style={[styles.heroStatusDot, { backgroundColor: hasKey ? '#8DBA76' : '#B7D96B' }]} />
+        <Text style={styles.heroStatusText}>{hasKey ? 'Provider key connected on this device' : `Free demo · ${demoCredits} messages remaining`}</Text>
+        {!hasKey && <Text style={styles.heroStatusDivider}>·</Text>}
+        {!hasKey && (
+          <TouchableOpacity onPress={onOpenSettings} activeOpacity={0.75} accessibilityLabel="Add a provider key in settings">
+            <Text style={styles.heroStatusAction}>Add a key</Text>
           </TouchableOpacity>
+        )}
+      </View>
+
+      <View style={styles.starterSection}>
+        <View style={styles.starterSectionHeading}>
+          <Text style={styles.starterSectionTitle}>Start with a template</Text>
+          <Text style={styles.starterSectionHint}>Choose one to edit before sending</Text>
         </View>
-      )}
-      <View style={styles.starterGrid}>
-        {STARTER_PROMPTS.map((item, idx) => (
-          <TouchableOpacity key={idx} style={styles.starterCard} onPress={() => onSelectPrompt(item)} activeOpacity={0.8} accessibilityLabel={`${item.title} starter prompt`}>
-            <View style={styles.starterIconTile}><Text style={styles.starterIcon}>{item.icon}</Text></View>
-            <Text style={styles.starterTitle}>{item.title}</Text>
-            <Text style={styles.starterSub}>{item.sub}</Text>
-          </TouchableOpacity>
-        ))}
+        <View style={styles.starterGrid}>
+          {STARTER_PROMPTS.map((item, idx) => (
+            <TouchableOpacity key={idx} style={styles.starterCard} onPress={() => onSelectPrompt(item)} activeOpacity={0.82} accessibilityLabel={`${item.title} starter prompt`}>
+              <View style={styles.starterCardTop}>
+                <Text style={styles.starterIcon}>{item.icon}</Text>
+                <Text style={styles.starterCardArrow}>↗</Text>
+              </View>
+              <Text style={styles.starterTitle}>{item.title}</Text>
+              <Text style={styles.starterSub}>{item.sub}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
       </View>
-      <View style={styles.surpriseWrap}>
-        <TouchableOpacity onPress={dealSurprise} style={styles.surpriseButton} activeOpacity={0.8} accessibilityLabel="Deal me a fun prompt">
-          <Animated.Text style={[styles.surpriseDice, { transform: [{ rotate: diceSpin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }]}>🎲</Animated.Text>
-          <Text style={styles.surpriseButtonText}>Surprise me</Text>
-          <Text style={styles.surpriseArrow}>↗</Text>
-        </TouchableOpacity>
-        <Text style={styles.surpriseHint}>A fresh idea, ready to tweak before you send</Text>
-      </View>
+
+      <TouchableOpacity onPress={dealSurprise} style={styles.surpriseButton} activeOpacity={0.78} accessibilityLabel="Suggest a random prompt">
+        <Text style={styles.surpriseDice}>↻</Text>
+        <Text style={styles.surpriseButtonText}>Suggest something unexpected</Text>
+      </TouchableOpacity>
       <View style={styles.heroFooterLinks}>
-        <TouchableOpacity onPress={onOpenInfo} style={styles.footerLinkBtn} accessibilityLabel="Privacy and formats info"><Text style={styles.footerLinkText}>ⓘ Privacy & Formats</Text></TouchableOpacity>
-        <Text style={styles.footerDot}>•</Text>
-        <TouchableOpacity onPress={() => Linking.openURL(GITHUB_URL)} style={styles.footerLinkBtn} accessibilityLabel="Open source on GitHub"><Text style={styles.footerLinkText}>Open Source (GitHub) ↗</Text></TouchableOpacity>
+        <TouchableOpacity onPress={onOpenInfo} style={styles.footerLinkBtn} accessibilityLabel="Privacy and formats info"><Text style={styles.footerLinkText}>Privacy & formats</Text></TouchableOpacity>
+        <View style={styles.footerDot} />
+        <TouchableOpacity onPress={() => Linking.openURL(GITHUB_URL)} style={styles.footerLinkBtn} accessibilityLabel="Open source on GitHub"><Text style={styles.footerLinkText}>Open source</Text></TouchableOpacity>
       </View>
     </Animated.View>
   );
@@ -879,33 +865,27 @@ const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCre
 
 // ===== components/ThinkingIndicator =====
 const ThinkingIndicator = ({ statusText, webActive, agentMode }) => {
-  const spin = useRef(new Animated.Value(0)).current;
   const startedAt = useRef(Date.now()).current;
   const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
-    const animation = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 2200, useNativeDriver: true }));
-    animation.start();
     const timer = setInterval(() => setElapsed(Math.floor((Date.now() - startedAt) / 1000)), 1000);
-    return () => { animation.stop(); clearInterval(timer); };
+    return () => clearInterval(timer);
   }, []);
 
   const duration = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`;
-  const modeLabel = agentMode === 'build' ? 'BUILD AGENT' : (webActive ? 'RESEARCH AGENT' : 'TESSARC AGENT');
-  const activity = statusText || (agentMode === 'build' ? 'Preparing your implementation…' : webActive ? 'Finding and checking sources…' : 'Choosing the next step…');
+  const modeLabel = agentMode === 'build' ? 'Build' : (webActive ? 'Research' : 'Assistant');
+  const activity = statusText || (agentMode === 'build' ? 'Preparing your implementation…' : webActive ? 'Finding and checking sources…' : 'Working on your request…');
 
   return (
     <View style={styles.agentActivityCard} accessibilityLiveRegion="polite">
-      <View style={styles.agentActivityGlyphWrap}>
-        <Animated.Text style={[styles.agentActivityGlyph, { transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }]}>✦</Animated.Text>
-      </View>
+      <View style={styles.agentActivityDot} />
       <View style={styles.agentActivityBody}>
         <View style={styles.agentActivityTopline}>
-          <Text style={styles.agentActivityLabel}>{modeLabel} · ACTIVE</Text>
+          <Text style={styles.agentActivityLabel}>{modeLabel} · in progress</Text>
           <Text style={styles.agentActivityTime}>{duration}</Text>
         </View>
         <Text style={styles.agentActivityStatus}>{activity}</Text>
-        <Text style={styles.agentActivityHint}>Live task step · updates as work progresses</Text>
       </View>
     </View>
   );
@@ -923,8 +903,8 @@ const FileCard = ({ filename, content, onPreview }) => {
   const lines = content.split('\n').length;
   const kb = Math.max(0.1, (content.length / 1024)).toFixed(1);
   const tint = isWeb
-    ? { bar: '#4ADE80', bg: '#0E1A14', border: '#1E4D31', text: '#4ADE80' }
-    : { bar: '#C7FF4D', bg: '#22262E', border: '#5C6B35', text: '#C7FF4D' };
+    ? { bar: '#8FBF83', bg: '#0E1A14', border: '#1E4D31', text: '#8FBF83' }
+    : { bar: '#B8D96A', bg: '#22262E', border: '#5C6B35', text: '#B8D96A' };
 
   return (
     <TouchableOpacity style={[styles.fileCard, { borderLeftColor: tint.bar }]} onPress={onPreview} activeOpacity={0.8} accessibilityLabel={`Open ${filename}`}>
@@ -1057,7 +1037,7 @@ const MessageItem = memo(({ item, index, isEditing, showEditBtn, canRetry, onSta
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {item.sources.map((s, idx) => (
                 <TouchableOpacity key={idx} style={styles.sourcePill} onPress={() => Linking.openURL(s.url)} activeOpacity={0.7} accessibilityLabel={`Open source ${s.domain}`}>
-                  <Text style={styles.sourcePillText} numberOfLines={1}>🌐 {s.domain} ↗</Text>
+                  <Text style={styles.sourcePillText} numberOfLines={1}>{s.domain} ↗</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -1112,7 +1092,7 @@ const PluginsScreen = ({ containerStyle, plugins, updatePlugin, onBack }) => {
                 <View style={{ flex: 1, marginLeft: 12, minWidth: 0 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <Text style={styles.pluginName}>{plugin.name}</Text>
-                    <View style={[styles.statusDot, { backgroundColor: isConnected ? '#4ADE80' : '#5A564C' }]} />
+                    <View style={[styles.statusDot, { backgroundColor: isConnected ? '#8FBF83' : '#5A564C' }]} />
                   </View>
                   <Text style={styles.pluginDesc}>{plugin.desc}</Text>
                 </View>
@@ -1329,7 +1309,6 @@ export default function App() {
   const listFade = useRef(new Animated.Value(1)).current;
 
   const { width: windowWidth } = useWindowDimensions();
-  const isDesktop = Platform.OS === 'web' && windowWidth >= 1120;
   const isNarrow = windowWidth < 520;
   const containerStyle = [
     styles.container,
@@ -1357,6 +1336,12 @@ export default function App() {
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
       document.title = 'Tessarc — Multi-Model AI Workspace';
+      if (!document.getElementById('tessarc-web-shell-style')) {
+        const style = document.createElement('style');
+        style.id = 'tessarc-web-shell-style';
+        style.textContent = `html, body, #root { height: 100%; min-height: 100%; margin: 0; overflow: hidden; } @supports (height: 100dvh) { html, body, #root { height: 100dvh; min-height: 100dvh; } } body { overscroll-behavior: none; } * { box-sizing: border-box; } [role="button"]:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #B8D96A; outline-offset: 2px; }`;
+        document.head.appendChild(style);
+      }
     }
     (async () => {
       try {
@@ -1940,12 +1925,16 @@ export default function App() {
     <SafeAreaView style={containerStyle}>
       <StatusBar barStyle="light-content" backgroundColor="#0C0D10" />
       <View style={styles.header}>
-        <View style={styles.headerInner}>
-          <TouchableOpacity onPress={openMenu} style={styles.headerActionBtn} activeOpacity={0.7} accessibilityLabel="Open menu">
-            <Text style={styles.headerActionGlyph}>☰</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={openModelSheet} style={styles.modelBtn} activeOpacity={0.8} accessibilityLabel="Change model">
-            <View style={[styles.liveDot, { backgroundColor: selectedModel.free ? '#4ADE80' : '#C7FF4D' }]} />
+        <View style={[styles.headerInner, isNarrow && styles.headerInnerNarrow]}>
+          <View style={styles.headerBrandCluster}>
+            <TouchableOpacity onPress={openMenu} style={styles.headerActionBtn} activeOpacity={0.7} accessibilityLabel="Open chat history and settings">
+              <Text style={styles.headerActionGlyph}>☰</Text>
+            </TouchableOpacity>
+            <View style={styles.headerBrandMark}><Text style={styles.headerBrandMarkText}>T</Text></View>
+            {!isNarrow && <Text style={styles.headerBrandText}>Tessarc</Text>}
+          </View>
+          <TouchableOpacity onPress={openModelSheet} style={[styles.modelBtn, { maxWidth: Math.max(136, Math.min(360, windowWidth - (isNarrow ? 208 : 220))) }]} activeOpacity={0.8} accessibilityLabel="Change model">
+            <View style={[styles.liveDot, { backgroundColor: selectedModel.free ? '#8DBA76' : '#B8D96A' }]} />
             <Text style={styles.modelBtnText} numberOfLines={1}>{selectedModel.name}</Text>
             <Text style={styles.modelBtnChevron}>▾</Text>
           </TouchableOpacity>
@@ -1991,7 +1980,7 @@ export default function App() {
               </View>
             </View>
             <TouchableOpacity style={styles.noticeBtnSecondary} onPress={() => Linking.openURL(GITHUB_URL)} activeOpacity={0.7} accessibilityLabel="Inspect source code on GitHub">
-              <Text style={[styles.noticeBtnSecondaryText, { color: '#C7FF4D' }]}>Inspect Source Code on GitHub ↗</Text>
+              <Text style={[styles.noticeBtnSecondaryText, { color: '#B8D96A' }]}>Inspect Source Code on GitHub ↗</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.noticeBtnPrimary} onPress={() => setShowInfoModal(false)} activeOpacity={0.8} accessibilityLabel="Close About Tessarc modal">
               <Text style={styles.noticeBtnPrimaryText}>Got it</Text>
@@ -2186,7 +2175,7 @@ export default function App() {
         </View>
       </Modal>
 
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, minHeight: 0 }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined} style={{ flex: 1, minHeight: 0 }} keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}>
         <ScrollView
           ref={scrollRef}
           style={{ flex: 1, minHeight: 0 }}
@@ -2201,7 +2190,7 @@ export default function App() {
           keyboardShouldPersistTaps="handled"
         >
           {messages.length === 0 && !isLoading ? (
-            <EmptyHero onSelectPrompt={handleSelectStarter} onOpenSettings={() => setCurrentScreen('settings')} onOpenInfo={() => setShowInfoModal(true)} hasKey={hasAnyKey} demoCredits={demoCredits} />
+            <EmptyHero onSelectPrompt={handleSelectStarter} onOpenSettings={() => setCurrentScreen('settings')} onOpenInfo={() => setShowInfoModal(true)} hasKey={hasAnyKey} demoCredits={demoCredits} isNarrow={isNarrow} />
           ) : (
             messages.map((item, index) => (
               <MessageItem
@@ -2263,9 +2252,9 @@ export default function App() {
         <View style={styles.inputOuter}>
           <View style={[styles.agentModeToolbar, styles.desktopCenter]}>
             <View style={styles.agentModeHeading}>
-              <Text style={styles.agentModeLabel}>AGENT MODE</Text>
+              <Text style={styles.agentModeLabel}>Mode</Text>
               <Text style={styles.agentModeHint} numberOfLines={1}>
-                {agentMode === 'build' ? 'Code-first · preview-ready files' : agentMode === 'research' ? 'Live web · source-backed answers' : 'Auto-picks tools when useful'}
+                {agentMode === 'build' ? 'Implementation focused' : agentMode === 'research' ? 'Use live sources' : 'Choose automatically'}
               </Text>
             </View>
             <View style={styles.agentModeChoices}>
@@ -2289,10 +2278,10 @@ export default function App() {
           </View>
           <View style={[styles.inputContainer, isNarrow && styles.inputContainerNarrow, styles.desktopCenter]}>
             <TouchableOpacity style={[styles.iconBtn, isNarrow && styles.iconBtnNarrow]} onPress={handlePickMedia} activeOpacity={0.7} accessibilityLabel={`Attach images or videos, up to ${MAX_MEDIA_FILES}`}>
-              <Text style={styles.iconBtnGlyph}>📎</Text>
+              <Text style={styles.iconBtnGlyph}>＋</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.iconBtn, isNarrow && styles.iconBtnNarrow, activePluginsCount > 0 && styles.iconBtnOn]} onPress={() => setCurrentScreen('plugins')} activeOpacity={0.7} accessibilityLabel="Open plugins">
-              <Text style={styles.iconBtnGlyph}>🔌</Text>
+              <Text style={styles.iconBtnGlyph}>⌘</Text>
               {activePluginsCount > 0 && <View style={styles.iconBtnDot} />}
             </TouchableOpacity>
             <TouchableOpacity
@@ -2306,14 +2295,14 @@ export default function App() {
               activeOpacity={0.7}
               accessibilityLabel="Toggle live web research"
             >
-              <Text style={styles.iconBtnGlyph}>🌐</Text>
+              <Text style={styles.iconBtnGlyph}>↗</Text>
               {webSearchOn && <View style={styles.iconBtnDot} />}
             </TouchableOpacity>
             <TextInput
               style={[styles.input, isNarrow && styles.inputNarrow]}
               value={inputText}
               onChangeText={setInputText}
-              placeholder={editingIndex !== null ? 'Edit your message...' : agentMode === 'build' ? 'Describe what to build or paste an error…' : agentMode === 'research' ? 'What should I investigate?…' : (hasAnyKey ? 'Ask Tessarc anything...' : `Demo Mode (${demoCredits} left) • Ask anything...`)}
+              placeholder={editingIndex !== null ? 'Edit your message…' : agentMode === 'build' ? (isNarrow ? 'Build or debug…' : 'Describe what to build or paste an error…') : agentMode === 'research' ? (isNarrow ? 'Research…' : 'What should I investigate?…') : (hasAnyKey ? (isNarrow ? 'Message Tessarc…' : 'Ask Tessarc anything…') : (isNarrow ? `Demo · ${demoCredits} left · Ask…` : `Demo mode · ${demoCredits} messages left`))}
               placeholderTextColor="#858C98"
               onSubmitEditing={() => sendMessage()}
               blurOnSubmit={false}
