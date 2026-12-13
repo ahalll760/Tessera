@@ -741,14 +741,17 @@ const styles = StyleSheet.create({
   agentModeChipIconOn: { color: '#C8DF91' },
   agentModeChipText: { color: '#AEB4BD', fontSize: 12, fontWeight: '500' },
   agentModeChipTextOn: { color: '#DBE8C0', fontWeight: '600' },
-  inputContainer: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, paddingTop: 10, paddingBottom: 14 },
-  inputContainerNarrow: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 10 },
-  iconBtn: { width: 40, height: 40, borderRadius: 11, backgroundColor: '#14171C', justifyContent: 'center', alignItems: 'center', marginRight: 7, borderWidth: 1, borderColor: '#2B3038', flexShrink: 0, position: 'relative' },
-  iconBtnNarrow: { width: 40, height: 40, borderRadius: 11, marginRight: 5 },
-  iconBtnOn: { backgroundColor: '#1B2117', borderColor: '#667B42' },
-  webBtnOn: { backgroundColor: '#1B2117', borderColor: '#667B42' },
-  iconBtnDot: { position: 'absolute', top: -3, right: -3, width: 9, height: 9, borderRadius: 5, backgroundColor: '#8FBF83', borderWidth: 1.5, borderColor: '#0C0D10' },
-  iconBtnGlyph: { fontSize: 16 },
+  inputContainer: { flexDirection: 'column', alignItems: 'stretch', paddingHorizontal: 18, paddingTop: 9, paddingBottom: 12 },
+  inputContainerNarrow: { paddingHorizontal: 10, paddingTop: 7, paddingBottom: 9 },
+  composerActionRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 7, marginBottom: 8 },
+  composerActionButton: { minHeight: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 9, backgroundColor: '#12151A', borderWidth: 1, borderColor: '#292E36' },
+  composerActionButtonOn: { backgroundColor: '#1B2117', borderColor: '#667B42' },
+  composerActionIcon: { color: '#B8D96A', fontSize: 13, fontWeight: '600' },
+  composerActionText: { color: '#AEB4BD', fontSize: 11, fontWeight: '500' },
+  composerActionCount: { minWidth: 17, height: 17, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderRadius: 9, backgroundColor: '#252C1E' },
+  composerActionCountText: { color: '#C7DB9A', fontSize: 10, fontWeight: '600' },
+  attachmentCountText: { color: '#747C87', fontSize: 10, fontWeight: '500', marginLeft: 'auto', paddingHorizontal: 4 },
+  composerInputRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   input: { flex: 1, backgroundColor: '#14171C', color: '#F0F1F4', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12, fontSize: 15, borderWidth: 1, borderColor: '#2B3038', minWidth: 0, flexShrink: 1 },
   inputNarrow: { paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, borderRadius: 11 },
   sendBtn: { marginLeft: 7, backgroundColor: '#B8D96A', width: 42, height: 42, borderRadius: 11, justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
@@ -2277,46 +2280,56 @@ export default function App() {
             </View>
           </View>
           <View style={[styles.inputContainer, isNarrow && styles.inputContainerNarrow, styles.desktopCenter]}>
-            <TouchableOpacity style={[styles.iconBtn, isNarrow && styles.iconBtnNarrow]} onPress={handlePickMedia} activeOpacity={0.7} accessibilityLabel={`Attach images or videos, up to ${MAX_MEDIA_FILES}`}>
-              <Text style={styles.iconBtnGlyph}>＋</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.iconBtn, isNarrow && styles.iconBtnNarrow, activePluginsCount > 0 && styles.iconBtnOn]} onPress={() => setCurrentScreen('plugins')} activeOpacity={0.7} accessibilityLabel="Open plugins">
-              <Text style={styles.iconBtnGlyph}>⌘</Text>
-              {activePluginsCount > 0 && <View style={styles.iconBtnDot} />}
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.iconBtn, isNarrow && styles.iconBtnNarrow, webSearchOn && styles.webBtnOn]}
-              onPress={() => {
-                const enabled = !webSearchOn;
-                setWebSearchOn(enabled);
-                if (enabled && agentMode === 'auto') setAgentMode('research');
-                else if (!enabled && agentMode === 'research') setAgentMode('auto');
-              }}
-              activeOpacity={0.7}
-              accessibilityLabel="Toggle live web research"
-            >
-              <Text style={styles.iconBtnGlyph}>↗</Text>
-              {webSearchOn && <View style={styles.iconBtnDot} />}
-            </TouchableOpacity>
-            <TextInput
-              style={[styles.input, isNarrow && styles.inputNarrow]}
-              value={inputText}
-              onChangeText={setInputText}
-              placeholder={editingIndex !== null ? 'Edit your message…' : agentMode === 'build' ? (isNarrow ? 'Build or debug…' : 'Describe what to build or paste an error…') : agentMode === 'research' ? (isNarrow ? 'Research…' : 'What should I investigate?…') : (hasAnyKey ? (isNarrow ? 'Message Tessarc…' : 'Ask Tessarc anything…') : (isNarrow ? `Demo · ${demoCredits} left · Ask…` : `Demo mode · ${demoCredits} messages left`))}
-              placeholderTextColor="#858C98"
-              onSubmitEditing={() => sendMessage()}
-              blurOnSubmit={false}
-              returnKeyType="send"
-            />
-            {isLoading ? (
-              <TouchableOpacity style={[styles.sendBtn, isNarrow && styles.sendBtnNarrow, styles.sendBtnStop]} onPress={stopGeneration} activeOpacity={0.8} accessibilityLabel="Stop generation">
-                <Text style={styles.sendTxtStop}>■</Text>
+            <View style={styles.composerActionRow}>
+              <TouchableOpacity style={styles.composerActionButton} onPress={handlePickMedia} activeOpacity={0.75} accessibilityLabel={`Attach images or videos, up to ${MAX_MEDIA_FILES}`}>
+                <Text style={styles.composerActionIcon}>＋</Text>
+                <Text style={styles.composerActionText}>{isNarrow ? 'Attach' : 'Attach media'}</Text>
               </TouchableOpacity>
-            ) : (
-              <TouchableOpacity style={[styles.sendBtn, isNarrow && styles.sendBtnNarrow, !canSend && styles.sendBtnIdle, editingIndex !== null && styles.sendBtnEdit]} onPress={() => sendMessage()} disabled={!canSend} activeOpacity={0.8} accessibilityLabel={editingIndex !== null ? 'Send edited message' : 'Send message'}>
-                <Text style={[styles.sendTxt, { color: editingIndex !== null ? '#0C0D10' : (canSend ? '#0C0D10' : '#858C98') }]}>{editingIndex !== null ? '✓' : '↑'}</Text>
+              <TouchableOpacity style={[styles.composerActionButton, activePluginsCount > 0 && styles.composerActionButtonOn]} onPress={() => setCurrentScreen('plugins')} activeOpacity={0.75} accessibilityLabel="Open plugins and integrations">
+                <Text style={styles.composerActionIcon}>◇</Text>
+                <Text style={styles.composerActionText}>Plugins</Text>
+                {activePluginsCount > 0 && <View style={styles.composerActionCount}><Text style={styles.composerActionCountText}>{activePluginsCount}</Text></View>}
               </TouchableOpacity>
-            )}
+              <TouchableOpacity
+                style={[styles.composerActionButton, webSearchOn && styles.composerActionButtonOn]}
+                onPress={() => {
+                  const enabled = !webSearchOn;
+                  setWebSearchOn(enabled);
+                  if (enabled && agentMode === 'auto') setAgentMode('research');
+                  else if (!enabled && agentMode === 'research') setAgentMode('auto');
+                }}
+                activeOpacity={0.75}
+                accessibilityLabel={webSearchOn ? 'Turn off web research' : 'Turn on web research'}
+                accessibilityState={{ selected: webSearchOn }}
+              >
+                <Text style={styles.composerActionIcon}>⌕</Text>
+                <Text style={styles.composerActionText}>{isNarrow ? 'Web' : 'Web search'}</Text>
+              </TouchableOpacity>
+              {attachments.length > 0 && (
+                <Text style={styles.attachmentCountText}>{attachments.length} attached</Text>
+              )}
+            </View>
+            <View style={styles.composerInputRow}>
+              <TextInput
+                style={[styles.input, isNarrow && styles.inputNarrow]}
+                value={inputText}
+                onChangeText={setInputText}
+                placeholder={editingIndex !== null ? 'Edit your message…' : agentMode === 'build' ? (isNarrow ? 'Build or debug…' : 'Describe what to build or paste an error…') : agentMode === 'research' ? (isNarrow ? 'Research…' : 'What should I investigate?…') : (hasAnyKey ? (isNarrow ? 'Message Tessarc…' : 'Ask Tessarc anything…') : (isNarrow ? `Demo · ${demoCredits} left · Ask…` : `Demo mode · ${demoCredits} messages left`))}
+                placeholderTextColor="#858C98"
+                onSubmitEditing={() => sendMessage()}
+                blurOnSubmit={false}
+                returnKeyType="send"
+              />
+              {isLoading ? (
+                <TouchableOpacity style={[styles.sendBtn, isNarrow && styles.sendBtnNarrow, styles.sendBtnStop]} onPress={stopGeneration} activeOpacity={0.8} accessibilityLabel="Stop generation">
+                  <Text style={styles.sendTxtStop}>■</Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity style={[styles.sendBtn, isNarrow && styles.sendBtnNarrow, !canSend && styles.sendBtnIdle, editingIndex !== null && styles.sendBtnEdit]} onPress={() => sendMessage()} disabled={!canSend} activeOpacity={0.8} accessibilityLabel={editingIndex !== null ? 'Send edited message' : 'Send message'}>
+                  <Text style={[styles.sendTxt, { color: editingIndex !== null ? '#0C0D10' : (canSend ? '#0C0D10' : '#858C98') }]}>{editingIndex !== null ? '✓' : '↑'}</Text>
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
         </View>
       </KeyboardAvoidingView>
