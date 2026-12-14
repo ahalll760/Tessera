@@ -141,7 +141,7 @@ const createModelCaller = ({
     }
 
     if (isDemoMode) {
-      setThinkingStatus('⚡ Running Free Demo...');
+      setThinkingStatus('Sending request to the free Gemini demo…');
       const res = await fetch('/api/demo', {
         method: 'POST',
         signal: controller.signal,
@@ -236,6 +236,7 @@ const createModelCaller = ({
       }
 
       const endpoint = canStream ? `${gModel}:streamGenerateContent?alt=sse` : `${gModel}:generateContent`;
+      setThinkingStatus(`Sending request to ${selectedModel.name}…`);
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${endpoint}`, {
         method: 'POST',
         signal: controller.signal,
@@ -250,15 +251,10 @@ const createModelCaller = ({
 
       if (canStream && res.body?.getReader) {
         let finishNote = '';
-        let sawThought = false;
         const geminiAnn = [];
         await readSSE(res, (json) => {
           const cand = json.candidates?.[0];
           const parts = cand?.content?.parts || [];
-          if (!sawThought && parts.some(p => p.thought)) {
-            sawThought = true;
-            setThinkingStatus(isHydrogen ? '🧠 Gemini 4 Hydrogen thinking...' : '🧠 Analyzing carefully...');
-          }
           const txt = parts.filter(p => !p.thought).map(p => p.text || '').join('');
           pushChunk(txt);
           const gChunks = cand?.groundingMetadata?.groundingChunks || [];
@@ -284,6 +280,7 @@ const createModelCaller = ({
         content: [...m.images.map(url => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: url.split(',')[1] } })), { type: 'text', text: m.content }]
       }) : ({ role: m.role, content: m.content }));
 
+      setThinkingStatus(`Sending request to ${selectedModel.name}…`);
       const res = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         signal: controller.signal,
@@ -316,6 +313,7 @@ const createModelCaller = ({
     // Only ever send the OpenRouter key to OpenRouter.
     const targetKey = apiKey.trim();
     if (!targetKey) throw new Error('Add an OpenRouter key in Settings to use this model.');
+    setThinkingStatus(`Sending request to ${selectedModel.name}${useNativeWebPlugin ? ' with live web search' : ''}…`);
     const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       signal: controller.signal,
@@ -328,10 +326,8 @@ const createModelCaller = ({
     }
     if (canStream && res.body?.getReader) {
       const collectedAnn = [];
-      let sawReasoning = false;
       await readSSE(res, (json) => {
         const delta = json.choices?.[0]?.delta;
-        if (!sawReasoning && delta?.reasoning) { sawReasoning = true; setThinkingStatus('🧠 Reasoning through your prompt...'); }
         if (delta?.content) pushChunk(delta.content);
         const ann = delta?.annotations || json.choices?.[0]?.message?.annotations;
         if (Array.isArray(ann)) collectedAnn.push(...ann);
@@ -647,8 +643,8 @@ const styles = StyleSheet.create({
   footerDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: '#555B64' },
 
   // ---------- live agent activity ----------
-  agentActivityCard: { alignSelf: 'flex-start', width: '100%', maxWidth: 430, backgroundColor: '#12151A', paddingHorizontal: 16, paddingVertical: 14, borderRadius: 14, borderWidth: 1, borderColor: '#292E36', marginVertical: 9 },
-  agentActivityHeader: { flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 12 },
+  agentActivityTimeline: { alignSelf: 'flex-start', width: '100%', maxWidth: 430, paddingVertical: 9, marginVertical: 9 },
+  agentActivityHeader: { flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 10 },
   agentOrbWrap: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   agentOrbGlow: { position: 'absolute', width: 28, height: 28, borderRadius: 14, backgroundColor: '#687F42' },
   agentOrbRing: { position: 'absolute', width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: '#53653A', backgroundColor: '#1B2117' },
@@ -658,16 +654,20 @@ const styles = StyleSheet.create({
   agentActivityHeaderText: { flex: 1 },
   agentActivityTopline: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   agentActivityLabel: { color: '#E1E4E8', fontSize: 12, fontWeight: '600' },
-  agentActivityTime: { color: '#7F8793', fontSize: 10, fontWeight: '500', fontVariant: ['tabular-nums'] },
-  agentActivityStatus: { color: '#C7DB9A', fontSize: 12, fontWeight: '600', lineHeight: 18, marginBottom: 7 },
+  agentActivityTrail: { marginLeft: 9, marginBottom: 10 },
+  agentActivityEvent: { flexDirection: 'row', alignItems: 'stretch', minHeight: 25 },
+  agentActivityMarkerColumn: { width: 14, alignItems: 'center', marginRight: 9, position: 'relative' },
+  agentActivityCheck: { color: '#87916F', fontSize: 11, lineHeight: 15, fontWeight: '700' },
+  agentActivityConnector: { position: 'absolute', top: 15, bottom: -2, width: 1, backgroundColor: '#30352A' },
+  agentActivityStatus: { flex: 1, color: '#858D98', fontSize: 12, lineHeight: 17, paddingBottom: 7 },
+  agentActivityStatusCurrent: { color: '#DCE6C8', fontWeight: '600' },
+  agentTaskBlock: { marginLeft: 23, paddingLeft: 12, borderLeftWidth: 1, borderLeftColor: '#30343B' },
   agentTaskLabel: { color: '#78818D', fontSize: 9, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 3 },
   agentTaskText: { color: '#AEB4BD', fontSize: 12, fontWeight: '400', lineHeight: 17 },
-  agentStreamStatus: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 8, paddingVertical: 5 },
-  agentStreamText: { color: '#AEB5C0', fontSize: 11, fontWeight: '600' },
 
   // ---------- messages ----------
-  userMsgWrap: { alignSelf: 'flex-end', alignItems: 'flex-end', marginVertical: 8, maxWidth: '88%', width: '88%' },
-  userMsg: { backgroundColor: '#23272E', padding: 15, borderRadius: 20, borderBottomRightRadius: 6, borderWidth: 1, borderColor: '#4A515B', maxWidth: '100%', overflow: 'hidden' },
+  userMsgWrap: { alignSelf: 'stretch', alignItems: 'flex-end', marginVertical: 8, width: '100%', maxWidth: '100%' },
+  userMsg: { alignSelf: 'flex-end', backgroundColor: '#23272E', paddingHorizontal: 14, paddingVertical: 11, borderRadius: 18, borderBottomRightRadius: 6, borderWidth: 1, borderColor: '#414751', maxWidth: '88%', overflow: 'hidden' },
   userMsgText: { color: '#F5F7FA', fontSize: 15, lineHeight: 23, flexShrink: 1, ...(Platform.OS === 'web' ? { overflowWrap: 'anywhere', wordBreak: 'break-word' } : {}) },
   expandBtn: { marginTop: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: '#4A515B' },
   expandBtnText: { color: '#B8D96A', fontSize: 12, fontWeight: '700' },
@@ -677,11 +677,8 @@ const styles = StyleSheet.create({
   editingBanner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#20242B', paddingHorizontal: 18, paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#455035' },
   editingBannerText: { color: '#B8D96A', fontSize: 12, fontWeight: '600' },
   editingCancelText: { color: '#F5F7FA', fontSize: 12, fontWeight: '700' },
-  aiMsg: { alignSelf: 'stretch', flexDirection: 'row', marginVertical: 10 },
-  aiAvatarColumn: { width: 30, alignItems: 'center', paddingTop: 1 },
-  aiAvatar: { width: 26, height: 26, borderRadius: 9, backgroundColor: '#22262E', borderWidth: 1, borderColor: '#5C6B35', justifyContent: 'center', alignItems: 'center' },
-  aiAvatarGlyph: { color: '#D5E79B', fontSize: 12, fontWeight: '700' },
-  aiMsgBody: { flex: 1, minWidth: 0, paddingHorizontal: 4 },
+  aiMsg: { alignSelf: 'stretch', marginVertical: 10 },
+  aiMsgBody: { flex: 1, minWidth: 0, paddingHorizontal: 0, backgroundColor: 'transparent', borderWidth: 0 },
   msgText: { color: '#E2E5EA', fontSize: 15.5, lineHeight: 25 },
   mdHeading: { color: '#F5F7FA', fontSize: 18, fontWeight: '800', marginTop: 8, marginBottom: 4, letterSpacing: -0.2 },
   mdDivider: { height: 1, backgroundColor: '#2C3038', marginVertical: 12 },
@@ -915,49 +912,41 @@ const ThinkingOrb = ({ compact = false }) => {
   );
 };
 
-const ThinkingIndicator = ({ statusText, webActive, agentMode, taskText }) => {
-  const startedAt = useRef(Date.now()).current;
-  const [elapsed, setElapsed] = useState(0);
-  const [stepIndex, setStepIndex] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => setElapsed(Math.floor((Date.now() - startedAt) / 1000)), 1000);
-    return () => clearInterval(timer);
-  }, [startedAt]);
-
+const ThinkingIndicator = ({ events = [], webActive, agentMode, taskText }) => {
   const modeLabel = agentMode === 'build' ? 'Build' : (webActive ? 'Research' : 'Assistant');
-  const steps = agentMode === 'build'
-    ? ['Planning an implementation', 'Putting the solution together', 'Checking important details']
-    : webActive
-      ? ['Finding relevant sources', 'Comparing the available information', 'Preparing a sourced answer']
-      : ['Understanding your request', 'Working through the details', 'Preparing a clear answer'];
-
-  useEffect(() => {
-    const timer = setInterval(() => setStepIndex(index => (index + 1) % steps.length), 2600);
-    return () => clearInterval(timer);
-  }, [steps.length]);
-
-  const duration = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`;
-  const providerActivity = statusText && !/running free demo|analyzing carefully|reasoning through your prompt|gemini .* thinking/i.test(statusText)
-    ? statusText
-    : null;
-  const activity = providerActivity || steps[stepIndex];
-  const task = taskText?.trim() || 'Reviewing the attached content';
+  const task = taskText?.trim();
 
   return (
-    <View style={styles.agentActivityCard} accessibilityLiveRegion="polite">
+    <View style={styles.agentActivityTimeline}>
       <View style={styles.agentActivityHeader}>
         <ThinkingOrb />
         <View style={styles.agentActivityHeaderText}>
           <View style={styles.agentActivityTopline}>
             <Text style={styles.agentActivityLabel}>{modeLabel} · working</Text>
-            <Text style={styles.agentActivityTime}>{duration}</Text>
           </View>
         </View>
       </View>
-      <Text style={styles.agentActivityStatus} accessibilityLiveRegion="polite">{activity}</Text>
-      <Text style={styles.agentTaskLabel}>Your request</Text>
-      <Text style={styles.agentTaskText} numberOfLines={2}>{task}</Text>
+      {events.length > 0 && (
+        <View style={styles.agentActivityTrail} accessibilityLiveRegion="polite">
+          {events.map((event, index) => (
+            <View key={`${index}-${event.text}`} style={styles.agentActivityEvent}>
+              <View style={styles.agentActivityMarkerColumn}>
+                {event.done
+                  ? <Text style={styles.agentActivityCheck}>✓</Text>
+                  : <ThinkingOrb compact />}
+                {index < events.length - 1 && <View style={styles.agentActivityConnector} />}
+              </View>
+              <Text style={[styles.agentActivityStatus, !event.done && styles.agentActivityStatusCurrent]}>{event.text}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+      {task ? (
+        <View style={styles.agentTaskBlock}>
+          <Text style={styles.agentTaskLabel}>Request</Text>
+          <Text style={styles.agentTaskText} numberOfLines={2}>{task}</Text>
+        </View>
+      ) : null}
     </View>
   );
 };
@@ -1068,9 +1057,6 @@ const MessageItem = memo(({ item, index, isEditing, showEditBtn, canRetry, onSta
   const parts = (item.content || '').split(/(\[\[\[FILE:[\s\S]*?\]\]\][\s\S]*?\[\[\[\/FILE\]\]\]|```[\s\S]*?```)/g);
   return (
     <View style={styles.aiMsg}>
-      <View style={styles.aiAvatarColumn}>
-        <View style={styles.aiAvatar}><Text style={styles.aiAvatarGlyph}>✧</Text></View>
-      </View>
       <View style={styles.aiMsgBody}>
         {parts.map((part, i) => {
           if (part.startsWith('[[[FILE:')) {
@@ -1351,6 +1337,7 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [streamingText, setStreamingText] = useState('');
   const [thinkingStatus, setThinkingStatus] = useState('');
+  const [thinkingEvents, setThinkingEvents] = useState([]);
   const [webSearchOn, setWebSearchOn] = useState(false);
   const [agentMode, setAgentMode] = useState('auto');
   const [selectedModel, setSelectedModel] = useState(DEFAULT_PROVIDERS[0].models[0]);
@@ -1518,7 +1505,7 @@ export default function App() {
       setPlugins(Object.fromEntries(PLUGINS_CONFIG.map(plugin => [plugin.id, { enabled: false, token: '' }])));
       setSavedChats([]); setActiveChatId(null); setMessages([]); setInputText('');
       setUserContext(''); setDemoCredits(5); setDontShowAgain(false);
-      setIsLoading(false); setStreamingText(''); setThinkingStatus('');
+      setIsLoading(false); setStreamingText(''); setThinkingStatus(''); setThinkingEvents([]);
     } catch {
       if (Platform.OS === 'web' && typeof window !== 'undefined') window.alert('Could not delete all local data. Please try again.');
       else Alert.alert('Unable to delete local data', 'Please try again.');
@@ -1575,7 +1562,7 @@ export default function App() {
     if (abortRef.current) abortRef.current.abort();
     abortRef.current = null;
     resetWatchdogRef.current = null;
-    setIsLoading(false); setStreamingText(''); setThinkingStatus('');
+    setIsLoading(false); setStreamingText(''); setThinkingStatus(''); setThinkingEvents([]);
   };
 
   const startNewChat = () => { cancelRun(); setActiveChatId(null); setMessages([]); setInputText(''); setAttachments([]); setEditingIndex(null); closeMenu(); };
@@ -1616,6 +1603,7 @@ export default function App() {
     if (abortRef.current) abortRef.current.abort();
     setIsLoading(false);
     setThinkingStatus('');
+    setThinkingEvents([]);
   };
 
   const handlePickMedia = () => {
@@ -1701,13 +1689,22 @@ export default function App() {
     setMessages(chatHistory); setEditingIndex(null);
     if (!retry) { setInputText(''); setAttachments([]); }
     setStreamingText('');
-    setThinkingStatus(''); setIsLoading(true);
+    setThinkingStatus(''); setThinkingEvents([]); setIsLoading(true);
     setTimeout(() => scrollRef.current?.scrollToEnd({ animated: false }), 50);
 
     const runId = ++runRef.current;
     latestRunByChat.current[currentId] = runId;
     const isCurrent = () => runRef.current === runId;
-    const showStatus = (text) => { if (isCurrent()) setThinkingStatus(text); };
+    const showStatus = (text) => {
+      if (!isCurrent() || !text) return;
+      const label = String(text).trim();
+      if (!label) return;
+      setThinkingStatus(label);
+      setThinkingEvents(previous => {
+        if (previous[previous.length - 1]?.text === label) return previous;
+        return [...previous.map(event => ({ ...event, done: true })), { text: label, done: false }].slice(-5);
+      });
+    };
     const showStream = (text) => { if (isCurrent()) setStreamingText(text); };
     const saveReply = (history) => {
       if (latestRunByChat.current[currentId] !== runId || deletedChats.current.has(currentId)) return;
@@ -1752,7 +1749,8 @@ export default function App() {
     let streamText = '';
     let lastFlush = 0;
     let lastPersist = 0;
-    const resetStream = () => { streamText = ''; lastFlush = 0; showStream(''); };
+    let hasReportedStream = false;
+    const resetStream = () => { streamText = ''; lastFlush = 0; showStream(''); hasReportedStream = false; };
     const pushChunk = (chunk, force = false) => {
       if (chunk) streamText += chunk;
       // Hide internal tool tags from the UI while streaming — including partial tags
@@ -1761,6 +1759,10 @@ export default function App() {
       visible = visible.replace(/^\s*\[\[(?:SEARCH|PLUGIN|WEATHER):[^\]]*$/i, '');
       visible = visible.trim();
       if (!visible) return;
+      if (!hasReportedStream) {
+        hasReportedStream = true;
+        showStatus('Receiving response from the model…');
+      }
       const nowMs = Date.now();
       if (force || nowMs - lastFlush > 70) {
         lastFlush = nowMs;
@@ -1832,6 +1834,7 @@ export default function App() {
           }
         }
       }
+      showStatus('Model response received');
 
       let extraSources = [...urlSources];
       const isValidArg = (val) => val && val.trim().length > 1 && !/^(\.\.\.|cityname|query|\.\*\?)$/i.test(val.trim());
@@ -1937,7 +1940,7 @@ export default function App() {
       if (isCurrent()) {
         abortRef.current = null;
         resetWatchdogRef.current = null;
-        setIsLoading(false); setThinkingStatus(''); setStreamingText('');
+        setIsLoading(false); setThinkingStatus(''); setThinkingEvents([]); setStreamingText('');
         setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
       }
     }
@@ -2279,22 +2282,18 @@ export default function App() {
           )}
           {isLoading && (streamingText ? (
             <View style={styles.aiMsg}>
-              <View style={styles.aiAvatarColumn}>
-                <View style={styles.aiAvatar}><Text style={styles.aiAvatarGlyph}>✧</Text></View>
-              </View>
               <View style={styles.aiMsgBody}>
                 <Text style={styles.msgText}>{streamingText.replace(/\*\*/g, '')}</Text>
-                <View style={styles.agentStreamStatus} accessibilityLiveRegion="polite">
-                  <ThinkingOrb compact />
-                  <Text style={styles.agentStreamText} numberOfLines={1}>
-                    {thinkingStatus || (agentMode === 'build' ? 'Building your implementation…' : webSearchOn ? 'Synthesizing sourced findings…' : 'Writing your answer…')}
-                  </Text>
-                </View>
+                <ThinkingIndicator
+                  events={thinkingEvents}
+                  webActive={webSearchOn}
+                  agentMode={agentMode}
+                />
               </View>
             </View>
           ) : (
             <ThinkingIndicator
-              statusText={thinkingStatus}
+              events={thinkingEvents}
               webActive={webSearchOn}
               agentMode={agentMode}
               taskText={[...messages].reverse().find(message => message.role === 'user')?.content || ''}
