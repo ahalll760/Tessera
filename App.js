@@ -647,15 +647,22 @@ const styles = StyleSheet.create({
   footerDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: '#555B64' },
 
   // ---------- live agent activity ----------
-  agentActivityCard: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: '#12151A', paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: '#292E36', marginVertical: 9, maxWidth: '100%' },
-  agentActivityDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#B8D96A', marginTop: 4 },
-  agentActivityBody: { flex: 1, minWidth: 0 },
-  agentActivityTopline: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 3 },
-  agentActivityLabel: { color: '#AEB5BF', fontSize: 11, fontWeight: '600' },
+  agentActivityCard: { alignSelf: 'flex-start', width: '100%', maxWidth: 430, backgroundColor: '#12151A', paddingHorizontal: 16, paddingVertical: 14, borderRadius: 14, borderWidth: 1, borderColor: '#292E36', marginVertical: 9 },
+  agentActivityHeader: { flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 12 },
+  agentOrbWrap: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  agentOrbGlow: { position: 'absolute', width: 28, height: 28, borderRadius: 14, backgroundColor: '#687F42' },
+  agentOrbRing: { position: 'absolute', width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: '#53653A', backgroundColor: '#1B2117' },
+  agentOrbOrbit: { position: 'absolute', width: 28, height: 28, alignItems: 'center', justifyContent: 'flex-start' },
+  agentOrbCore: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#D4E99A' },
+  agentOrbSatellite: { position: 'absolute', top: 0, width: 5, height: 5, borderRadius: 3, backgroundColor: '#B8D96A', borderWidth: 1, borderColor: '#12151A' },
+  agentActivityHeaderText: { flex: 1 },
+  agentActivityTopline: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  agentActivityLabel: { color: '#E1E4E8', fontSize: 12, fontWeight: '600' },
   agentActivityTime: { color: '#7F8793', fontSize: 10, fontWeight: '500', fontVariant: ['tabular-nums'] },
-  agentActivityStatus: { color: '#E1E4E8', fontSize: 13, fontWeight: '500', lineHeight: 19 },
+  agentActivityStatus: { color: '#C7DB9A', fontSize: 12, fontWeight: '600', lineHeight: 18, marginBottom: 7 },
+  agentTaskLabel: { color: '#78818D', fontSize: 9, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 3 },
+  agentTaskText: { color: '#AEB4BD', fontSize: 12, fontWeight: '400', lineHeight: 17 },
   agentStreamStatus: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 8, paddingVertical: 5 },
-  agentStreamDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#B8D96A' },
   agentStreamText: { color: '#AEB5C0', fontSize: 11, fontWeight: '600' },
 
   // ---------- messages ----------
@@ -867,29 +874,90 @@ const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCre
 };
 
 // ===== components/ThinkingIndicator =====
-const ThinkingIndicator = ({ statusText, webActive, agentMode }) => {
+const ThinkingOrb = ({ compact = false }) => {
+  const rotation = useRef(new Animated.Value(0)).current;
+  const pulse = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const spinLoop = compact ? null : Animated.loop(Animated.timing(rotation, { toValue: 1, duration: 1700, useNativeDriver: true }));
+    const pulseLoop = Animated.loop(Animated.sequence([
+      Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 0, duration: 700, useNativeDriver: true })
+    ]));
+    spinLoop?.start();
+    pulseLoop.start();
+    return () => { spinLoop?.stop(); pulseLoop.stop(); };
+  }, [compact, rotation, pulse]);
+
+  if (compact) {
+    return (
+      <Animated.View style={{
+        width: 7, height: 7, borderRadius: 4, backgroundColor: '#B8D96A',
+        opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }),
+        transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.15] }) }]
+      }} />
+    );
+  }
+
+  const spin = rotation.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
+  return (
+    <View style={styles.agentOrbWrap} accessibilityElementsHidden>
+      <Animated.View style={[styles.agentOrbGlow, {
+        opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.18, 0.55] }),
+        transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.2] }) }]
+      }]} />
+      <View style={styles.agentOrbRing} />
+      <Animated.View style={[styles.agentOrbOrbit, { transform: [{ rotate: spin }] }]}>
+        <View style={styles.agentOrbSatellite} />
+      </Animated.View>
+      <View style={styles.agentOrbCore} />
+    </View>
+  );
+};
+
+const ThinkingIndicator = ({ statusText, webActive, agentMode, taskText }) => {
   const startedAt = useRef(Date.now()).current;
   const [elapsed, setElapsed] = useState(0);
+  const [stepIndex, setStepIndex] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => setElapsed(Math.floor((Date.now() - startedAt) / 1000)), 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [startedAt]);
+
+  const modeLabel = agentMode === 'build' ? 'Build' : (webActive ? 'Research' : 'Assistant');
+  const steps = agentMode === 'build'
+    ? ['Planning an implementation', 'Putting the solution together', 'Checking important details']
+    : webActive
+      ? ['Finding relevant sources', 'Comparing the available information', 'Preparing a sourced answer']
+      : ['Understanding your request', 'Working through the details', 'Preparing a clear answer'];
+
+  useEffect(() => {
+    const timer = setInterval(() => setStepIndex(index => (index + 1) % steps.length), 2600);
+    return () => clearInterval(timer);
+  }, [steps.length]);
 
   const duration = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`;
-  const modeLabel = agentMode === 'build' ? 'Build' : (webActive ? 'Research' : 'Assistant');
-  const activity = statusText || (agentMode === 'build' ? 'Preparing your implementation…' : webActive ? 'Finding and checking sources…' : 'Working on your request…');
+  const providerActivity = statusText && !/running free demo|analyzing carefully|reasoning through your prompt|gemini .* thinking/i.test(statusText)
+    ? statusText
+    : null;
+  const activity = providerActivity || steps[stepIndex];
+  const task = taskText?.trim() || 'Reviewing the attached content';
 
   return (
     <View style={styles.agentActivityCard} accessibilityLiveRegion="polite">
-      <View style={styles.agentActivityDot} />
-      <View style={styles.agentActivityBody}>
-        <View style={styles.agentActivityTopline}>
-          <Text style={styles.agentActivityLabel}>{modeLabel} · in progress</Text>
-          <Text style={styles.agentActivityTime}>{duration}</Text>
+      <View style={styles.agentActivityHeader}>
+        <ThinkingOrb />
+        <View style={styles.agentActivityHeaderText}>
+          <View style={styles.agentActivityTopline}>
+            <Text style={styles.agentActivityLabel}>{modeLabel} · working</Text>
+            <Text style={styles.agentActivityTime}>{duration}</Text>
+          </View>
         </View>
-        <Text style={styles.agentActivityStatus}>{activity}</Text>
       </View>
+      <Text style={styles.agentActivityStatus} accessibilityLiveRegion="polite">{activity}</Text>
+      <Text style={styles.agentTaskLabel}>Your request</Text>
+      <Text style={styles.agentTaskText} numberOfLines={2}>{task}</Text>
     </View>
   );
 };
@@ -2217,7 +2285,7 @@ export default function App() {
               <View style={styles.aiMsgBody}>
                 <Text style={styles.msgText}>{streamingText.replace(/\*\*/g, '')}</Text>
                 <View style={styles.agentStreamStatus} accessibilityLiveRegion="polite">
-                  <View style={styles.agentStreamDot} />
+                  <ThinkingOrb compact />
                   <Text style={styles.agentStreamText} numberOfLines={1}>
                     {thinkingStatus || (agentMode === 'build' ? 'Building your implementation…' : webSearchOn ? 'Synthesizing sourced findings…' : 'Writing your answer…')}
                   </Text>
@@ -2225,7 +2293,12 @@ export default function App() {
               </View>
             </View>
           ) : (
-            <ThinkingIndicator statusText={thinkingStatus} webActive={webSearchOn} agentMode={agentMode} />
+            <ThinkingIndicator
+              statusText={thinkingStatus}
+              webActive={webSearchOn}
+              agentMode={agentMode}
+              taskText={[...messages].reverse().find(message => message.role === 'user')?.content || ''}
+            />
           ))}
         </ScrollView>
 
