@@ -619,9 +619,9 @@ const styles = StyleSheet.create({
   // ---------- chat canvas & welcome ----------
   chatScrollContent: { paddingHorizontal: 24, paddingVertical: 20, paddingBottom: 28 },
   emptyChat: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', width: '100%', paddingHorizontal: 12, paddingVertical: 28 },
-  heroBrand: { color: '#F0F1F4', fontSize: 32, fontWeight: '700', letterSpacing: -0.9, marginBottom: 6, textAlign: 'center' },
-  heroBrandNarrow: { fontSize: 27, letterSpacing: -0.6 },
-  emptyChatText: { color: '#AEB3BC', fontSize: 14, lineHeight: 21, fontWeight: '400', marginBottom: 14, textAlign: 'center', maxWidth: 500 },
+  heroBrand: { color: '#F0F1F4', fontSize: 36, fontWeight: '750', letterSpacing: -1.2, marginBottom: 8, textAlign: 'center', maxWidth: 620 },
+  heroBrandNarrow: { fontSize: 29, letterSpacing: -0.8 },
+  emptyChatText: { color: '#AEB3BC', fontSize: 15, lineHeight: 23, fontWeight: '400', marginBottom: 18, textAlign: 'center', maxWidth: 460 },
   heroStatusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 7, marginBottom: 24, paddingHorizontal: 4 },
   heroStatusDot: { width: 7, height: 7, borderRadius: 4 },
   heroStatusText: { color: '#969CA6', fontSize: 11, fontWeight: '500' },
@@ -827,8 +827,8 @@ const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCre
 
   return (
     <Animated.View style={[styles.emptyChat, { opacity: fadeUp, transform: [{ translateY }] }]}>
-      <Text style={[styles.heroBrand, isNarrow && styles.heroBrandNarrow]}>What are you working on?</Text>
-      <Text style={styles.emptyChatText}>Build something, solve a problem, or explore an idea.</Text>
+      <Text style={[styles.heroBrand, isNarrow && styles.heroBrandNarrow]}>From first thought to finished thing.</Text>
+      <Text style={styles.emptyChatText}>Build, untangle, or explore. Tessarc gives your next idea a place to go.</Text>
 
       <View style={styles.heroStatusRow}>
         <View style={[styles.heroStatusDot, { backgroundColor: hasKey ? '#8DBA76' : '#B7D96B' }]} />
