@@ -15,6 +15,15 @@ const { CODING_INSTRUCTIONS, BUILD_MODE_INSTRUCTIONS } = require('./src/codingIn
 
 // ===== constants =====
 const GITHUB_URL = 'https://github.com/ahalll760/Tessera';
+const PALETTE = Object.freeze({
+  canvas: '#F4F6F3',
+  panel: '#FFFFFF',
+  text: '#202A27',
+  muted: '#63716C',
+  accent: '#176B61',
+  outline: 'rgba(32,42,39,0.13)',
+  scrim: 'rgba(32,42,39,0.42)'
+});
 
 const DEFAULT_PROVIDERS = [
   {
@@ -448,338 +457,349 @@ const processVideo = (file) => new Promise((resolve, reject) => {
 // ===== styles =====
 // ============================================================
 //  TESSARC v3 DESIGN SYSTEM
-//  Graphite canvas • electric lime accent • crisp, layered editor surfaces
+//  Bright mineral canvas • deep teal accent • clear, layered workspace surfaces
 //  Agent modes • live activity • preview-ready code artifacts
 // ============================================================
 const styles = StyleSheet.create({
   // ---------- shell ----------
-  container: { flex: 1, flexDirection: 'column', backgroundColor: '#0B0D10', paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0, minHeight: 0, overflow: 'hidden' },
-  desktopCenter: { width: '100%', maxWidth: 920, alignSelf: 'center' },
+  container: { flex: 1, flexDirection: 'column', backgroundColor: PALETTE.canvas, paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0, minHeight: 0, overflow: 'hidden' },
+  desktopCenter: { width: '100%', maxWidth: 980, alignSelf: 'center' },
 
   // ---------- main header ----------
-  header: { borderBottomWidth: 1, borderBottomColor: '#252931', paddingVertical: 10, backgroundColor: '#0B0D10', flexShrink: 0 },
-  headerInner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 22, width: '100%', maxWidth: 1040, alignSelf: 'center', gap: 14 },
-  headerInnerNarrow: { paddingHorizontal: 12, gap: 8 },
-  headerBrandCluster: { flexDirection: 'row', alignItems: 'center', gap: 11, minWidth: 0 },
-  headerBrandMark: { width: 34, height: 34, borderRadius: 10, backgroundColor: '#171A1F', borderWidth: 1, borderColor: '#373D46', alignItems: 'center', justifyContent: 'center' },
-  headerBrandMarkText: { color: '#B8D96A', fontSize: 16, fontWeight: '800', letterSpacing: -0.8 },
-  headerBrandText: { color: '#E8EAEF', fontSize: 15, fontWeight: '700', letterSpacing: -0.2 },
-  headerActionBtn: { width: 40, height: 40, borderRadius: 11, backgroundColor: '#15181D', borderWidth: 1, borderColor: '#2B3038', justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
-  headerActionGlyph: { color: '#C4C8D0', fontSize: 17, fontWeight: '500' },
-  modelBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#14171C', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, maxWidth: 360, borderWidth: 1, borderColor: '#2B3038', flexShrink: 1, minWidth: 0 },
+  header: { borderBottomWidth: 1, borderBottomColor: PALETTE.outline, paddingVertical: 11, backgroundColor: PALETTE.canvas, flexShrink: 0 },
+  headerInner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, width: '100%', maxWidth: 1120, alignSelf: 'center', gap: 12 },
+  headerInnerNarrow: { paddingHorizontal: 10, gap: 8 },
+  headerBrandCluster: { flexDirection: 'row', alignItems: 'center', gap: 10, minWidth: 0 },
+  headerBrandMark: { width: 36, height: 36, borderRadius: 12, backgroundColor: PALETTE.panel, borderWidth: 1, borderColor: PALETTE.outline, alignItems: 'center', justifyContent: 'center' },
+  headerBrandMarkText: { color: PALETTE.accent, fontSize: 17, fontWeight: '900', letterSpacing: -0.8 },
+  headerBrandText: { color: PALETTE.text, fontSize: 16, fontWeight: '800', letterSpacing: -0.5 },
+  headerActionBtn: { width: 40, height: 40, borderRadius: 13, backgroundColor: PALETTE.panel, borderWidth: 1, borderColor: PALETTE.outline, justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
+  headerActionGlyph: { color: PALETTE.text, fontSize: 18, fontWeight: '500' },
+  modelBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: PALETTE.panel, paddingHorizontal: 13, paddingVertical: 10, borderRadius: 14, maxWidth: 360, borderWidth: 1, borderColor: PALETTE.outline, flexShrink: 1, minWidth: 0 },
   liveDot: { width: 7, height: 7, borderRadius: 4, marginRight: 8, flexShrink: 0 },
-  modelBtnText: { color: '#F5F7FA', fontSize: 13, fontWeight: '600', flexShrink: 1 },
-  modelBtnChevron: { color: '#969DA8', fontSize: 11, marginLeft: 6 },
+  modelBtnText: { color: PALETTE.text, fontSize: 13, fontWeight: '600', flexShrink: 1 },
+  modelBtnChevron: { color: PALETTE.muted, fontSize: 11, marginLeft: 6 },
 
   // ---------- sub-screen header (settings / plugins) ----------
-  subHeader: { borderBottomWidth: 1, borderBottomColor: '#2A2E36', paddingVertical: 10 },
+  subHeader: { borderBottomWidth: 1, borderBottomColor: PALETTE.panel, paddingVertical: 10 },
   subHeaderInner: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, width: '100%', maxWidth: 820, alignSelf: 'center' },
-  backCircle: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#1E2128', borderWidth: 1, borderColor: '#30343D', justifyContent: 'center', alignItems: 'center' },
-  backGlyph: { color: '#CDD2DA', fontSize: 17, fontWeight: '600' },
-  subHeaderTitle: { color: '#F5F7FA', fontSize: 17, fontWeight: '800', flex: 1, textAlign: 'center' },
+  backCircle: { width: 38, height: 38, borderRadius: 12, backgroundColor: PALETTE.panel, borderWidth: 1, borderColor: PALETTE.panel, justifyContent: 'center', alignItems: 'center' },
+  backGlyph: { color: PALETTE.text, fontSize: 17, fontWeight: '600' },
+  subHeaderTitle: { color: PALETTE.text, fontSize: 17, fontWeight: '800', flex: 1, textAlign: 'center' },
 
   // ---------- model selection sheet ----------
-  sheetBackdrop: { flex: 1, backgroundColor: 'rgba(5,6,10,0.75)', justifyContent: 'flex-end', alignItems: 'center' },
-  sheetContainer: { backgroundColor: '#16191E', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: '#343841', height: '78%', width: '100%', maxWidth: 640, paddingTop: 10 },
-  sheetHandle: { width: 44, height: 4, borderRadius: 2, backgroundColor: '#383D46', alignSelf: 'center', marginBottom: 12, flexShrink: 0 },
+  sheetBackdrop: { flex: 1, backgroundColor: PALETTE.scrim, justifyContent: 'flex-end', alignItems: 'center' },
+  sheetContainer: { backgroundColor: PALETTE.canvas, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: PALETTE.panel, height: '78%', width: '100%', maxWidth: 640, paddingTop: 10 },
+  sheetHandle: { width: 44, height: 4, borderRadius: 2, backgroundColor: PALETTE.panel, alignSelf: 'center', marginBottom: 12, flexShrink: 0 },
   sheetHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, marginBottom: 12, flexShrink: 0 },
-  sheetTitle: { color: '#F5F7FA', fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
-  liveBadge: { backgroundColor: '#0E1A14', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, borderWidth: 1, borderColor: '#1E4D31' },
-  liveBadgeText: { color: '#8FBF83', fontSize: 10, fontWeight: '800' },
-  sheetClosePill: { backgroundColor: '#22262E', width: 30, height: 30, borderRadius: 15, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#343841' },
-  dropdownCloseBtn: { color: '#CDD2DA', fontSize: 13, fontWeight: 'bold' },
-  catalogHint: { color: '#AAB1BB', fontSize: 11, lineHeight: 16, paddingHorizontal: 18, paddingBottom: 8 },
-  sheetSearchInput: { backgroundColor: '#1E2128', color: '#F5F7FA', fontSize: 14, marginHorizontal: 16, marginBottom: 10, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 14, borderWidth: 1, borderColor: '#383D46', flexShrink: 0 },
+  sheetTitle: { color: PALETTE.text, fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
+  liveBadge: { backgroundColor: PALETTE.canvas, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, borderWidth: 1, borderColor: PALETTE.panel },
+  liveBadgeText: { color: PALETTE.accent, fontSize: 10, fontWeight: '800' },
+  sheetClosePill: { backgroundColor: PALETTE.panel, width: 30, height: 30, borderRadius: 15, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: PALETTE.panel },
+  dropdownCloseBtn: { color: PALETTE.text, fontSize: 13, fontWeight: 'bold' },
+  catalogHint: { color: PALETTE.muted, fontSize: 11, lineHeight: 16, paddingHorizontal: 18, paddingBottom: 8 },
+  sheetSearchInput: { backgroundColor: PALETTE.panel, color: PALETTE.text, fontSize: 14, marginHorizontal: 16, marginBottom: 10, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 14, borderWidth: 1, borderColor: PALETTE.panel, flexShrink: 0 },
   companyTabsWrap: { height: 46, flexShrink: 0, marginBottom: 8, justifyContent: 'center' },
-  companyPill: { backgroundColor: '#1E2128', paddingHorizontal: 14, height: 36, borderRadius: 18, borderWidth: 1, borderColor: '#383D46', justifyContent: 'center', alignItems: 'center' },
-  companyPillActive: { backgroundColor: '#B8D96A', borderColor: '#B8D96A' },
-  companyPillText: { color: '#CDD2DA', fontSize: 13, fontWeight: '600' },
-  companyPillTextActive: { color: '#0C0D10', fontWeight: '800' },
+  companyPill: { backgroundColor: PALETTE.panel, paddingHorizontal: 14, height: 36, borderRadius: 18, borderWidth: 1, borderColor: PALETTE.panel, justifyContent: 'center', alignItems: 'center' },
+  companyPillActive: { backgroundColor: PALETTE.accent, borderColor: PALETTE.accent },
+  companyPillText: { color: PALETTE.text, fontSize: 13, fontWeight: '600' },
+  companyPillTextActive: { color: PALETTE.canvas, fontWeight: '800' },
   sheetList: { flex: 1, paddingHorizontal: 16 },
-  emptySearchText: { color: '#969DA8', fontSize: 14, textAlign: 'center', padding: 30 },
-  modelCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#1A1D23', padding: 14, borderRadius: 16, marginBottom: 8, borderWidth: 1, borderColor: '#2C3038' },
-  modelCardActive: { backgroundColor: '#22262E', borderColor: '#B8D96A' },
-  modelCardTitle: { color: '#F5F7FA', fontSize: 15, fontWeight: '600', marginBottom: 2 },
-  modelCardTitleActive: { color: '#FFFFFF' },
-  modelCardSub: { color: '#858C98', fontSize: 11 },
+  emptySearchText: { color: PALETTE.muted, fontSize: 14, textAlign: 'center', padding: 30 },
+  modelCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: PALETTE.panel, padding: 14, borderRadius: 16, marginBottom: 8, borderWidth: 1, borderColor: PALETTE.panel },
+  modelCardActive: { backgroundColor: PALETTE.panel, borderColor: PALETTE.accent },
+  modelCardTitle: { color: PALETTE.text, fontSize: 15, fontWeight: '600', marginBottom: 2 },
+  modelCardTitleActive: { color: PALETTE.text },
+  modelCardSub: { color: PALETTE.muted, fontSize: 11 },
   modelBadges: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  visionBadge: { backgroundColor: '#2A2E36', paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6 },
+  visionBadge: { backgroundColor: PALETTE.panel, paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6 },
   visionBadgeText: { fontSize: 11 },
-  freeBadge: { backgroundColor: '#0E1A14', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6, borderWidth: 1, borderColor: '#1E4D31' },
-  freeBadgeText: { color: '#8FBF83', fontSize: 10, fontWeight: '800' },
-  radioCircle: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#4C525D', alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
-  radioCircleActive: { borderColor: '#B8D96A' },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#B8D96A' },
+  freeBadge: { backgroundColor: PALETTE.canvas, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6, borderWidth: 1, borderColor: PALETTE.panel },
+  freeBadgeText: { color: PALETTE.accent, fontSize: 10, fontWeight: '800' },
+  radioCircle: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: PALETTE.panel, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
+  radioCircleActive: { borderColor: PALETTE.accent },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: PALETTE.accent },
 
   // ---------- sidebar drawer ----------
-  menuOverlay: { flex: 1, flexDirection: 'row', backgroundColor: 'rgba(5,6,10,0.7)' },
-  menuContent: { width: '80%', maxWidth: 320, backgroundColor: '#111318', padding: 18, paddingTop: 46, borderRightWidth: 1, borderRightColor: '#2A2E36' },
+  menuOverlay: { flex: 1, flexDirection: 'row', backgroundColor: PALETTE.scrim },
+  menuContent: { width: '80%', maxWidth: 320, backgroundColor: PALETTE.canvas, padding: 18, paddingTop: 46, borderRightWidth: 1, borderRightColor: PALETTE.panel },
   menuCloseArea: { flex: 1 },
   menuBrandRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 18 },
-  menuBrandOrb: { width: 34, height: 34, borderRadius: 12, backgroundColor: '#22262E', borderWidth: 1, borderColor: '#5C6B35', justifyContent: 'center', alignItems: 'center' },
-  menuBrandGlyph: { color: '#B8D96A', fontSize: 16, fontWeight: '700' },
-  menuBrandName: { color: '#F5F7FA', fontSize: 18, fontWeight: '800', flex: 1, letterSpacing: -0.3 },
-  menuCloseBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#1E2128', borderWidth: 1, borderColor: '#30343D', justifyContent: 'center', alignItems: 'center' },
-  menuCloseTxt: { color: '#CDD2DA', fontSize: 12, fontWeight: '700' },
-  newChatBtn: { backgroundColor: '#B8D96A', paddingVertical: 13, borderRadius: 14, alignItems: 'center', marginBottom: 20 },
-  newChatBtnText: { color: '#0C0D10', fontSize: 15, fontWeight: '800' },
+  menuBrandOrb: { width: 34, height: 34, borderRadius: 12, backgroundColor: PALETTE.panel, borderWidth: 1, borderColor: PALETTE.muted, justifyContent: 'center', alignItems: 'center' },
+  menuBrandGlyph: { color: PALETTE.accent, fontSize: 16, fontWeight: '700' },
+  menuBrandName: { color: PALETTE.text, fontSize: 18, fontWeight: '800', flex: 1, letterSpacing: -0.3 },
+  menuCloseBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: PALETTE.panel, borderWidth: 1, borderColor: PALETTE.panel, justifyContent: 'center', alignItems: 'center' },
+  menuCloseTxt: { color: PALETTE.text, fontSize: 12, fontWeight: '700' },
+  newChatBtn: { backgroundColor: PALETTE.accent, paddingVertical: 13, borderRadius: 14, alignItems: 'center', marginBottom: 20 },
+  newChatBtnText: { color: PALETTE.canvas, fontSize: 15, fontWeight: '800' },
   historyLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
-  historyHeading: { color: '#969DA8', fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
-  historyCount: { color: '#646B76', fontSize: 11, fontWeight: '700' },
+  historyHeading: { color: PALETTE.muted, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
+  historyCount: { color: PALETTE.muted, fontSize: 11, fontWeight: '700' },
   chatListScroll: { flex: 1 },
-  emptyHistoryText: { color: '#555B65', fontSize: 13, fontStyle: 'italic' },
+  emptyHistoryText: { color: PALETTE.muted, fontSize: 13, fontStyle: 'italic' },
   historyItem: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 11, paddingHorizontal: 10, borderRadius: 12, marginBottom: 2 },
-  activeHistoryItem: { backgroundColor: '#1B1E24' },
+  activeHistoryItem: { backgroundColor: PALETTE.panel },
   historyItemBar: { width: 3, height: 16, borderRadius: 2, backgroundColor: 'transparent' },
-  historyItemBarOn: { backgroundColor: '#B8D96A' },
-  historyItemText: { color: '#CDD2DA', fontSize: 14, flex: 1 },
-  activeHistoryItemText: { color: '#F5F7FA', fontWeight: '600' },
+  historyItemBarOn: { backgroundColor: PALETTE.accent },
+  historyItemText: { color: PALETTE.text, fontSize: 14, flex: 1 },
+  activeHistoryItemText: { color: PALETTE.text, fontWeight: '600' },
   deleteBtn: { padding: 4 },
-  deleteBtnText: { color: '#646B76', fontSize: 12 },
-  menuFooter: { borderTopWidth: 1, borderTopColor: '#2A2E36', paddingTop: 10, gap: 2 },
+  deleteBtnText: { color: PALETTE.muted, fontSize: 12 },
+  menuFooter: { borderTopWidth: 1, borderTopColor: PALETTE.panel, paddingTop: 10, gap: 2 },
   settingsRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
-  menuRowIcon: { width: 32, height: 32, borderRadius: 10, backgroundColor: '#1E2128', borderWidth: 1, borderColor: '#30343D', justifyContent: 'center', alignItems: 'center' },
+  menuRowIcon: { width: 32, height: 32, borderRadius: 10, backgroundColor: PALETTE.panel, borderWidth: 1, borderColor: PALETTE.panel, justifyContent: 'center', alignItems: 'center' },
   menuRowIconGlyph: { fontSize: 14 },
-  settingsRowText: { color: '#DEE2E8', fontSize: 14, fontWeight: '600', flex: 1 },
-  activePillSmall: { backgroundColor: '#0E1A14', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, borderWidth: 1, borderColor: '#1E4D31' },
-  activePillSmallTxt: { color: '#8FBF83', fontSize: 11, fontWeight: '800' },
+  settingsRowText: { color: PALETTE.text, fontSize: 14, fontWeight: '600', flex: 1 },
+  activePillSmall: { backgroundColor: PALETTE.canvas, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, borderWidth: 1, borderColor: PALETTE.panel },
+  activePillSmallTxt: { color: PALETTE.accent, fontSize: 11, fontWeight: '800' },
 
   // ---------- settings screen ----------
   settingsContent: { padding: 18 },
-  privacyBanner: { backgroundColor: '#0E1A14', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#1E4D31', marginBottom: 14 },
-  privacyBannerTitle: { color: '#8FBF83', fontSize: 13, fontWeight: '800', marginBottom: 4 },
-  privacyBannerBody: { color: '#AAB1BB', fontSize: 12, lineHeight: 18 },
-  eyeToggle: { alignSelf: 'flex-start', backgroundColor: '#1E2128', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, borderWidth: 1, borderColor: '#383D46', marginBottom: 14 },
-  eyeToggleText: { color: '#CDD2DA', fontSize: 12, fontWeight: '700' },
-  settingsCard: { backgroundColor: '#1A1D23', borderRadius: 18, padding: 16, borderWidth: 1, borderColor: '#2C3038', marginBottom: 14 },
+  privacyBanner: { backgroundColor: PALETTE.canvas, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: PALETTE.panel, marginBottom: 14 },
+  privacyBannerTitle: { color: PALETTE.accent, fontSize: 13, fontWeight: '800', marginBottom: 4 },
+  privacyBannerBody: { color: PALETTE.muted, fontSize: 12, lineHeight: 18 },
+  eyeToggle: { alignSelf: 'flex-start', backgroundColor: PALETTE.panel, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, borderWidth: 1, borderColor: PALETTE.panel, marginBottom: 14 },
+  eyeToggleText: { color: PALETTE.text, fontSize: 12, fontWeight: '700' },
+  settingsCard: { backgroundColor: PALETTE.panel, borderRadius: 18, padding: 16, borderWidth: 1, borderColor: PALETTE.panel, marginBottom: 14 },
   badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' },
-  sectionLabel: { color: '#AAB1BB', fontSize: 12, fontWeight: '800', letterSpacing: 1.2 },
-  freeDayBadge: { backgroundColor: '#0E1A14', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#1E4D31' },
-  freeDayBadgeText: { color: '#8FBF83', fontSize: 10, fontWeight: '900' },
-  paidBadge: { backgroundColor: '#2A1416', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#5C2424' },
-  paidBadgeText: { color: '#FF6B6F', fontSize: 10, fontWeight: '900' },
-  universalBadge: { backgroundColor: '#22262E', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#5C6B35' },
-  universalBadgeText: { color: '#D5E79B', fontSize: 10, fontWeight: '900' },
-  helperText: { color: '#969DA8', fontSize: 13, marginBottom: 12, lineHeight: 18 },
-  keyInput: { backgroundColor: '#16191E', color: '#F5F7FA', fontSize: 14, padding: 15, borderRadius: 12, borderWidth: 1, borderColor: '#383D46', marginBottom: 12 },
-  linkButton: { backgroundColor: '#1E2128', paddingVertical: 12, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: '#383D46' },
-  linkButtonText: { color: '#B8D96A', fontSize: 14, fontWeight: '700' },
-  dangerButton: { backgroundColor: '#241316', borderWidth: 1, borderColor: '#5C2424', paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, alignItems: 'center' },
-  dangerButtonText: { color: '#FF8588', fontSize: 13, fontWeight: '800' },
-  contextInput: { backgroundColor: '#16191E', color: '#F5F7FA', fontSize: 15, minHeight: 120, padding: 15, borderRadius: 12, borderWidth: 1, borderColor: '#383D46', textAlignVertical: 'top' },
+  sectionLabel: { color: PALETTE.muted, fontSize: 12, fontWeight: '800', letterSpacing: 1.2 },
+  freeDayBadge: { backgroundColor: PALETTE.canvas, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: PALETTE.panel },
+  freeDayBadgeText: { color: PALETTE.accent, fontSize: 10, fontWeight: '900' },
+  paidBadge: { backgroundColor: PALETTE.canvas, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: PALETTE.panel },
+  paidBadgeText: { color: PALETTE.muted, fontSize: 10, fontWeight: '900' },
+  universalBadge: { backgroundColor: PALETTE.panel, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: PALETTE.muted },
+  universalBadgeText: { color: PALETTE.text, fontSize: 10, fontWeight: '900' },
+  helperText: { color: PALETTE.muted, fontSize: 13, marginBottom: 12, lineHeight: 18 },
+  keyInput: { backgroundColor: PALETTE.canvas, color: PALETTE.text, fontSize: 14, padding: 15, borderRadius: 12, borderWidth: 1, borderColor: PALETTE.panel, marginBottom: 12 },
+  linkButton: { backgroundColor: PALETTE.panel, paddingVertical: 12, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: PALETTE.panel },
+  linkButtonText: { color: PALETTE.accent, fontSize: 14, fontWeight: '700' },
+  dangerButton: { backgroundColor: PALETTE.canvas, borderWidth: 1, borderColor: PALETTE.panel, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, alignItems: 'center' },
+  dangerButtonText: { color: PALETTE.muted, fontSize: 13, fontWeight: '800' },
+  contextInput: { backgroundColor: PALETTE.canvas, color: PALETTE.text, fontSize: 15, minHeight: 120, padding: 15, borderRadius: 12, borderWidth: 1, borderColor: PALETTE.panel, textAlignVertical: 'top' },
 
   // ---------- plugins screen ----------
-  pluginHeaderBanner: { backgroundColor: '#1A1D23', padding: 18, borderRadius: 18, borderWidth: 1, borderColor: '#2C3038', marginBottom: 16 },
-  pluginBannerTitle: { color: '#F5F7FA', fontSize: 16, fontWeight: '800', marginBottom: 4 },
-  pluginBannerSub: { color: '#AAB1BB', fontSize: 13, lineHeight: 18, marginBottom: 12 },
-  activePillBadge: { alignSelf: 'flex-start', backgroundColor: '#0E1A14', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: '#1E4D31' },
-  activePillText: { color: '#8FBF83', fontSize: 11, fontWeight: '700' },
-  pluginCard: { backgroundColor: '#1A1D23', borderRadius: 18, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#2C3038' },
-  pluginCardConnected: { borderColor: '#1E4D31', backgroundColor: '#0F1512' },
+  pluginHeaderBanner: { backgroundColor: PALETTE.panel, padding: 18, borderRadius: 18, borderWidth: 1, borderColor: PALETTE.panel, marginBottom: 16 },
+  pluginBannerTitle: { color: PALETTE.text, fontSize: 16, fontWeight: '800', marginBottom: 4 },
+  pluginBannerSub: { color: PALETTE.muted, fontSize: 13, lineHeight: 18, marginBottom: 12 },
+  activePillBadge: { alignSelf: 'flex-start', backgroundColor: PALETTE.canvas, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: PALETTE.panel },
+  activePillText: { color: PALETTE.accent, fontSize: 11, fontWeight: '700' },
+  pluginCard: { backgroundColor: PALETTE.panel, borderRadius: 18, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: PALETTE.panel },
+  pluginCardConnected: { borderColor: PALETTE.panel, backgroundColor: PALETTE.canvas },
   pluginCardTop: { flexDirection: 'row', alignItems: 'center' },
-  pluginIconTile: { width: 46, height: 46, borderRadius: 14, backgroundColor: '#22262E', borderWidth: 1, borderColor: '#383D46', justifyContent: 'center', alignItems: 'center' },
+  pluginIconTile: { width: 46, height: 46, borderRadius: 14, backgroundColor: PALETTE.panel, borderWidth: 1, borderColor: PALETTE.panel, justifyContent: 'center', alignItems: 'center' },
   pluginIcon: { fontSize: 22 },
-  pluginName: { color: '#F5F7FA', fontSize: 16, fontWeight: '700' },
+  pluginName: { color: PALETTE.text, fontSize: 16, fontWeight: '700' },
   statusDot: { width: 6, height: 6, borderRadius: 3 },
-  pluginDesc: { color: '#969DA8', fontSize: 12, lineHeight: 16, marginTop: 2 },
-  pluginToggleBtn: { backgroundColor: '#22262E', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: '#383D46' },
-  pluginToggleBtnActive: { backgroundColor: '#B8D96A', borderColor: '#B8D96A' },
-  pluginToggleTxt: { color: '#969DA8', fontSize: 11, fontWeight: '800' },
-  pluginToggleTxtActive: { color: '#0C0D10' },
-  pluginConfigBox: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#2C3038' },
-  pluginInputLabel: { color: '#AAB1BB', fontSize: 11, fontWeight: '700', marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.8 },
+  pluginDesc: { color: PALETTE.muted, fontSize: 12, lineHeight: 16, marginTop: 2 },
+  pluginToggleBtn: { backgroundColor: PALETTE.panel, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: PALETTE.panel },
+  pluginToggleBtnActive: { backgroundColor: PALETTE.accent, borderColor: PALETTE.accent },
+  pluginToggleTxt: { color: PALETTE.muted, fontSize: 11, fontWeight: '800' },
+  pluginToggleTxtActive: { color: PALETTE.canvas },
+  pluginConfigBox: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: PALETTE.panel },
+  pluginInputLabel: { color: PALETTE.muted, fontSize: 11, fontWeight: '700', marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.8 },
   pluginLinkBtn: { paddingVertical: 4 },
-  pluginLinkTxt: { color: '#B8D96A', fontSize: 13, fontWeight: '600' },
+  pluginLinkTxt: { color: PALETTE.accent, fontSize: 13, fontWeight: '600' },
 
   // ---------- generic modal ----------
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(5,6,10,0.8)', justifyContent: 'center', alignItems: 'center', padding: 24 },
-  noticeCard: { backgroundColor: '#16191E', width: '100%', maxWidth: 430, borderRadius: 22, padding: 22, borderWidth: 1, borderColor: '#343841' },
+  modalBackdrop: { flex: 1, backgroundColor: PALETTE.scrim, justifyContent: 'center', alignItems: 'center', padding: 24 },
+  noticeCard: { backgroundColor: PALETTE.canvas, width: '100%', maxWidth: 430, borderRadius: 22, padding: 22, borderWidth: 1, borderColor: PALETTE.panel },
   noticeHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
-  noticeHeaderOrb: { width: 36, height: 36, borderRadius: 12, backgroundColor: '#22262E', borderWidth: 1, borderColor: '#5C6B35', justifyContent: 'center', alignItems: 'center' },
-  noticeHeaderGlyph: { color: '#B8D96A', fontSize: 16, fontWeight: '700' },
-  noticeHeader: { color: '#F5F7FA', fontSize: 19, fontWeight: '800', flex: 1 },
-  noticeBody: { color: '#CDD2DA', fontSize: 14, lineHeight: 20, marginBottom: 18 },
+  noticeHeaderOrb: { width: 36, height: 36, borderRadius: 12, backgroundColor: PALETTE.panel, borderWidth: 1, borderColor: PALETTE.muted, justifyContent: 'center', alignItems: 'center' },
+  noticeHeaderGlyph: { color: PALETTE.accent, fontSize: 16, fontWeight: '700' },
+  noticeHeader: { color: PALETTE.text, fontSize: 19, fontWeight: '800', flex: 1 },
+  noticeBody: { color: PALETTE.text, fontSize: 14, lineHeight: 20, marginBottom: 18 },
   infoRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },
-  infoIconTile: { width: 34, height: 34, borderRadius: 11, backgroundColor: '#22262E', borderWidth: 1, borderColor: '#383D46', justifyContent: 'center', alignItems: 'center' },
+  infoIconTile: { width: 34, height: 34, borderRadius: 11, backgroundColor: PALETTE.panel, borderWidth: 1, borderColor: PALETTE.panel, justifyContent: 'center', alignItems: 'center' },
   infoIconGlyph: { fontSize: 15 },
-  infoItemTitle: { color: '#F5F7FA', fontSize: 13, fontWeight: '700', marginBottom: 3 },
-  infoItemBody: { color: '#AAB1BB', fontSize: 12, lineHeight: 18 },
-  noticeBtnPrimary: { backgroundColor: '#B8D96A', paddingVertical: 13, borderRadius: 13, alignItems: 'center', marginBottom: 10 },
-  noticeBtnPrimaryText: { color: '#0C0D10', fontSize: 15, fontWeight: '800' },
-  noticeBtnSecondary: { backgroundColor: '#1E2128', paddingVertical: 13, borderRadius: 13, alignItems: 'center', borderWidth: 1, borderColor: '#383D46', marginBottom: 14 },
-  noticeBtnSecondaryText: { color: '#8FBF83', fontSize: 14, fontWeight: '700' },
+  infoItemTitle: { color: PALETTE.text, fontSize: 13, fontWeight: '700', marginBottom: 3 },
+  infoItemBody: { color: PALETTE.muted, fontSize: 12, lineHeight: 18 },
+  noticeBtnPrimary: { backgroundColor: PALETTE.accent, paddingVertical: 13, borderRadius: 13, alignItems: 'center', marginBottom: 10 },
+  noticeBtnPrimaryText: { color: PALETTE.canvas, fontSize: 15, fontWeight: '800' },
+  noticeBtnSecondary: { backgroundColor: PALETTE.panel, paddingVertical: 13, borderRadius: 13, alignItems: 'center', borderWidth: 1, borderColor: PALETTE.panel, marginBottom: 14 },
+  noticeBtnSecondaryText: { color: PALETTE.accent, fontSize: 14, fontWeight: '700' },
   checkboxContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 14 },
-  checkboxBox: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: '#646B76', marginRight: 10, justifyContent: 'center', alignItems: 'center' },
-  checkboxChecked: { backgroundColor: '#B8D96A', borderColor: '#B8D96A' },
-  checkboxCheck: { color: '#0C0D10', fontSize: 13, fontWeight: '800' },
-  checkboxLabel: { color: '#AAB1BB', fontSize: 13 },
+  checkboxBox: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: PALETTE.muted, marginRight: 10, justifyContent: 'center', alignItems: 'center' },
+  checkboxChecked: { backgroundColor: PALETTE.accent, borderColor: PALETTE.accent },
+  checkboxCheck: { color: PALETTE.canvas, fontSize: 13, fontWeight: '800' },
+  checkboxLabel: { color: PALETTE.muted, fontSize: 13 },
   noticeDismiss: { alignItems: 'center', paddingVertical: 6 },
-  noticeDismissText: { color: '#969DA8', fontSize: 13, fontWeight: '600' },
+  noticeDismissText: { color: PALETTE.muted, fontSize: 13, fontWeight: '600' },
 
   // ---------- chat canvas & welcome ----------
-  chatScrollContent: { paddingHorizontal: 24, paddingVertical: 20, paddingBottom: 28 },
-  emptyChat: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', width: '100%', paddingHorizontal: 12, paddingVertical: 28 },
-  emptyChatNarrow: { paddingVertical: 12 },
-  heroBrand: { color: '#F0F1F4', fontSize: 36, fontWeight: '750', letterSpacing: -1.2, marginBottom: 8, textAlign: 'center', maxWidth: 620 },
-  heroBrandNarrow: { fontSize: 26, letterSpacing: -0.7, marginBottom: 6 },
-  emptyChatText: { color: '#AEB3BC', fontSize: 15, lineHeight: 23, fontWeight: '400', marginBottom: 18, textAlign: 'center', maxWidth: 460 },
-  emptyChatTextNarrow: { fontSize: 13, lineHeight: 19, marginBottom: 10 },
-  heroStatusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 7, marginBottom: 24, paddingHorizontal: 4 },
-  heroStatusRowNarrow: { marginBottom: 14 },
+  chatScrollContent: { paddingHorizontal: 24, paddingVertical: 24, paddingBottom: 30 },
+  emptyChat: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', width: '100%', paddingHorizontal: 12, paddingVertical: 24 },
+  emptyChatNarrow: { justifyContent: 'flex-start', paddingVertical: 10 },
+  heroLayout: { width: '100%', maxWidth: 1080, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 56 },
+  heroLayoutNarrow: { flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', gap: 0 },
+  heroCopy: { width: '42%', minWidth: 0, alignItems: 'flex-start' },
+  heroCopyNarrow: { width: '100%', alignItems: 'center' },
+  heroActions: { flex: 1, maxWidth: 680, minWidth: 0 },
+  heroActionsNarrow: { flex: 0, width: '100%' },
+  heroEyebrow: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 18 },
+  heroEyebrowNarrow: { marginBottom: 10 },
+  heroEyebrowRule: { width: 22, height: 2, borderRadius: 1, backgroundColor: PALETTE.accent },
+  heroEyebrowText: { color: PALETTE.muted, fontSize: 10, fontWeight: '700', letterSpacing: 1.4, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
+  heroBrand: { color: PALETTE.text, fontSize: 48, fontWeight: '800', letterSpacing: -2.2, lineHeight: 54, marginBottom: 12, textAlign: 'left', maxWidth: 450 },
+  heroBrandNarrow: { fontSize: 29, letterSpacing: -1.05, lineHeight: 32, marginBottom: 6, textAlign: 'center' },
+  emptyChatText: { color: PALETTE.muted, fontSize: 16, lineHeight: 24, fontWeight: '400', marginBottom: 22, textAlign: 'left', maxWidth: 410 },
+  emptyChatTextNarrow: { fontSize: 13, lineHeight: 19, marginBottom: 6, textAlign: 'center' },
+  heroStatusRow: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', flexWrap: 'wrap', gap: 7, marginBottom: 0, paddingHorizontal: 11, paddingVertical: 7, backgroundColor: PALETTE.panel, borderRadius: 18, borderWidth: 1, borderColor: PALETTE.outline },
+  heroStatusRowNarrow: { alignSelf: 'center', justifyContent: 'center', marginBottom: 10, paddingVertical: 5 },
   heroStatusDot: { width: 7, height: 7, borderRadius: 4 },
-  heroStatusText: { color: '#969CA6', fontSize: 11, fontWeight: '500' },
-  heroStatusDivider: { color: '#555B64', fontSize: 12 },
-  heroStatusAction: { color: '#C7DF8B', fontSize: 11, fontWeight: '600' },
-  starterSection: { width: '100%', maxWidth: 640 },
-  starterSectionHeading: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, marginBottom: 10, paddingHorizontal: 2 },
-  starterSectionTitle: { color: '#D9DCE2', fontSize: 13, fontWeight: '600' },
-  starterSectionHint: { color: '#777F8A', fontSize: 11 },
+  heroStatusText: { color: PALETTE.muted, fontSize: 11, fontWeight: '500' },
+  heroStatusDivider: { color: PALETTE.muted, fontSize: 12 },
+  heroStatusAction: { color: PALETTE.accent, fontSize: 11, fontWeight: '700' },
+  starterSection: { width: '100%', maxWidth: 720 },
+  starterSectionHeading: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, marginBottom: 11, paddingHorizontal: 2 },
+  starterSectionHeadingNarrow: { marginBottom: 4 },
+  starterSectionTitle: { color: PALETTE.text, fontSize: 13, fontWeight: '700' },
+  starterSectionHint: { color: PALETTE.muted, fontSize: 11 },
   starterGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, width: '100%' },
-  starterCard: { backgroundColor: '#13161B', paddingHorizontal: 15, paddingVertical: 13, borderRadius: 12, borderWidth: 1, borderColor: '#282D35', width: '48%', minWidth: 0, maxWidth: 320, flexGrow: 1 },
-  starterCardNarrow: { paddingVertical: 10 },
-  starterCardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 11 },
-  starterCardTopNarrow: { marginBottom: 6 },
-  starterIcon: { color: '#B8D96A', fontSize: 13, fontWeight: '700', fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
-  starterCardArrow: { color: '#68717C', fontSize: 13 },
-  starterTitle: { color: '#E3E5E9', fontSize: 13, fontWeight: '600', marginBottom: 3 },
-  starterSub: { color: '#89909A', fontSize: 11, lineHeight: 16 },
-  surpriseButton: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'transparent', borderWidth: 1, borderColor: '#2B3038', borderRadius: 10, paddingVertical: 9, paddingHorizontal: 13, marginTop: 16 },
-  surpriseDice: { color: '#9EA5AF', fontSize: 16 },
-  surpriseButtonText: { color: '#B8BDC6', fontSize: 12, fontWeight: '600' },
-  heroFooterLinks: { flexDirection: 'row', alignItems: 'center', marginTop: 16, gap: 10 },
+  starterCard: { backgroundColor: PALETTE.panel, paddingHorizontal: 16, paddingVertical: 15, borderRadius: 16, borderWidth: 1, borderColor: PALETTE.outline, width: '48%', minWidth: 0, minHeight: 106, maxWidth: 360, flexGrow: 1 },
+  starterCardNarrow: { paddingVertical: 6 },
+  starterCardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
+  starterCardTopNarrow: { marginBottom: 5 },
+  starterIcon: { color: PALETTE.canvas, backgroundColor: PALETTE.accent, paddingHorizontal: 7, paddingVertical: 4, borderRadius: 7, overflow: 'hidden', fontSize: 12, fontWeight: '800', fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
+  starterCardArrow: { color: PALETTE.muted, fontSize: 14 },
+  starterTitle: { color: PALETTE.text, fontSize: 14, fontWeight: '700', marginBottom: 4 },
+  starterSub: { color: PALETTE.muted, fontSize: 12, lineHeight: 17 },
+  surpriseButton: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: PALETTE.panel, borderWidth: 1, borderColor: PALETTE.outline, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, marginTop: 14 },
+  surpriseDice: { color: PALETTE.accent, fontSize: 16 },
+  surpriseButtonText: { color: PALETTE.text, fontSize: 12, fontWeight: '600' },
+  heroFooterLinks: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', marginTop: 12, gap: 10 },
   footerLinkBtn: { paddingVertical: 5, paddingHorizontal: 4 },
-  footerLinkText: { color: '#747C87', fontSize: 11, fontWeight: '500' },
-  footerDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: '#555B64' },
+  footerLinkText: { color: PALETTE.muted, fontSize: 11, fontWeight: '500' },
+  footerDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: PALETTE.muted },
 
   // ---------- live agent activity ----------
-  agentActivityCard: { alignSelf: 'flex-start', width: '100%', maxWidth: 430, backgroundColor: '#12151A', paddingHorizontal: 16, paddingVertical: 14, borderRadius: 14, borderWidth: 1, borderColor: '#292E36', marginVertical: 9 },
+  agentActivityCard: { alignSelf: 'flex-start', width: '100%', maxWidth: 430, backgroundColor: PALETTE.canvas, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 14, borderWidth: 1, borderColor: PALETTE.panel, marginVertical: 9 },
   agentActivityHeader: { flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 12 },
   agentOrbWrap: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
-  agentOrbGlow: { position: 'absolute', width: 28, height: 28, borderRadius: 14, backgroundColor: '#687F42' },
-  agentOrbRing: { position: 'absolute', width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: '#53653A', backgroundColor: '#1B2117' },
+  agentOrbGlow: { position: 'absolute', width: 28, height: 28, borderRadius: 14, backgroundColor: PALETTE.muted },
+  agentOrbRing: { position: 'absolute', width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: PALETTE.muted, backgroundColor: PALETTE.panel },
   agentOrbOrbit: { position: 'absolute', width: 28, height: 28, alignItems: 'center', justifyContent: 'flex-start' },
-  agentOrbCore: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#D4E99A' },
-  agentOrbSatellite: { position: 'absolute', top: 0, width: 5, height: 5, borderRadius: 3, backgroundColor: '#B8D96A', borderWidth: 1, borderColor: '#12151A' },
+  agentOrbCore: { width: 8, height: 8, borderRadius: 4, backgroundColor: PALETTE.text },
+  agentOrbSatellite: { position: 'absolute', top: 0, width: 5, height: 5, borderRadius: 3, backgroundColor: PALETTE.accent, borderWidth: 1, borderColor: PALETTE.canvas },
   agentActivityHeaderText: { flex: 1 },
   agentActivityTopline: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  agentActivityLabel: { color: '#E1E4E8', fontSize: 12, fontWeight: '600' },
-  agentActivityTime: { color: '#7F8793', fontSize: 10, fontWeight: '500', fontVariant: ['tabular-nums'] },
-  agentActivityStatus: { color: '#C7DB9A', fontSize: 12, fontWeight: '600', lineHeight: 18, marginBottom: 7 },
-  agentTaskLabel: { color: '#78818D', fontSize: 9, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 3 },
-  agentTaskText: { color: '#AEB4BD', fontSize: 12, fontWeight: '400', lineHeight: 17 },
+  agentActivityLabel: { color: PALETTE.text, fontSize: 12, fontWeight: '600' },
+  agentActivityTime: { color: PALETTE.muted, fontSize: 10, fontWeight: '500', fontVariant: ['tabular-nums'] },
+  agentActivityStatus: { color: PALETTE.text, fontSize: 12, fontWeight: '600', lineHeight: 18, marginBottom: 7 },
+  agentTaskLabel: { color: PALETTE.muted, fontSize: 9, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 3 },
+  agentTaskText: { color: PALETTE.muted, fontSize: 12, fontWeight: '400', lineHeight: 17 },
   agentStreamStatus: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 8, paddingVertical: 5 },
-  agentStreamText: { color: '#AEB5C0', fontSize: 11, fontWeight: '600' },
+  agentStreamText: { color: PALETTE.muted, fontSize: 11, fontWeight: '600' },
 
   // ---------- messages ----------
   userMsgWrap: { alignSelf: 'flex-end', alignItems: 'flex-end', marginVertical: 8, maxWidth: '88%', width: '88%' },
-  userMsg: { backgroundColor: '#23272E', padding: 15, borderRadius: 20, borderBottomRightRadius: 6, borderWidth: 1, borderColor: '#4A515B', maxWidth: '100%', overflow: 'hidden' },
-  userMsgText: { color: '#F5F7FA', fontSize: 15, lineHeight: 23, flexShrink: 1, ...(Platform.OS === 'web' ? { overflowWrap: 'anywhere', wordBreak: 'break-word' } : {}) },
-  expandBtn: { marginTop: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: '#4A515B' },
-  expandBtnText: { color: '#B8D96A', fontSize: 12, fontWeight: '700' },
-  editingBubble: { borderColor: '#B8D96A', backgroundColor: '#282D24' },
+  userMsg: { backgroundColor: PALETTE.panel, padding: 15, borderRadius: 20, borderBottomRightRadius: 6, borderWidth: 1, borderColor: PALETTE.panel, maxWidth: '100%', overflow: 'hidden' },
+  userMsgText: { color: PALETTE.text, fontSize: 15, lineHeight: 23, flexShrink: 1, ...(Platform.OS === 'web' ? { overflowWrap: 'anywhere', wordBreak: 'break-word' } : {}) },
+  expandBtn: { marginTop: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: PALETTE.panel },
+  expandBtnText: { color: PALETTE.accent, fontSize: 12, fontWeight: '700' },
+  editingBubble: { borderColor: PALETTE.accent, backgroundColor: PALETTE.panel },
   editTrigger: { paddingTop: 5, paddingHorizontal: 6 },
-  editTriggerText: { color: '#858C98', fontSize: 12, fontWeight: '600' },
-  editingBanner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#20242B', paddingHorizontal: 18, paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#455035' },
-  editingBannerText: { color: '#B8D96A', fontSize: 12, fontWeight: '600' },
-  editingCancelText: { color: '#F5F7FA', fontSize: 12, fontWeight: '700' },
+  editTriggerText: { color: PALETTE.muted, fontSize: 12, fontWeight: '600' },
+  editingBanner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: PALETTE.panel, paddingHorizontal: 18, paddingVertical: 8, borderTopWidth: 1, borderTopColor: PALETTE.panel },
+  editingBannerText: { color: PALETTE.accent, fontSize: 12, fontWeight: '600' },
+  editingCancelText: { color: PALETTE.text, fontSize: 12, fontWeight: '700' },
   aiMsg: { alignSelf: 'stretch', flexDirection: 'row', marginVertical: 10 },
   aiAvatarColumn: { width: 30, alignItems: 'center', paddingTop: 1 },
-  aiAvatar: { width: 26, height: 26, borderRadius: 9, backgroundColor: '#22262E', borderWidth: 1, borderColor: '#5C6B35', justifyContent: 'center', alignItems: 'center' },
-  aiAvatarGlyph: { color: '#D5E79B', fontSize: 12, fontWeight: '700' },
+  aiAvatar: { width: 26, height: 26, borderRadius: 9, backgroundColor: PALETTE.panel, borderWidth: 1, borderColor: PALETTE.muted, justifyContent: 'center', alignItems: 'center' },
+  aiAvatarGlyph: { color: PALETTE.text, fontSize: 12, fontWeight: '700' },
   aiMsgBody: { flex: 1, minWidth: 0, paddingHorizontal: 4 },
-  msgText: { color: '#E2E5EA', fontSize: 15.5, lineHeight: 25 },
-  mdHeading: { color: '#F5F7FA', fontSize: 18, fontWeight: '800', marginTop: 8, marginBottom: 4, letterSpacing: -0.2 },
-  mdDivider: { height: 1, backgroundColor: '#2C3038', marginVertical: 12 },
-  msgImageThumb: { width: 90, height: 90, borderRadius: 12, marginRight: 8, backgroundColor: '#16191E' },
+  msgText: { color: PALETTE.text, fontSize: 15.5, lineHeight: 25 },
+  mdHeading: { color: PALETTE.text, fontSize: 18, fontWeight: '800', marginTop: 8, marginBottom: 4, letterSpacing: -0.2 },
+  mdDivider: { height: 1, backgroundColor: PALETTE.panel, marginVertical: 12 },
+  msgImageThumb: { width: 90, height: 90, borderRadius: 12, marginRight: 8, backgroundColor: PALETTE.canvas },
   msgActions: { flexDirection: 'row', gap: 14, marginTop: 10 },
   msgActionBtn: { paddingVertical: 2 },
-  msgActionTxt: { color: '#858C98', fontSize: 12, fontWeight: '700' },
-  sourcesWrap: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#2A2E36' },
-  sourcesLabel: { color: '#969DA8', fontSize: 10, fontWeight: '800', letterSpacing: 1, marginBottom: 8 },
-  sourcePill: { backgroundColor: '#22262E', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, borderWidth: 1, borderColor: '#4A515B', maxWidth: 190 },
-  sourcePillText: { color: '#B8D96A', fontSize: 12, fontWeight: '600' },
+  msgActionTxt: { color: PALETTE.muted, fontSize: 12, fontWeight: '700' },
+  sourcesWrap: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: PALETTE.panel },
+  sourcesLabel: { color: PALETTE.muted, fontSize: 10, fontWeight: '800', letterSpacing: 1, marginBottom: 8 },
+  sourcePill: { backgroundColor: PALETTE.panel, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 12, borderWidth: 1, borderColor: PALETTE.panel, maxWidth: 190 },
+  sourcePillText: { color: PALETTE.accent, fontSize: 12, fontWeight: '600' },
 
   // ---------- file & code cards ----------
-  fileCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1A1D23', borderRadius: 16, padding: 12, marginVertical: 10, borderWidth: 1, borderColor: '#30343D', borderLeftWidth: 4 },
+  fileCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: PALETTE.panel, borderRadius: 16, padding: 12, marginVertical: 10, borderWidth: 1, borderColor: PALETTE.panel, borderLeftWidth: 4 },
   fileExtBadge: { width: 42, height: 42, borderRadius: 12, borderWidth: 1, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
   fileExtText: { fontSize: 11, fontWeight: '900', fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
-  fileCardName: { color: '#F5F7FA', fontSize: 15, fontWeight: '700', marginBottom: 2 },
-  fileCardMeta: { color: '#969DA8', fontSize: 11, fontWeight: '500' },
-  fileDlCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#22262E', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#383D46' },
-  fileDlIcon: { color: '#F5F7FA', fontSize: 15, fontWeight: 'bold' },
-  codeContainer: { backgroundColor: '#13151A', borderRadius: 16, borderWidth: 1, borderColor: '#2C3038', marginVertical: 10, overflow: 'hidden' },
-  codeHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#16191E', borderBottomWidth: 1, borderBottomColor: '#2A2E36' },
-  codeLang: { color: '#AAB1BB', fontSize: 11, fontWeight: '800', flex: 1, marginRight: 8, letterSpacing: 0.6 },
-  copyBtn: { paddingVertical: 5, paddingHorizontal: 9, borderRadius: 8, backgroundColor: '#22262E', borderWidth: 1, borderColor: '#383D46' },
-  saveBtnText: { color: '#B8D96A', fontSize: 12, fontWeight: '700' },
-  copyBtnText: { color: '#CDD2DA', fontSize: 12, fontWeight: '600' },
+  fileCardName: { color: PALETTE.text, fontSize: 15, fontWeight: '700', marginBottom: 2 },
+  fileCardMeta: { color: PALETTE.muted, fontSize: 11, fontWeight: '500' },
+  fileDlCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: PALETTE.panel, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: PALETTE.panel },
+  fileDlIcon: { color: PALETTE.text, fontSize: 15, fontWeight: 'bold' },
+  codeContainer: { backgroundColor: PALETTE.canvas, borderRadius: 16, borderWidth: 1, borderColor: PALETTE.panel, marginVertical: 10, overflow: 'hidden' },
+  codeHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, backgroundColor: PALETTE.canvas, borderBottomWidth: 1, borderBottomColor: PALETTE.panel },
+  codeLang: { color: PALETTE.muted, fontSize: 11, fontWeight: '800', flex: 1, marginRight: 8, letterSpacing: 0.6 },
+  copyBtn: { paddingVertical: 5, paddingHorizontal: 9, borderRadius: 8, backgroundColor: PALETTE.panel, borderWidth: 1, borderColor: PALETTE.panel },
+  saveBtnText: { color: PALETTE.accent, fontSize: 12, fontWeight: '700' },
+  copyBtnText: { color: PALETTE.text, fontSize: 12, fontWeight: '600' },
   codeScroll: { padding: 14 },
-  codeText: { color: '#D5D9E0', fontSize: 13.5, lineHeight: 21, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
+  codeText: { color: PALETTE.text, fontSize: 13.5, lineHeight: 21, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
 
   // ---------- preview modal ----------
-  previewModalRoot: { flex: 1, backgroundColor: '#090A0D', paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0 },
-  previewModalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12, borderBottomWidth: 1, borderBottomColor: '#2A2E36', backgroundColor: '#0C0D10' },
-  previewCloseBtn: { width: 34, height: 34, borderRadius: 12, backgroundColor: '#1E2128', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#30343D', marginRight: 10 },
-  previewCloseTxt: { color: '#F5F7FA', fontSize: 14, fontWeight: 'bold' },
-  previewFileTitle: { flex: 1, color: '#F5F7FA', fontSize: 14, fontWeight: '700', marginRight: 10 },
-  previewActionBtn: { backgroundColor: '#1E2128', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: '#383D46' },
-  previewActionTxt: { color: '#CDD2DA', fontSize: 12, fontWeight: '700' },
-  previewActionPrimary: { backgroundColor: '#B8D96A', borderWidth: 1, borderColor: '#B8D96A' },
-  previewActionPrimaryTxt: { color: '#0C0D10', fontSize: 12, fontWeight: '800' },
-  previewTabBar: { flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: '#0C0D10', borderBottomWidth: 1, borderBottomColor: '#2A2E36' },
-  previewTabPill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, backgroundColor: '#1E2128', borderWidth: 1, borderColor: '#383D46' },
-  previewTabActive: { backgroundColor: '#B8D96A', borderColor: '#B8D96A' },
-  previewTabTxt: { color: '#CDD2DA', fontSize: 12, fontWeight: '700' },
+  previewModalRoot: { flex: 1, backgroundColor: PALETTE.canvas, paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0 },
+  previewModalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12, borderBottomWidth: 1, borderBottomColor: PALETTE.panel, backgroundColor: PALETTE.canvas },
+  previewCloseBtn: { width: 34, height: 34, borderRadius: 12, backgroundColor: PALETTE.panel, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: PALETTE.panel, marginRight: 10 },
+  previewCloseTxt: { color: PALETTE.text, fontSize: 14, fontWeight: 'bold' },
+  previewFileTitle: { flex: 1, color: PALETTE.text, fontSize: 14, fontWeight: '700', marginRight: 10 },
+  previewActionBtn: { backgroundColor: PALETTE.panel, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: PALETTE.panel },
+  previewActionTxt: { color: PALETTE.text, fontSize: 12, fontWeight: '700' },
+  previewActionPrimary: { backgroundColor: PALETTE.accent, borderWidth: 1, borderColor: PALETTE.accent },
+  previewActionPrimaryTxt: { color: PALETTE.canvas, fontSize: 12, fontWeight: '800' },
+  previewTabBar: { flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: PALETTE.canvas, borderBottomWidth: 1, borderBottomColor: PALETTE.panel },
+  previewTabPill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, backgroundColor: PALETTE.panel, borderWidth: 1, borderColor: PALETTE.panel },
+  previewTabActive: { backgroundColor: PALETTE.accent, borderColor: PALETTE.accent },
+  previewTabTxt: { color: PALETTE.text, fontSize: 12, fontWeight: '700' },
   codeLineRow: { flexDirection: 'row', alignItems: 'flex-start' },
-  lineNum: { width: 34, color: '#646B76', fontSize: 12, lineHeight: 21, textAlign: 'right', paddingRight: 10, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
+  lineNum: { width: 34, color: PALETTE.muted, fontSize: 12, lineHeight: 21, textAlign: 'right', paddingRight: 10, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
 
   // ---------- composer ----------
-  mediaNoticeText: { color: '#F5A623', fontSize: 12, paddingHorizontal: 20, paddingVertical: 6 },
-  previewBar: { maxHeight: 78, paddingHorizontal: 14, paddingVertical: 6, backgroundColor: '#0C0D10', borderTopWidth: 1, borderTopColor: '#2A2E36' },
-  previewCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1A1D23', borderRadius: 12, padding: 6, marginRight: 10, borderWidth: 1, borderColor: '#30343D' },
-  previewThumb: { width: 46, height: 46, borderRadius: 10, marginRight: 8, backgroundColor: '#16191E' },
-  previewLabel: { color: '#CDD2DA', fontSize: 12, fontWeight: '600', marginRight: 8 },
+  mediaNoticeText: { color: PALETTE.muted, fontSize: 12, paddingHorizontal: 20, paddingVertical: 6 },
+  previewBar: { maxHeight: 78, paddingHorizontal: 14, paddingVertical: 6, backgroundColor: PALETTE.canvas, borderTopWidth: 1, borderTopColor: PALETTE.panel },
+  previewCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: PALETTE.panel, borderRadius: 12, padding: 6, marginRight: 10, borderWidth: 1, borderColor: PALETTE.panel },
+  previewThumb: { width: 46, height: 46, borderRadius: 10, marginRight: 8, backgroundColor: PALETTE.canvas },
+  previewLabel: { color: PALETTE.text, fontSize: 12, fontWeight: '600', marginRight: 8 },
   removeAttBtn: { padding: 4 },
-  removeAttText: { color: '#969DA8', fontSize: 14, fontWeight: 'bold' },
-  inputOuter: { borderTopWidth: 1, borderTopColor: '#252931', backgroundColor: '#0B0D10' },
-  agentModeToolbar: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 3 },
-  agentModeHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  agentModeLabel: { color: '#A6ACB6', fontSize: 11, fontWeight: '600' },
-  agentModeHint: { color: '#747C87', fontSize: 10, fontWeight: '500', flexShrink: 1, marginLeft: 8, textAlign: 'right' },
+  removeAttText: { color: PALETTE.muted, fontSize: 14, fontWeight: 'bold' },
+  inputOuter: { paddingHorizontal: 12, paddingTop: 4, paddingBottom: 8, backgroundColor: PALETTE.canvas },
+  agentModeToolbar: { width: '100%', maxWidth: 980, alignSelf: 'center', paddingHorizontal: 4, paddingTop: 8, paddingBottom: 10 },
+  agentModeHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 7 },
+  agentModeLabel: { color: PALETTE.muted, fontSize: 10, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
+  agentModeHint: { color: PALETTE.muted, fontSize: 10, fontWeight: '500', flexShrink: 1, marginLeft: 8, textAlign: 'right' },
   agentModeChoices: { flexDirection: 'row', gap: 8 },
-  agentModeChip: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 40, borderRadius: 10, backgroundColor: '#12151A', borderWidth: 1, borderColor: '#282D35', paddingHorizontal: 10 },
-  agentModeChipOn: { backgroundColor: '#1B2117', borderColor: '#667B42' },
-  agentModeChipIcon: { color: '#969DA7', fontSize: 12, fontWeight: '700' },
-  agentModeChipIconOn: { color: '#C8DF91' },
-  agentModeChipText: { color: '#AEB4BD', fontSize: 12, fontWeight: '500' },
-  agentModeChipTextOn: { color: '#DBE8C0', fontWeight: '600' },
-  inputContainer: { flexDirection: 'column', alignItems: 'stretch', paddingHorizontal: 18, paddingTop: 9, paddingBottom: 12 },
-  inputContainerNarrow: { paddingHorizontal: 10, paddingTop: 7, paddingBottom: 9 },
-  composerActionRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 7, marginBottom: 8 },
-  composerActionButton: { minHeight: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 9, backgroundColor: '#12151A', borderWidth: 1, borderColor: '#292E36' },
-  composerActionButtonOn: { backgroundColor: '#1B2117', borderColor: '#667B42' },
-  composerActionIcon: { color: '#B8D96A', fontSize: 13, fontWeight: '600' },
-  composerActionText: { color: '#AEB4BD', fontSize: 11, fontWeight: '500' },
-  composerActionCount: { minWidth: 17, height: 17, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderRadius: 9, backgroundColor: '#252C1E' },
-  composerActionCountText: { color: '#C7DB9A', fontSize: 10, fontWeight: '600' },
-  attachmentCountText: { color: '#747C87', fontSize: 10, fontWeight: '500', marginLeft: 'auto', paddingHorizontal: 4 },
+  agentModeChip: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 36, borderRadius: 12, backgroundColor: PALETTE.panel, borderWidth: 1, borderColor: PALETTE.outline, paddingHorizontal: 10 },
+  agentModeChipOn: { backgroundColor: PALETTE.accent, borderColor: PALETTE.accent },
+  agentModeChipIcon: { color: PALETTE.muted, fontSize: 12, fontWeight: '700' },
+  agentModeChipIconOn: { color: PALETTE.canvas },
+  agentModeChipText: { color: PALETTE.muted, fontSize: 12, fontWeight: '500' },
+  agentModeChipTextOn: { color: PALETTE.canvas, fontWeight: '700' },
+  inputContainer: { width: '100%', maxWidth: 980, alignSelf: 'center', flexDirection: 'column', alignItems: 'stretch', paddingHorizontal: 14, paddingTop: 11, paddingBottom: 11, backgroundColor: PALETTE.panel, borderWidth: 1, borderColor: PALETTE.outline, borderRadius: 18 },
+  inputContainerNarrow: { paddingHorizontal: 10, paddingTop: 9, paddingBottom: 9 },
+  composerActionRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 7, marginBottom: 10 },
+  composerActionButton: { minHeight: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 11, paddingVertical: 6, borderRadius: 10, backgroundColor: PALETTE.canvas, borderWidth: 1, borderColor: PALETTE.outline },
+  composerActionButtonOn: { backgroundColor: PALETTE.accent, borderColor: PALETTE.accent },
+  composerActionIcon: { color: PALETTE.accent, fontSize: 13, fontWeight: '700' },
+  composerActionText: { color: PALETTE.muted, fontSize: 11, fontWeight: '600' },
+  composerActionCount: { minWidth: 17, height: 17, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderRadius: 9, backgroundColor: PALETTE.panel },
+  composerActionCountText: { color: PALETTE.accent, fontSize: 10, fontWeight: '700' },
+  attachmentCountText: { color: PALETTE.muted, fontSize: 10, fontWeight: '500', marginLeft: 'auto', paddingHorizontal: 4 },
   composerInputRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  input: { flex: 1, backgroundColor: '#14171C', color: '#F0F1F4', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12, fontSize: 15, borderWidth: 1, borderColor: '#2B3038', minWidth: 0, flexShrink: 1 },
-  inputNarrow: { paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, borderRadius: 11 },
-  sendBtn: { marginLeft: 7, backgroundColor: '#B8D96A', width: 42, height: 42, borderRadius: 11, justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
-  sendBtnNarrow: { marginLeft: 5, width: 40, height: 40, borderRadius: 11 },
-  sendBtnIdle: { backgroundColor: '#1A1E24', borderWidth: 1, borderColor: '#30353D' },
-  sendBtnStop: { backgroundColor: '#2A1416', borderWidth: 1, borderColor: '#5C2424' },
-  sendBtnEdit: { backgroundColor: '#B8D96A' },
-  sendTxt: { fontSize: 22, fontWeight: '800', color: '#0C0D10' },
-  sendTxtStop: { color: '#FF6B6F', fontSize: 14, fontWeight: '800' }
+  input: { flex: 1, backgroundColor: PALETTE.canvas, color: PALETTE.text, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 14, fontSize: 15, borderWidth: 1, borderColor: PALETTE.outline, minWidth: 0, flexShrink: 1 },
+  inputNarrow: { paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, borderRadius: 12 },
+  sendBtn: { marginLeft: 4, backgroundColor: PALETTE.accent, width: 44, height: 44, borderRadius: 14, justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
+  sendBtnNarrow: { marginLeft: 2, width: 40, height: 40, borderRadius: 12 },
+  sendBtnIdle: { backgroundColor: PALETTE.panel, borderWidth: 1, borderColor: PALETTE.outline },
+  sendBtnStop: { backgroundColor: PALETTE.panel, borderWidth: 1, borderColor: PALETTE.outline },
+  sendBtnEdit: { backgroundColor: PALETTE.accent },
+  sendTxt: { fontSize: 22, fontWeight: '800', color: PALETTE.canvas },
+  sendTxtStop: { color: PALETTE.muted, fontSize: 14, fontWeight: '800' }
 });
 
 // ===== components/RichText =====
 const renderFormattedInline = (str, baseStyle) => {
   return str.split(/(\*\*.*?\*\*)/g).map((s, i) => {
     if (s.startsWith('**') && s.endsWith('**') && s.length > 4) {
-      return <Text key={i} style={[baseStyle, { fontWeight: '700', color: '#FFF' }]}>{s.slice(2, -2)}</Text>;
+      return <Text key={i} style={[baseStyle, { fontWeight: '700', color: PALETTE.text }]}>{s.slice(2, -2)}</Text>;
     }
     const pieces = s.replace(/\*\*/g, '').split(/(https?:\/\/[^\s<>"'`]+)/g);
     return (
@@ -789,7 +809,7 @@ const renderFormattedInline = (str, baseStyle) => {
           const url = piece.replace(/[),.;:!?\]]+$/, '');
           return (
             <React.Fragment key={j}>
-              <Text style={{ color: '#B8D96A', textDecorationLine: 'underline' }} onPress={() => Linking.openURL(url)}>{url}</Text>
+              <Text style={{ color: PALETTE.accent, textDecorationLine: 'underline' }} onPress={() => Linking.openURL(url)}>{url}</Text>
               {piece.slice(url.length)}
             </React.Fragment>
           );
@@ -832,48 +852,55 @@ const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCre
 
   return (
     <Animated.View style={[styles.emptyChat, isNarrow && styles.emptyChatNarrow, { opacity: fadeUp, transform: [{ translateY }] }]}>
-      <Text style={[styles.heroBrand, isNarrow && styles.heroBrandNarrow]}>From first thought to finished thing.</Text>
-      <Text style={[styles.emptyChatText, isNarrow && styles.emptyChatTextNarrow]}>Build, untangle, or explore. Tessarc gives your next idea a place to go.</Text>
+      <View style={[styles.heroLayout, isNarrow && styles.heroLayoutNarrow]}>
+        <View style={[styles.heroCopy, isNarrow && styles.heroCopyNarrow]}>
+          <View style={[styles.heroEyebrow, isNarrow && styles.heroEyebrowNarrow]}>
+            <View style={styles.heroEyebrowRule} />
+            <Text style={styles.heroEyebrowText}>TESSARC / YOUR CREATIVE WORKSPACE</Text>
+          </View>
+          <Text style={[styles.heroBrand, isNarrow && styles.heroBrandNarrow]}>What are we making today?</Text>
+          <Text style={[styles.emptyChatText, isNarrow && styles.emptyChatTextNarrow]}>Draft it, build it, or go looking for answers.</Text>
+          <View style={[styles.heroStatusRow, isNarrow && styles.heroStatusRowNarrow]}>
+            <View style={[styles.heroStatusDot, { backgroundColor: PALETTE.accent }]} />
+            <Text style={styles.heroStatusText}>{hasKey ? 'Provider key connected on this device' : `Free demo · ${demoCredits} messages remaining`}</Text>
+            {!hasKey && <Text style={styles.heroStatusDivider}>·</Text>}
+            {!hasKey && (
+              <TouchableOpacity onPress={onOpenSettings} activeOpacity={0.75} accessibilityLabel="Add a provider key in settings">
+                <Text style={styles.heroStatusAction}>Add a key</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
 
-      <View style={[styles.heroStatusRow, isNarrow && styles.heroStatusRowNarrow]}>
-
-        <View style={[styles.heroStatusDot, { backgroundColor: hasKey ? '#8DBA76' : '#B7D96B' }]} />
-        <Text style={styles.heroStatusText}>{hasKey ? 'Provider key connected on this device' : `Free demo · ${demoCredits} messages remaining`}</Text>
-        {!hasKey && <Text style={styles.heroStatusDivider}>·</Text>}
-        {!hasKey && (
-          <TouchableOpacity onPress={onOpenSettings} activeOpacity={0.75} accessibilityLabel="Add a provider key in settings">
-            <Text style={styles.heroStatusAction}>Add a key</Text>
+        <View style={[styles.heroActions, isNarrow && styles.heroActionsNarrow]}>
+          <View style={styles.starterSection}>
+            <View style={[styles.starterSectionHeading, isNarrow && styles.starterSectionHeadingNarrow]}>
+              <Text style={styles.starterSectionTitle}>Start with a template</Text>
+              <Text style={styles.starterSectionHint}>Choose one to edit before sending</Text>
+            </View>
+            <View style={styles.starterGrid}>
+              {STARTER_PROMPTS.map((item, idx) => (
+                <TouchableOpacity key={idx} style={[styles.starterCard, isNarrow && styles.starterCardNarrow]} onPress={() => onSelectPrompt(item)} activeOpacity={0.82} accessibilityLabel={`${item.title} starter prompt`}>
+                  <View style={[styles.starterCardTop, isNarrow && styles.starterCardTopNarrow]}>
+                    <Text style={styles.starterIcon}>{item.icon}</Text>
+                    <Text style={styles.starterCardArrow}>↗</Text>
+                  </View>
+                  <Text style={styles.starterTitle}>{item.title}</Text>
+                  <Text style={styles.starterSub}>{item.sub}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+          <TouchableOpacity onPress={dealSurprise} style={styles.surpriseButton} activeOpacity={0.78} accessibilityLabel="Suggest a random prompt">
+            <Text style={styles.surpriseDice}>↻</Text>
+            <Text style={styles.surpriseButtonText}>Suggest something unexpected</Text>
           </TouchableOpacity>
-        )}
-      </View>
-
-      <View style={styles.starterSection}>
-        <View style={styles.starterSectionHeading}>
-          <Text style={styles.starterSectionTitle}>Start with a template</Text>
-          <Text style={styles.starterSectionHint}>Choose one to edit before sending</Text>
+          <View style={styles.heroFooterLinks}>
+            <TouchableOpacity onPress={onOpenInfo} style={styles.footerLinkBtn} accessibilityLabel="Privacy and formats info"><Text style={styles.footerLinkText}>Privacy & formats</Text></TouchableOpacity>
+            <View style={styles.footerDot} />
+            <TouchableOpacity onPress={() => Linking.openURL(GITHUB_URL)} style={styles.footerLinkBtn} accessibilityLabel="Open source on GitHub"><Text style={styles.footerLinkText}>Open source</Text></TouchableOpacity>
+          </View>
         </View>
-        <View style={styles.starterGrid}>
-          {STARTER_PROMPTS.map((item, idx) => (
-            <TouchableOpacity key={idx} style={[styles.starterCard, isNarrow && styles.starterCardNarrow]} onPress={() => onSelectPrompt(item)} activeOpacity={0.82} accessibilityLabel={`${item.title} starter prompt`}>
-              <View style={[styles.starterCardTop, isNarrow && styles.starterCardTopNarrow]}>
-                <Text style={styles.starterIcon}>{item.icon}</Text>
-                <Text style={styles.starterCardArrow}>↗</Text>
-              </View>
-              <Text style={styles.starterTitle}>{item.title}</Text>
-              <Text style={styles.starterSub}>{item.sub}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
-
-      <TouchableOpacity onPress={dealSurprise} style={styles.surpriseButton} activeOpacity={0.78} accessibilityLabel="Suggest a random prompt">
-        <Text style={styles.surpriseDice}>↻</Text>
-        <Text style={styles.surpriseButtonText}>Suggest something unexpected</Text>
-      </TouchableOpacity>
-      <View style={styles.heroFooterLinks}>
-        <TouchableOpacity onPress={onOpenInfo} style={styles.footerLinkBtn} accessibilityLabel="Privacy and formats info"><Text style={styles.footerLinkText}>Privacy & formats</Text></TouchableOpacity>
-        <View style={styles.footerDot} />
-        <TouchableOpacity onPress={() => Linking.openURL(GITHUB_URL)} style={styles.footerLinkBtn} accessibilityLabel="Open source on GitHub"><Text style={styles.footerLinkText}>Open source</Text></TouchableOpacity>
       </View>
     </Animated.View>
   );
@@ -898,7 +925,7 @@ const ThinkingOrb = ({ compact = false }) => {
   if (compact) {
     return (
       <Animated.View style={{
-        width: 7, height: 7, borderRadius: 4, backgroundColor: '#B8D96A',
+        width: 7, height: 7, borderRadius: 4, backgroundColor: PALETTE.accent,
         opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }),
         transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.15] }) }]
       }} />
@@ -980,8 +1007,8 @@ const FileCard = ({ filename, content, onPreview }) => {
   const lines = content.split('\n').length;
   const kb = Math.max(0.1, (content.length / 1024)).toFixed(1);
   const tint = isWeb
-    ? { bar: '#8FBF83', bg: '#0E1A14', border: '#1E4D31', text: '#8FBF83' }
-    : { bar: '#B8D96A', bg: '#22262E', border: '#5C6B35', text: '#B8D96A' };
+    ? { bar: PALETTE.accent, bg: PALETTE.canvas, border: PALETTE.panel, text: PALETTE.accent }
+    : { bar: PALETTE.accent, bg: PALETTE.panel, border: PALETTE.muted, text: PALETTE.accent };
 
   return (
     <TouchableOpacity style={[styles.fileCard, { borderLeftColor: tint.bar }]} onPress={onPreview} activeOpacity={0.8} accessibilityLabel={`Open ${filename}`}>
@@ -1140,7 +1167,7 @@ const PluginsScreen = ({ containerStyle, plugins, updatePlugin, onBack }) => {
   const activeCount = Object.values(plugins).filter(p => p.enabled && p.token).length;
   return (
     <SafeAreaView style={containerStyle}>
-      <StatusBar barStyle="light-content" backgroundColor="#0C0D10" />
+      <StatusBar barStyle="dark-content" backgroundColor={PALETTE.canvas} />
       <View style={styles.subHeader}>
         <View style={styles.subHeaderInner}>
           <TouchableOpacity onPress={onBack} style={styles.backCircle} activeOpacity={0.7} accessibilityLabel="Back to chat">
@@ -1169,7 +1196,7 @@ const PluginsScreen = ({ containerStyle, plugins, updatePlugin, onBack }) => {
                 <View style={{ flex: 1, marginLeft: 12, minWidth: 0 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <Text style={styles.pluginName}>{plugin.name}</Text>
-                    <View style={[styles.statusDot, { backgroundColor: isConnected ? '#8FBF83' : '#5A564C' }]} />
+                    <View style={[styles.statusDot, { backgroundColor: isConnected ? PALETTE.accent : PALETTE.panel }]} />
                   </View>
                   <Text style={styles.pluginDesc}>{plugin.desc}</Text>
                 </View>
@@ -1193,7 +1220,7 @@ const PluginsScreen = ({ containerStyle, plugins, updatePlugin, onBack }) => {
                     value={data.token}
                     onChangeText={(t) => updatePlugin(plugin.id, { token: t })}
                     placeholder={plugin.tokenPlaceholder}
-                    placeholderTextColor="#858C98"
+                    placeholderTextColor={PALETTE.muted}
                     autoCapitalize="none"
                     autoCorrect={false}
                     secureTextEntry
@@ -1232,7 +1259,7 @@ const SettingsScreen = ({
 
   return (
     <SafeAreaView style={containerStyle}>
-      <StatusBar barStyle="light-content" backgroundColor="#0C0D10" />
+      <StatusBar barStyle="dark-content" backgroundColor={PALETTE.canvas} />
       <View style={styles.subHeader}>
         <View style={styles.subHeaderInner}>
           <TouchableOpacity onPress={onBack} style={styles.backCircle} activeOpacity={0.7} accessibilityLabel="Back to chat">
@@ -1258,7 +1285,7 @@ const SettingsScreen = ({
             <View style={styles.freeDayBadge}><Text style={styles.freeDayBadgeText}>FREE • GEMINI 4 HYDROGEN</Text></View>
           </View>
           <Text style={styles.helperText}>Paste your Google AI Studio key (starts with AIza or AQ.). Unlocks Gemini 4 Hydrogen & Gemini 3.5 Flash-Lite for free!</Text>
-          <TextInput style={styles.keyInput} value={geminiKey} onChangeText={handleGeminiKeyChange} placeholder="AIza... or AQ..." placeholderTextColor="#858C98" autoCapitalize="none" autoCorrect={false} secureTextEntry={!showKeys} />
+          <TextInput style={styles.keyInput} value={geminiKey} onChangeText={handleGeminiKeyChange} placeholder="AIza... or AQ..." placeholderTextColor={PALETTE.muted} autoCapitalize="none" autoCorrect={false} secureTextEntry={!showKeys} />
           <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://aistudio.google.com/apikey')} activeOpacity={0.7} accessibilityLabel="Get free Google Gemini key">
             <Text style={styles.linkButtonText}>Get Free Google Gemini Key ↗</Text>
           </TouchableOpacity>
@@ -1270,7 +1297,7 @@ const SettingsScreen = ({
             <View style={styles.universalBadge}><Text style={styles.universalBadgeText}>UNIVERSAL</Text></View>
           </View>
           <Text style={styles.helperText}>Required for GPT, DeepSeek, Llama, Qwen, and OpenRouter free models.</Text>
-          <TextInput style={styles.keyInput} value={apiKey} onChangeText={handleApiKeyChange} placeholder="sk-or-v1-..." placeholderTextColor="#858C98" autoCapitalize="none" autoCorrect={false} secureTextEntry={!showKeys} />
+          <TextInput style={styles.keyInput} value={apiKey} onChangeText={handleApiKeyChange} placeholder="sk-or-v1-..." placeholderTextColor={PALETTE.muted} autoCapitalize="none" autoCorrect={false} secureTextEntry={!showKeys} />
           <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://openrouter.ai/keys')} activeOpacity={0.7} accessibilityLabel="Get OpenRouter key">
             <Text style={styles.linkButtonText}>Get OpenRouter Key ↗</Text>
           </TouchableOpacity>
@@ -1282,7 +1309,7 @@ const SettingsScreen = ({
             <View style={styles.paidBadge}><Text style={styles.paidBadgeText}>PAID</Text></View>
           </View>
           <Text style={styles.helperText}>Direct native key for Claude models. Requires paid Anthropic credits.</Text>
-          <TextInput style={styles.keyInput} value={anthropicKey} onChangeText={handleAnthropicKeyChange} placeholder="sk-ant-..." placeholderTextColor="#858C98" autoCapitalize="none" autoCorrect={false} secureTextEntry={!showKeys} />
+          <TextInput style={styles.keyInput} value={anthropicKey} onChangeText={handleAnthropicKeyChange} placeholder="sk-ant-..." placeholderTextColor={PALETTE.muted} autoCapitalize="none" autoCorrect={false} secureTextEntry={!showKeys} />
           <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://console.anthropic.com/settings/keys')} activeOpacity={0.7} accessibilityLabel="Get Anthropic console key">
             <Text style={styles.linkButtonText}>Get Anthropic Console Key ↗</Text>
           </TouchableOpacity>
@@ -1294,7 +1321,7 @@ const SettingsScreen = ({
             <View style={styles.freeDayBadge}><Text style={styles.freeDayBadgeText}>OPTIONAL • 1,000 FREE/MO</Text></View>
           </View>
           <Text style={styles.helperText}>Tessarc already includes built-in zero-key live web search! Optionally add a free Tavily key (no card needed) for even faster deep research.</Text>
-          <TextInput style={styles.keyInput} value={tavilyKey} onChangeText={handleTavilyKeyChange} placeholder="tvly-..." placeholderTextColor="#858C98" autoCapitalize="none" autoCorrect={false} secureTextEntry={!showKeys} />
+          <TextInput style={styles.keyInput} value={tavilyKey} onChangeText={handleTavilyKeyChange} placeholder="tvly-..." placeholderTextColor={PALETTE.muted} autoCapitalize="none" autoCorrect={false} secureTextEntry={!showKeys} />
           <TouchableOpacity style={styles.linkButton} onPress={() => Linking.openURL('https://app.tavily.com/home')} activeOpacity={0.7} accessibilityLabel="Get optional free Tavily key">
             <Text style={styles.linkButtonText}>Get Optional Free Tavily Key ↗</Text>
           </TouchableOpacity>
@@ -1303,7 +1330,7 @@ const SettingsScreen = ({
         <View style={styles.settingsCard}>
           <Text style={styles.sectionLabel}>CUSTOM INSTRUCTIONS</Text>
           <Text style={styles.helperText}>Tell Tessarc how to behave — tone, language, level of detail. Applies to every reply.</Text>
-          <TextInput style={styles.contextInput} value={userContext} onChangeText={handleContextChange} multiline placeholder="e.g., Explain things simply..." placeholderTextColor="#858C98" />
+          <TextInput style={styles.contextInput} value={userContext} onChangeText={handleContextChange} multiline placeholder="e.g., Explain things simply..." placeholderTextColor={PALETTE.muted} />
         </View>
 
         <View style={styles.settingsCard}>
@@ -1416,7 +1443,7 @@ export default function App() {
       if (!document.getElementById('tessarc-web-shell-style')) {
         const style = document.createElement('style');
         style.id = 'tessarc-web-shell-style';
-        style.textContent = `html, body, #root { height: 100%; min-height: 100%; margin: 0; overflow: hidden; } @supports (height: 100dvh) { html, body, #root { height: 100dvh; min-height: 100dvh; } } body { overscroll-behavior: none; } * { box-sizing: border-box; } [role="button"]:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #B8D96A; outline-offset: 2px; }`;
+        style.textContent = `:root { --tessarc-canvas: ${PALETTE.canvas}; --tessarc-surface: ${PALETTE.panel}; --tessarc-text: ${PALETTE.text}; --tessarc-muted: ${PALETTE.muted}; --tessarc-accent: ${PALETTE.accent}; } html, body, #root { height: 100%; min-height: 100%; margin: 0; overflow: hidden; } @supports (height: 100dvh) { html, body, #root { height: 100dvh; min-height: 100dvh; } } body { background: ${PALETTE.canvas}; overscroll-behavior: none; } * { box-sizing: border-box; } [role="button"]:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid ${PALETTE.accent}; outline-offset: 2px; }`;
         document.head.appendChild(style);
       }
     }
@@ -1479,13 +1506,13 @@ export default function App() {
     const el = document.createElement('style');
     el.id = STYLE_ID;
     el.textContent = [
-      'html, body { background: #0C0D10; overscroll-behavior: none; }',
+      `html, body { background: ${PALETTE.canvas}; overscroll-behavior: none; }`,
       '* { -webkit-tap-highlight-color: transparent; }',
-      '::selection { background: rgba(199,255,77,0.28); }',
+      `::selection { background: ${PALETTE.accent}33; }`,
       '::-webkit-scrollbar { width: 10px; height: 10px; }',
       '::-webkit-scrollbar-track { background: transparent; }',
-      '::-webkit-scrollbar-thumb { background: #30343D; border-radius: 8px; border: 2px solid #0C0D10; }',
-      '::-webkit-scrollbar-thumb:hover { background: #3A3F48; }',
+      `::-webkit-scrollbar-thumb { background: ${PALETTE.muted}55; border-radius: 8px; border: 2px solid ${PALETTE.canvas}; }`,
+      `::-webkit-scrollbar-thumb:hover { background: ${PALETTE.muted}; }`,
       'button, [role="button"] { cursor: pointer; }',
       'input, textarea { outline: none; }'
     ].join('\n');
@@ -2000,18 +2027,24 @@ export default function App() {
 
   return (
     <SafeAreaView style={containerStyle}>
-      <StatusBar barStyle="light-content" backgroundColor="#0C0D10" />
+      <StatusBar barStyle="dark-content" backgroundColor={PALETTE.canvas} />
       <View style={styles.header}>
         <View style={[styles.headerInner, isNarrow && styles.headerInnerNarrow]}>
           <View style={styles.headerBrandCluster}>
             <TouchableOpacity onPress={openMenu} style={styles.headerActionBtn} activeOpacity={0.7} accessibilityLabel="Open chat history and settings">
               <Text style={styles.headerActionGlyph}>☰</Text>
             </TouchableOpacity>
-            <View style={styles.headerBrandMark}><Text style={styles.headerBrandMarkText}>T</Text></View>
-            {!isNarrow && <Text style={styles.headerBrandText}>Tessarc</Text>}
+            {isNarrow ? (
+              <Text style={styles.headerBrandText}>Tessarc</Text>
+            ) : (
+              <>
+                <View style={styles.headerBrandMark}><Text style={styles.headerBrandMarkText}>T</Text></View>
+                <Text style={styles.headerBrandText}>Tessarc</Text>
+              </>
+            )}
           </View>
           <TouchableOpacity onPress={openModelSheet} style={[styles.modelBtn, { maxWidth: Math.max(136, Math.min(360, windowWidth - (isNarrow ? 208 : 220))) }]} activeOpacity={0.8} accessibilityLabel="Change model">
-            <View style={[styles.liveDot, { backgroundColor: selectedModel.free ? '#8DBA76' : '#B8D96A' }]} />
+            <View style={[styles.liveDot, { backgroundColor: selectedModel.free ? PALETTE.accent : PALETTE.accent }]} />
             <Text style={styles.modelBtnText} numberOfLines={1}>{selectedModel.name}</Text>
             <Text style={styles.modelBtnChevron}>▾</Text>
           </TouchableOpacity>
@@ -2057,7 +2090,7 @@ export default function App() {
               </View>
             </View>
             <TouchableOpacity style={styles.noticeBtnSecondary} onPress={() => Linking.openURL(GITHUB_URL)} activeOpacity={0.7} accessibilityLabel="Inspect source code on GitHub">
-              <Text style={[styles.noticeBtnSecondaryText, { color: '#B8D96A' }]}>Inspect Source Code on GitHub ↗</Text>
+              <Text style={[styles.noticeBtnSecondaryText, { color: PALETTE.accent }]}>Inspect Source Code on GitHub ↗</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.noticeBtnPrimary} onPress={() => setShowInfoModal(false)} activeOpacity={0.8} accessibilityLabel="Close About Tessarc modal">
               <Text style={styles.noticeBtnPrimaryText}>Got it</Text>
@@ -2083,10 +2116,10 @@ export default function App() {
           {previewFile?.isWeb && Platform.OS === 'web' && (
             <View style={styles.previewTabBar}>
               <TouchableOpacity onPress={() => setPreviewTab('run')} style={[styles.previewTabPill, previewTab === 'run' && styles.previewTabActive]} accessibilityLabel="Run live preview">
-                <Text style={[styles.previewTabTxt, previewTab === 'run' && { color: '#0C0D10' }]}>▶ Live Preview</Text>
+                <Text style={[styles.previewTabTxt, previewTab === 'run' && { color: PALETTE.canvas }]}>▶ Live Preview</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => setPreviewTab('code')} style={[styles.previewTabPill, previewTab === 'code' && styles.previewTabActive]} accessibilityLabel="View code">
-                <Text style={[styles.previewTabTxt, previewTab === 'code' && { color: '#0C0D10' }]}>{'</>'} Code</Text>
+                <Text style={[styles.previewTabTxt, previewTab === 'code' && { color: PALETTE.canvas }]}>{'</>'} Code</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -2095,7 +2128,7 @@ export default function App() {
               {React.createElement('iframe', {
                 srcDoc: previewFile.content,
                 sandbox: 'allow-scripts allow-forms',
-                style: { width: '100%', height: '100%', border: 'none', borderRadius: 16, backgroundColor: '#fff' }
+                style: { width: '100%', height: '100%', border: 'none', borderRadius: 16, backgroundColor: PALETTE.panel }
               })}
             </View>
           ) : (
@@ -2153,7 +2186,7 @@ export default function App() {
               </View>
               <TouchableOpacity onPress={closeModelSheet} style={styles.sheetClosePill} accessibilityLabel="Close model picker"><Text style={styles.dropdownCloseBtn}>✕</Text></TouchableOpacity>
             </View>
-            <TextInput style={styles.sheetSearchInput} value={modelSearch} onChangeText={setModelSearch} placeholder="Search all models (hydrogen, gemini, claude)..." placeholderTextColor="#858C98" autoCapitalize="none" />
+            <TextInput style={styles.sheetSearchInput} value={modelSearch} onChangeText={setModelSearch} placeholder="Search all models (hydrogen, gemini, claude)..." placeholderTextColor={PALETTE.muted} autoCapitalize="none" />
             {modelCatalogStatus === 'loading' && <Text style={styles.catalogHint}>Checking the live OpenRouter model catalog…</Text>}
             {modelCatalogStatus === 'error' && <Text style={styles.catalogHint}>Live model catalog unavailable. Showing built-in options; some models may be outdated.</Text>}
             {!modelSearch.trim() && (
@@ -2259,7 +2292,7 @@ export default function App() {
           contentContainerStyle={[
             styles.chatScrollContent,
             styles.desktopCenter,
-            messages.length === 0 && !isLoading && { flexGrow: 1, justifyContent: 'center' }
+            messages.length === 0 && !isLoading && { flexGrow: 1, justifyContent: isNarrow ? 'flex-start' : 'center' }
           ]}
           onContentSizeChange={() => {
             if (!isLoading && messages.length > 0) scrollRef.current?.scrollToEnd({ animated: false });
@@ -2394,7 +2427,7 @@ export default function App() {
                 value={inputText}
                 onChangeText={setInputText}
                 placeholder={editingIndex !== null ? 'Edit your message…' : agentMode === 'build' ? (isNarrow ? 'Build or debug…' : 'Describe what to build or paste an error…') : agentMode === 'research' ? (isNarrow ? 'Research…' : 'What should I investigate?…') : (hasAnyKey ? (isNarrow ? 'Message Tessarc…' : 'Ask Tessarc anything…') : (isNarrow ? `Demo · ${demoCredits} left · Ask…` : `Demo mode · ${demoCredits} messages left`))}
-                placeholderTextColor="#858C98"
+                placeholderTextColor={PALETTE.muted}
                 onSubmitEditing={() => sendMessage()}
                 blurOnSubmit={false}
                 returnKeyType="send"
@@ -2405,7 +2438,7 @@ export default function App() {
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity style={[styles.sendBtn, isNarrow && styles.sendBtnNarrow, !canSend && styles.sendBtnIdle, editingIndex !== null && styles.sendBtnEdit]} onPress={() => sendMessage()} disabled={!canSend} activeOpacity={0.8} accessibilityLabel={editingIndex !== null ? 'Send edited message' : 'Send message'}>
-                  <Text style={[styles.sendTxt, { color: editingIndex !== null ? '#0C0D10' : (canSend ? '#0C0D10' : '#858C98') }]}>{editingIndex !== null ? '✓' : '↑'}</Text>
+                  <Text style={[styles.sendTxt, { color: editingIndex !== null ? PALETTE.canvas : (canSend ? PALETTE.canvas : PALETTE.muted) }]}>{editingIndex !== null ? '✓' : '↑'}</Text>
                 </TouchableOpacity>
               )}
             </View>
