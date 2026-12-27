@@ -16,13 +16,13 @@ const { CODING_INSTRUCTIONS, BUILD_MODE_INSTRUCTIONS } = require('./src/codingIn
 // ===== constants =====
 const GITHUB_URL = 'https://github.com/ahalll760/Tessera';
 const PALETTE = Object.freeze({
-  canvas: '#0B0D10',
-  panel: '#171A1F',
-  text: '#F5F7FA',
-  muted: '#AAB1BB',
-  accent: '#C7FF4D',
-  outline: 'rgba(170,177,187,0.18)',
-  scrim: 'rgba(11,13,16,0.78)'
+  canvas: '#F4F6F3',
+  panel: '#FFFFFF',
+  text: '#202A27',
+  muted: '#63716C',
+  accent: '#176B61',
+  outline: 'rgba(32,42,39,0.13)',
+  scrim: 'rgba(32,42,39,0.42)'
 });
 
 const DEFAULT_PROVIDERS = [
@@ -457,7 +457,7 @@ const processVideo = (file) => new Promise((resolve, reject) => {
 // ===== styles =====
 // ============================================================
 //  TESSARC v3 DESIGN SYSTEM
-//  Graphite canvas • electric lime accent • crisp, layered editor surfaces
+//  Bright mineral canvas • deep teal accent • clear, layered workspace surfaces
 //  Agent modes • live activity • preview-ready code artifacts
 // ============================================================
 const styles = StyleSheet.create({
@@ -1167,7 +1167,7 @@ const PluginsScreen = ({ containerStyle, plugins, updatePlugin, onBack }) => {
   const activeCount = Object.values(plugins).filter(p => p.enabled && p.token).length;
   return (
     <SafeAreaView style={containerStyle}>
-      <StatusBar barStyle="light-content" backgroundColor={PALETTE.canvas} />
+      <StatusBar barStyle="dark-content" backgroundColor={PALETTE.canvas} />
       <View style={styles.subHeader}>
         <View style={styles.subHeaderInner}>
           <TouchableOpacity onPress={onBack} style={styles.backCircle} activeOpacity={0.7} accessibilityLabel="Back to chat">
@@ -1259,7 +1259,7 @@ const SettingsScreen = ({
 
   return (
     <SafeAreaView style={containerStyle}>
-      <StatusBar barStyle="light-content" backgroundColor={PALETTE.canvas} />
+      <StatusBar barStyle="dark-content" backgroundColor={PALETTE.canvas} />
       <View style={styles.subHeader}>
         <View style={styles.subHeaderInner}>
           <TouchableOpacity onPress={onBack} style={styles.backCircle} activeOpacity={0.7} accessibilityLabel="Back to chat">
@@ -1508,11 +1508,11 @@ export default function App() {
     el.textContent = [
       `html, body { background: ${PALETTE.canvas}; overscroll-behavior: none; }`,
       '* { -webkit-tap-highlight-color: transparent; }',
-      '::selection { background: rgba(199,255,77,0.28); }',
+      `::selection { background: ${PALETTE.accent}33; }`,
       '::-webkit-scrollbar { width: 10px; height: 10px; }',
       '::-webkit-scrollbar-track { background: transparent; }',
-      `::-webkit-scrollbar-thumb { background: rgba(170,177,187,0.34); border-radius: 8px; border: 2px solid ${PALETTE.canvas}; }`,
-      '::-webkit-scrollbar-thumb:hover { background: #AAB1BB; }',
+      `::-webkit-scrollbar-thumb { background: ${PALETTE.muted}55; border-radius: 8px; border: 2px solid ${PALETTE.canvas}; }`,
+      `::-webkit-scrollbar-thumb:hover { background: ${PALETTE.muted}; }`,
       'button, [role="button"] { cursor: pointer; }',
       'input, textarea { outline: none; }'
     ].join('\n');
@@ -2027,7 +2027,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={containerStyle}>
-      <StatusBar barStyle="light-content" backgroundColor={PALETTE.canvas} />
+      <StatusBar barStyle="dark-content" backgroundColor={PALETTE.canvas} />
       <View style={styles.header}>
         <View style={[styles.headerInner, isNarrow && styles.headerInnerNarrow]}>
           <View style={styles.headerBrandCluster}>
@@ -2128,7 +2128,7 @@ export default function App() {
               {React.createElement('iframe', {
                 srcDoc: previewFile.content,
                 sandbox: 'allow-scripts allow-forms',
-                style: { width: '100%', height: '100%', border: 'none', borderRadius: 16, backgroundColor: '#fff' }
+                style: { width: '100%', height: '100%', border: 'none', borderRadius: 16, backgroundColor: PALETTE.panel }
               })}
             </View>
           ) : (
