@@ -619,10 +619,13 @@ const styles = StyleSheet.create({
   // ---------- chat canvas & welcome ----------
   chatScrollContent: { paddingHorizontal: 24, paddingVertical: 20, paddingBottom: 28 },
   emptyChat: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', width: '100%', paddingHorizontal: 12, paddingVertical: 28 },
+  emptyChatNarrow: { paddingVertical: 12 },
   heroBrand: { color: '#F0F1F4', fontSize: 36, fontWeight: '750', letterSpacing: -1.2, marginBottom: 8, textAlign: 'center', maxWidth: 620 },
-  heroBrandNarrow: { fontSize: 29, letterSpacing: -0.8 },
+  heroBrandNarrow: { fontSize: 26, letterSpacing: -0.7, marginBottom: 6 },
   emptyChatText: { color: '#AEB3BC', fontSize: 15, lineHeight: 23, fontWeight: '400', marginBottom: 18, textAlign: 'center', maxWidth: 460 },
+  emptyChatTextNarrow: { fontSize: 13, lineHeight: 19, marginBottom: 10 },
   heroStatusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 7, marginBottom: 24, paddingHorizontal: 4 },
+  heroStatusRowNarrow: { marginBottom: 14 },
   heroStatusDot: { width: 7, height: 7, borderRadius: 4 },
   heroStatusText: { color: '#969CA6', fontSize: 11, fontWeight: '500' },
   heroStatusDivider: { color: '#555B64', fontSize: 12 },
@@ -633,7 +636,9 @@ const styles = StyleSheet.create({
   starterSectionHint: { color: '#777F8A', fontSize: 11 },
   starterGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, width: '100%' },
   starterCard: { backgroundColor: '#13161B', paddingHorizontal: 15, paddingVertical: 13, borderRadius: 12, borderWidth: 1, borderColor: '#282D35', width: '48%', minWidth: 0, maxWidth: 320, flexGrow: 1 },
+  starterCardNarrow: { paddingVertical: 10 },
   starterCardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 11 },
+  starterCardTopNarrow: { marginBottom: 6 },
   starterIcon: { color: '#B8D96A', fontSize: 13, fontWeight: '700', fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
   starterCardArrow: { color: '#68717C', fontSize: 13 },
   starterTitle: { color: '#E3E5E9', fontSize: 13, fontWeight: '600', marginBottom: 3 },
@@ -826,11 +831,12 @@ const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCre
   }, []);
 
   return (
-    <Animated.View style={[styles.emptyChat, { opacity: fadeUp, transform: [{ translateY }] }]}>
+    <Animated.View style={[styles.emptyChat, isNarrow && styles.emptyChatNarrow, { opacity: fadeUp, transform: [{ translateY }] }]}>
       <Text style={[styles.heroBrand, isNarrow && styles.heroBrandNarrow]}>From first thought to finished thing.</Text>
-      <Text style={styles.emptyChatText}>Build, untangle, or explore. Tessarc gives your next idea a place to go.</Text>
+      <Text style={[styles.emptyChatText, isNarrow && styles.emptyChatTextNarrow]}>Build, untangle, or explore. Tessarc gives your next idea a place to go.</Text>
 
-      <View style={styles.heroStatusRow}>
+      <View style={[styles.heroStatusRow, isNarrow && styles.heroStatusRowNarrow]}>
+
         <View style={[styles.heroStatusDot, { backgroundColor: hasKey ? '#8DBA76' : '#B7D96B' }]} />
         <Text style={styles.heroStatusText}>{hasKey ? 'Provider key connected on this device' : `Free demo · ${demoCredits} messages remaining`}</Text>
         {!hasKey && <Text style={styles.heroStatusDivider}>·</Text>}
@@ -848,8 +854,8 @@ const EmptyHero = ({ onSelectPrompt, onOpenSettings, onOpenInfo, hasKey, demoCre
         </View>
         <View style={styles.starterGrid}>
           {STARTER_PROMPTS.map((item, idx) => (
-            <TouchableOpacity key={idx} style={styles.starterCard} onPress={() => onSelectPrompt(item)} activeOpacity={0.82} accessibilityLabel={`${item.title} starter prompt`}>
-              <View style={styles.starterCardTop}>
+            <TouchableOpacity key={idx} style={[styles.starterCard, isNarrow && styles.starterCardNarrow]} onPress={() => onSelectPrompt(item)} activeOpacity={0.82} accessibilityLabel={`${item.title} starter prompt`}>
+              <View style={[styles.starterCardTop, isNarrow && styles.starterCardTopNarrow]}>
                 <Text style={styles.starterIcon}>{item.icon}</Text>
                 <Text style={styles.starterCardArrow}>↗</Text>
               </View>
